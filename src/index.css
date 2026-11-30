@@ -28,6 +28,15 @@
     overflow-x: hidden;
   }
 
+  @media (min-width: 1024px) {
+    html,
+    body,
+    #root {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+
   .font-editorial {
     font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
   }
@@ -37,14 +46,33 @@
   }
 }
 
+.mivoka-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d6cec2 transparent;
+}
+
+.mivoka-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mivoka-scroll::-webkit-scrollbar-thumb {
+  background-color: #d6cec2;
+  border-radius: 3px;
+}
+
+.mivoka-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .drop-cap::first-letter {
   font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
-  font-size: 3.1rem;
+  font-size: 2.75rem;
   font-weight: 700;
   line-height: 0.85;
   float: left;
-  margin-right: 0.55rem;
-  margin-top: 0.25rem;
+  margin-right: 0.5rem;
+  margin-top: 0.2rem;
   color: #8B1E2B;
 }
 
@@ -73,7 +101,11 @@
   }
 
   html,
-  body {
+  body,
+  #root {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     background-color: #ffffff !important;
     color: #1c1917 !important;
     font-size: 10.5pt !important;
@@ -117,6 +149,8 @@
 
   .print-container {
     max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
   }

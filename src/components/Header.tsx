@@ -79,13 +79,13 @@ export function Header({
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-sm border-b border-[#E2DBD0]">
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-6">
+    <header className="no-print shrink-0 sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-sm border-b border-[#E2DBD0]">
+      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 xl:px-8 h-12 sm:h-13 flex items-center justify-between gap-4 sm:gap-6">
         {/* Zone 1: Single-line brand wordmark */}
         <button
           type="button"
           onClick={() => handleNav({ view: 'home' })}
-          className="font-editorial text-2xl font-bold tracking-tight text-[#8B1E2B] whitespace-nowrap shrink-0 cursor-pointer"
+          className="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-[#8B1E2B] whitespace-nowrap shrink-0 cursor-pointer"
         >
           Mivoka
         </button>
@@ -93,7 +93,7 @@ export function Header({
         {/* Zone 2: Primary navigation links (desktop) */}
         <nav
           aria-label="Menu principale"
-          className="hidden xl:flex items-center gap-6 text-sm font-medium text-[#433E39]"
+          className="hidden xl:flex items-center gap-5 text-xs xl:text-sm font-medium text-[#433E39]"
         >
           {navItems.map((item) => {
             const isActive = item.activeViews.includes(currentRoute.view);
@@ -115,11 +115,11 @@ export function Header({
         </nav>
 
         {/* Zone 3: Search, Fullscreen, Preferiti & Il mio viaggio */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] px-2.5 text-sm text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] px-2.5 text-sm text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
             aria-label="Cerca città, monumenti o parchi"
             title="Cerca (nome italiano o polacco)"
           >
@@ -132,7 +132,7 @@ export function Header({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] px-2.5 text-xs font-medium text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] px-2.5 text-xs font-medium text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
             aria-label={isFullscreen ? 'Esci da schermo intero' : 'Attiva schermo intero'}
             title={isFullscreen ? 'Esci da schermo intero' : 'Schermo intero'}
           >
@@ -149,7 +149,7 @@ export function Header({
           <button
             type="button"
             onClick={() => handleNav({ view: 'favorites' })}
-            className={`hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-3 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
+            className={`hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
               currentRoute.view === 'favorites'
                 ? 'bg-[#F2EEE6] border-[#8B1E2B] text-[#8B1E2B]'
                 : 'bg-white border-[#E2DBD0] text-[#433E39] hover:bg-[#F2EEE6]'
@@ -167,7 +167,7 @@ export function Header({
           <button
             type="button"
             onClick={() => handleNav({ view: 'my-trip' })}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Il mio viaggio</span>
             {tripCount > 0 && (

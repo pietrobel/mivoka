@@ -25,14 +25,14 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
     setDrawerOpen(false);
   };
 
-  const renderContent = () => (
-    <div className="space-y-6 text-xs">
+  const renderContent = (compactDesktop = false) => (
+    <div className={compactDesktop ? 'flex flex-col h-full min-h-0 gap-3 text-xs' : 'space-y-5 text-xs'}>
       {/* Città di partenza */}
-      <div>
-        <p className="font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
+      <div className="shrink-0">
+        <p className="font-semibold uppercase tracking-wider text-[10px] text-[#5C554E] mb-1.5">
           Città di partenza
         </p>
-        <ul className="space-y-1">
+        <ul className="space-y-0.5">
           {startingCities.map((c) => {
             const active =
               currentRoute.view === 'city' && currentRoute.cityId === c.id;
@@ -41,7 +41,7 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
                 <button
                   type="button"
                   onClick={() => handleGo({ view: 'city', cityId: c.id })}
-                  className={`w-full text-left px-2.5 py-2 rounded-sm transition-colors cursor-pointer ${
+                  className={`w-full text-left px-2 py-1.5 rounded-sm transition-colors cursor-pointer text-[11px] xl:text-xs ${
                     active
                       ? 'bg-[#8B1E2B] text-white font-semibold'
                       : 'text-[#1C1917] hover:bg-[#F2EEE6]'
@@ -56,11 +56,11 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
       </div>
 
       {/* Mappa e ricerca */}
-      <div className="border-t border-[#E2DBD0] pt-4 space-y-1">
+      <div className="border-t border-[#E2DBD0] pt-2.5 space-y-0.5 shrink-0">
         <button
           type="button"
           onClick={() => handleGo({ view: 'map' })}
-          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-sm transition-colors cursor-pointer ${
+          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-sm transition-colors cursor-pointer text-[11px] xl:text-xs ${
             currentRoute.view === 'map'
               ? 'bg-[#EFE7DF] text-[#8B1E2B] font-semibold'
               : 'text-[#1C1917] hover:bg-[#F2EEE6]'
@@ -72,7 +72,7 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
         <button
           type="button"
           onClick={() => handleGo({ view: 'explore' })}
-          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-sm transition-colors cursor-pointer ${
+          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-sm transition-colors cursor-pointer text-[11px] xl:text-xs ${
             currentRoute.view === 'explore'
               ? 'bg-[#EFE7DF] text-[#8B1E2B] font-semibold'
               : 'text-[#1C1917] hover:bg-[#F2EEE6]'
@@ -84,11 +84,11 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
       </div>
 
       {/* 16 Voivodati */}
-      <div className="border-t border-[#E2DBD0] pt-4">
+      <div className="border-t border-[#E2DBD0] pt-2.5 flex-1 min-h-0 flex flex-col">
         <button
           type="button"
           onClick={() => setRegionsExpanded((v) => !v)}
-          className="w-full flex items-center justify-between font-semibold uppercase tracking-wider text-[#5C554E] mb-2 cursor-pointer"
+          className="w-full flex items-center justify-between font-semibold uppercase tracking-wider text-[10px] text-[#5C554E] mb-1.5 shrink-0 cursor-pointer"
         >
           <span>I 16 Voivodati</span>
           {regionsExpanded ? (
@@ -99,7 +99,13 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
         </button>
 
         {regionsExpanded && (
-          <ul className="space-y-0.5 max-h-[54vh] overflow-y-auto pr-1">
+          <ul
+            className={`space-y-0.5 pr-0.5 ${
+              compactDesktop
+                ? 'flex-1 min-h-0 overflow-y-auto mivoka-scroll'
+                : 'max-h-[54vh] overflow-y-auto'
+            }`}
+          >
             {VOIVODESHIPS.map((v, idx) => {
               const isSelected =
                 currentRoute.view === 'voivodeship' &&
@@ -112,7 +118,7 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
                     onClick={() =>
                       handleGo({ view: 'voivodeship', voivodeshipId: v.id })
                     }
-                    className={`w-full text-left px-2 py-1.5 rounded-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    className={`w-full text-left px-2 py-1 rounded-sm flex items-center justify-between gap-1.5 transition-colors cursor-pointer text-[11px] ${
                       isSelected
                         ? 'bg-[#EFE7DF] text-[#8B1E2B] font-semibold'
                         : 'text-[#292524] hover:bg-[#F2EEE6]'
@@ -140,7 +146,7 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
   return (
     <>
       {/* Pulsante menu laterale compatto per schermi medi/piccoli */}
-      <div className="no-print lg:hidden mb-4">
+      <div className="no-print lg:hidden mb-3">
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
@@ -154,10 +160,10 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
       {/* Menu laterale fisso su desktop (formato 16:9) */}
       <aside
         aria-label="Navigazione rapida regioni e città"
-        className="no-print hidden lg:block w-60 xl:w-64 shrink-0"
+        className="no-print hidden lg:flex lg:flex-col w-56 xl:w-60 shrink-0 lg:h-full min-h-0"
       >
-        <div className="sticky top-20 bg-white border border-[#E2DBD0] rounded-sm p-4">
-          {renderContent()}
+        <div className="flex-1 min-h-0 bg-white border border-[#E2DBD0] rounded-sm p-3 overflow-hidden flex flex-col">
+          {renderContent(true)}
         </div>
       </aside>
 

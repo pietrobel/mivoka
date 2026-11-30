@@ -14,6 +14,8 @@ interface PolandMapProps {
   personalTripDays?: TripDay[];
   showPersonalTrip?: boolean;
   compact?: boolean;
+  fitViewport?: boolean;
+  embedded?: boolean;
 }
 
 type LayerKey = 'cities' | 'unesco' | 'nature' | 'monuments';
@@ -25,6 +27,8 @@ export function PolandMap({
   personalTripDays,
   showPersonalTrip = false,
   compact = false,
+  fitViewport = false,
+  embedded = false,
 }: PolandMapProps) {
   const [hoveredVoivId, setHoveredVoivId] = useState<string | null>(null);
   const [hoveredMarker, setHoveredMarker] = useState<{
@@ -145,15 +149,19 @@ export function PolandMap({
   );
 
   return (
-    <div className="bg-white border border-[#E2DBD0] rounded-sm overflow-hidden">
+    <div
+      className={`bg-white border border-[#E2DBD0] rounded-sm overflow-hidden ${
+        fitViewport ? 'lg:h-full flex flex-col min-h-0' : ''
+      }`}
+    >
       {/* Toolbar superiore della mappa */}
       {!compact && (
-        <div className="border-b border-[#E2DBD0] bg-[#F7F4EE] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 border-b border-[#E2DBD0] bg-[#F7F4EE] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => toggleLayer('cities')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
                 layers.cities
                   ? 'bg-[#8B1E2B] text-white border-[#8B1E2B]'
                   : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -164,7 +172,7 @@ export function PolandMap({
             <button
               type="button"
               onClick={() => toggleLayer('unesco')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
                 layers.unesco
                   ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
                   : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -175,7 +183,7 @@ export function PolandMap({
             <button
               type="button"
               onClick={() => toggleLayer('nature')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
                 layers.nature
                   ? 'bg-[#1F4D36] text-white border-[#1F4D36]'
                   : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -186,7 +194,7 @@ export function PolandMap({
             <button
               type="button"
               onClick={() => toggleLayer('monuments')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
                 layers.monuments
                   ? 'bg-[#5C4B3B] text-white border-[#5C4B3B]'
                   : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -239,7 +247,7 @@ export function PolandMap({
                     onNavigate({ view: 'map' });
                   }
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] rounded-sm hover:bg-[#EFEAE0] text-[#1C1917]"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] rounded-sm hover:bg-[#EFEAE0] text-[#1C1917] cursor-pointer"
                 title="Torna alla vista generale della Polonia"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -250,12 +258,27 @@ export function PolandMap({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <div
+        className={
+          embedded
+            ? 'flex-1 min-h-0 flex flex-col'
+            : `grid grid-cols-1 lg:grid-cols-12 items-stretch ${
+                fitViewport ? 'flex-1 min-h-0' : ''
+              }`
+        }
+      >
         {/* Area cartografica SVG reale */}
-        <div className="lg:col-span-8 relative bg-[#F9F7F2] p-3 sm:p-5 flex items-center justify-center">
+        <div
+          className={`${
+            embedded ? 'flex-1 min-h-0 p-2' : 'lg:col-span-8 p-3 sm:p-4 min-h-0'
+          } relative bg-[#F9F7F2] flex items-center justify-center`}
+        >
           <svg
             viewBox={MAP_VIEWBOX}
-            className="w-full h-auto max-h-[640px] select-none"
+            className={`w-full ${
+              fitViewport ? 'h-full max-h-full' : 'h-auto max-h-[640px]'
+            } select-none`}
+            preserveAspectRatio="xMidYMid meet"
             role="img"
             aria-label="Mappa interattiva dei 16 voivodati della Polonia"
           >
@@ -531,128 +554,164 @@ export function PolandMap({
         </div>
 
         {/* Pannello laterale informativo & Legenda */}
-        <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E2DBD0] bg-white p-5 flex flex-col justify-between gap-5">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8B1E2B] mb-2">
-              <Compass className="w-4 h-4" aria-hidden="true" />
-              <span>Atlante dei 16 Voivodati</span>
-            </div>
-
+        {embedded ? (
+          <div className="shrink-0 border-t border-[#E2DBD0] bg-white px-3 py-2 flex items-center justify-between gap-3 text-xs">
             {hoveredMarker ? (
-              <div className="p-4 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm">
-                <p className="text-xs text-[#5C554E]">{hoveredMarker.subtitle}</p>
-                <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-1">
-                  {hoveredMarker.titleIt}
-                </h3>
-                {hoveredMarker.titlePl !== hoveredMarker.titleIt && (
-                  <p className="text-xs text-[#5C554E] mt-0.5">
-                    {hoveredMarker.titlePl}
-                  </p>
-                )}
-                <p className="text-xs text-[#8B1E2B] mt-2 font-medium">
-                  Clicca sul punto per aprire la scheda completa
-                </p>
+              <div className="min-w-0">
+                <span className="font-editorial font-bold text-[#1C1917]">{hoveredMarker.titleIt}</span>
+                <span className="text-[#5C554E] ml-2 text-[11px]">{hoveredMarker.subtitle}</span>
               </div>
             ) : activeVoivodeship ? (
-              <div className="p-4 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm">
-                <p className="text-xs text-[#5C554E]">
-                  Voivodato · Capoluogo: {activeVoivodeship.capital}
-                </p>
-                <h3 className="font-editorial text-xl font-bold text-[#1C1917] mt-1">
+              <div className="min-w-0 flex items-center gap-2">
+                <span className="font-editorial font-bold text-[#8B1E2B] truncate">
                   {activeVoivodeship.nameIt}
-                </h3>
-                <p className="text-xs text-[#5C554E] mb-2">
-                  {activeVoivodeship.namePl} · {activeVoivodeship.areaKm2.toLocaleString('it-IT')} km²
-                </p>
-                <p className="text-sm text-[#292524] leading-relaxed">
-                  {activeVoivodeship.summary}
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({
-                      view: 'voivodeship',
-                      voivodeshipId: activeVoivodeship.id,
-                    })
-                  }
-                  className="mt-3 text-xs font-semibold text-[#8B1E2B] hover:underline"
-                >
-                  Apri la guida del voivodato →
-                </button>
+                </span>
+                <span className="text-[11px] text-[#5C554E] truncate">
+                  · Capoluogo: {activeVoivodeship.capital}
+                </span>
               </div>
             ) : (
-              <div className="p-4 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm">
-                <h3 className="font-editorial text-lg font-semibold text-[#1C1917]">
-                  Esplora la cartografia polacca
-                </h3>
-                <p className="text-sm text-[#5C554E] mt-1.5 leading-relaxed">
-                  Passa il cursore o tocca una delle sedici regioni per leggerne il profilo; clicca direttamente su un voivodato o su un centro urbano per aprirne la guida editoriale completa.
-                </p>
+              <div className="text-[11px] text-[#5C554E] truncate">
+                Passa su una regione o clicca su città, UNESCO e parchi per aprire la scheda.
               </div>
             )}
-
-            {/* Note sull'itinerario attivo */}
-            {(activeItinerary || showPersonalRoute) && routePoints.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-[#E2DBD0]">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
-                  {showPersonalRoute
-                    ? 'Tappe del tuo viaggio personale'
-                    : activeItinerary?.title}
-                </p>
-                <ol className="mt-2 space-y-1.5 text-xs text-[#292524]">
-                  {routePoints.map((pt, i) => (
-                    <li key={`legend-pt-${i}`} className="flex items-start gap-2">
-                      <span className="font-mono tabular-nums font-bold text-[#8B1E2B] shrink-0">
-                        {pt.order}.
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(pt.route)}
-                        className="text-left hover:text-[#8B1E2B] hover:underline"
-                      >
-                        {pt.label}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+            <div className="flex items-center gap-2 shrink-0 text-[10px] text-[#5C554E]">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#8B1E2B] inline-block" /> Città
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 bg-[#1E3A5F] rotate-45 inline-block" /> UNESCO
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[7px] border-b-[#1F4D36] inline-block" /> Parchi
+              </span>
+            </div>
+          </div>
+        ) : (
+          <aside
+            className={`lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E2DBD0] bg-white p-4 flex flex-col justify-between gap-4 ${
+              fitViewport ? 'lg:h-full lg:overflow-y-auto mivoka-scroll' : ''
+            }`}
+          >
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8B1E2B] mb-2">
+                <Compass className="w-4 h-4" aria-hidden="true" />
+                <span>Atlante dei 16 Voivodati</span>
               </div>
-            )}
-          </div>
 
-          {/* Legenda cartografica */}
-          <div className="border-t border-[#E2DBD0] pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2.5">
-              Legenda cartografica
-            </p>
-            <ul className="space-y-2 text-xs text-[#292524]">
-              <li className="flex items-center gap-2.5">
-                <span className="w-3 h-3 rounded-full bg-[#8B1E2B] inline-block shrink-0" />
-                <span>Città principali e poli storici (Cracovia, Breslavia, Varsavia…)</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#8B1E2B] inline-block shrink-0" />
-                <span>Località storiche e borghi regionali</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 bg-[#1E3A5F] border border-[#F2D184] rotate-45 inline-block shrink-0" />
-                <span>Patrimonio Mondiale UNESCO</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span
-                  className="inline-block shrink-0 w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[9px] border-b-[#1F4D36]"
-                />
-                <span>Parchi nazionali e aree naturalistiche</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 bg-[#5C4B3B] rotate-45 inline-block shrink-0" />
-                <span>Castelli, santuari e monumenti</span>
-              </li>
-            </ul>
-            <p className="text-[11px] text-[#5C554E] mt-3 leading-snug">
-              Confini amministrativi dei 16 voivodati proiettati dai limiti geografici reali (PRG/GADM, 52°N).
-            </p>
-          </div>
-        </aside>
+              {hoveredMarker ? (
+                <div className="p-3.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm">
+                  <p className="text-xs text-[#5C554E]">{hoveredMarker.subtitle}</p>
+                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-1">
+                    {hoveredMarker.titleIt}
+                  </h3>
+                  {hoveredMarker.titlePl !== hoveredMarker.titleIt && (
+                    <p className="text-xs text-[#5C554E] mt-0.5">
+                      {hoveredMarker.titlePl}
+                    </p>
+                  )}
+                  <p className="text-xs text-[#8B1E2B] mt-2 font-medium">
+                    Clicca sul punto per aprire la scheda completa
+                  </p>
+                </div>
+              ) : activeVoivodeship ? (
+                <div className="p-3.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm">
+                  <p className="text-xs text-[#5C554E]">
+                    Voivodato · Capoluogo: {activeVoivodeship.capital}
+                  </p>
+                  <h3 className="font-editorial text-xl font-bold text-[#1C1917] mt-1">
+                    {activeVoivodeship.nameIt}
+                  </h3>
+                  <p className="text-xs text-[#5C554E] mb-2">
+                    {activeVoivodeship.namePl} · {activeVoivodeship.areaKm2.toLocaleString('it-IT')} km²
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#292524] leading-relaxed">
+                    {activeVoivodeship.summary}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate({
+                        view: 'voivodeship',
+                        voivodeshipId: activeVoivodeship.id,
+                      })
+                    }
+                    className="mt-2.5 text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                  >
+                    Apri la guida del voivodato →
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm">
+                  <h3 className="font-editorial text-lg font-semibold text-[#1C1917]">
+                    Esplora la cartografia polacca
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#5C554E] mt-1.5 leading-relaxed">
+                    Passa il cursore o tocca una delle sedici regioni per leggerne il profilo; clicca direttamente su un voivodato o su un centro urbano per aprirne la guida editoriale completa.
+                  </p>
+                </div>
+              )}
+
+              {/* Note sull'itinerario attivo */}
+              {(activeItinerary || showPersonalRoute) && routePoints.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-[#E2DBD0]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
+                    {showPersonalRoute
+                      ? 'Tappe del tuo viaggio personale'
+                      : activeItinerary?.title}
+                  </p>
+                  <ol className="mt-2 space-y-1 text-xs text-[#292524]">
+                    {routePoints.map((pt, i) => (
+                      <li key={`legend-pt-${i}`} className="flex items-start gap-2">
+                        <span className="font-mono tabular-nums font-bold text-[#8B1E2B] shrink-0">
+                          {pt.order}.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(pt.route)}
+                          className="text-left hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                        >
+                          {pt.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </div>
+
+            {/* Legenda cartografica */}
+            <div className="border-t border-[#E2DBD0] pt-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
+                Legenda cartografica
+              </p>
+              <ul className="space-y-1.5 text-xs text-[#292524]">
+                <li className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-[#8B1E2B] inline-block shrink-0" />
+                  <span>Città principali e poli storici</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#8B1E2B] inline-block shrink-0" />
+                  <span>Località storiche e borghi regionali</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 bg-[#1E3A5F] border border-[#F2D184] rotate-45 inline-block shrink-0" />
+                  <span>Patrimonio Mondiale UNESCO</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span
+                    className="inline-block shrink-0 w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[9px] border-b-[#1F4D36]"
+                  />
+                  <span>Parchi nazionali e aree naturalistiche</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 bg-[#5C4B3B] rotate-45 inline-block shrink-0" />
+                  <span>Castelli, santuari e monumenti</span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Heart, MapPin, Printer } from 'lucide-react';
 import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
 import { CITY_BY_ID } from '../data/cities';
@@ -22,69 +22,75 @@ export function VoivodeshipsIndexView({
   onNavigate: (route: ViewRoute) => void;
 }) {
   return (
-    <div className="space-y-8">
-      <header className="border-b border-[#E2DBD0] pb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-          Suddivisione amministrativa e geografica
-        </p>
-        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] mt-1">
-          I 16 Voivodati della Polonia
-        </h1>
-        <p className="text-sm sm:text-base text-[#433E39] mt-2 max-w-3xl leading-relaxed">
-          Ogni voivodato (województwo) dispone di una pagina monografica autonoma con geografia, storia, città principali, borghi storici, castelli, chiese, musei, siti UNESCO, aree naturali, tradizioni gastronomiche e itinerari.
-        </p>
+    <div className="lg:h-full flex flex-col gap-3 min-h-0">
+      <header className="shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
+            Suddivisione amministrativa e geografica
+          </p>
+          <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
+            I 16 Voivodati della Polonia
+          </h1>
+          <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
+            Ogni voivodato (województwo) dispone di una monografia con geografia, storia, città, luoghi, UNESCO, parchi e itinerari.
+          </p>
+        </div>
+        <span className="text-xs font-semibold text-[#5C554E] shrink-0 tabular-nums">
+          16 regioni amministrative
+        </span>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {VOIVODESHIPS.map((v, idx) => {
-          const regionPlaces = getPlacesByVoivodeship(v.id);
-          const localityCount = new Set([
-            ...v.mainCities,
-            ...regionPlaces.map((p) => p.cityId),
-          ]).size;
-          return (
-            <article
-              key={v.id}
-              className="bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[#8B1E2B] transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs text-[#5C554E]">
-                  <span className="tabular-nums font-medium">
-                    {String(idx + 1).padStart(2, '0')} · {v.namePl}
-                  </span>
-                  <span className="tabular-nums">
-                    {v.areaKm2.toLocaleString('it-IT')} km²
-                  </span>
+      <div className="flex-1 min-h-0 lg:overflow-y-auto mivoka-scroll pr-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 content-start">
+          {VOIVODESHIPS.map((v, idx) => {
+            const regionPlaces = getPlacesByVoivodeship(v.id);
+            const localityCount = new Set([
+              ...v.mainCities,
+              ...regionPlaces.map((p) => p.cityId),
+            ]).size;
+            return (
+              <article
+                key={v.id}
+                className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 flex flex-col justify-between gap-2.5 hover:border-[#8B1E2B] transition-colors"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-[11px] text-[#5C554E]">
+                    <span className="tabular-nums font-medium truncate">
+                      {String(idx + 1).padStart(2, '0')} · {v.namePl}
+                    </span>
+                    <span className="tabular-nums shrink-0">
+                      {v.areaKm2.toLocaleString('it-IT')} km²
+                    </span>
+                  </div>
+                  <h2 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5 leading-snug">
+                    {v.nameIt}
+                  </h2>
+                  <p className="text-[11px] text-[#8B1E2B] font-medium">
+                    Capoluogo: {v.capital}
+                  </p>
+                  <p className="text-xs text-[#292524] mt-1.5 leading-relaxed line-clamp-3">
+                    {v.summary}
+                  </p>
                 </div>
-                <h2 className="font-editorial text-2xl font-bold text-[#1C1917] mt-1">
-                  {v.nameIt}
-                </h2>
-                <p className="text-xs text-[#8B1E2B] font-medium mt-0.5">
-                  Capoluogo: {v.capital}
-                </p>
-                <p className="text-sm text-[#292524] mt-3 leading-relaxed">
-                  {v.summary}
-                </p>
-              </div>
 
-              <div className="pt-4 border-t border-[#E2DBD0] flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs text-[#5C554E]">
-                  {localityCount} località · {regionPlaces.length} schede ·{' '}
-                  {v.unescoIds.length} siti UNESCO
+                <div className="pt-2.5 border-t border-[#E2DBD0] flex items-center justify-between gap-2">
+                  <div className="text-[11px] text-[#5C554E] truncate">
+                    {localityCount} loc. · {regionPlaces.length} schede · {v.unescoIds.length} UNESCO
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate({ view: 'voivodeship', voivodeshipId: v.id })
+                    }
+                    className="px-2.5 py-1.5 text-[11px] font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer shrink-0"
+                  >
+                    Apri
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ view: 'voivodeship', voivodeshipId: v.id })
-                  }
-                  className="px-3.5 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
-                >
-                  Apri monografia regionale
-                </button>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -97,12 +103,20 @@ interface VoivodeshipDetailViewProps {
   onToggleFavorite: () => void;
 }
 
+type VoivTab = 'overview' | 'cities' | 'places' | 'heritage';
+
 export function VoivodeshipDetailView({
   voivodeshipId,
   onNavigate,
   isFavorite,
   onToggleFavorite,
 }: VoivodeshipDetailViewProps) {
+  const [activeTab, setActiveTab] = useState<VoivTab>('overview');
+
+  useEffect(() => {
+    setActiveTab('overview');
+  }, [voivodeshipId]);
+
   const voiv = VOIVODESHIP_BY_ID[voivodeshipId];
   if (!voiv) {
     return (
@@ -144,9 +158,10 @@ export function VoivodeshipDetailView({
   const recItineraries = voiv.recommendedItineraryIds
     .map((id) => ITINERARIES.find((it) => it.id === id))
     .filter(Boolean);
+  const media = resolveEntityMedia('voivodeship', voiv.id, voiv);
 
   return (
-    <article className="print-container space-y-10">
+    <article className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto print:space-y-8">
       {/* Intestazione dedicata alla stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
@@ -157,494 +172,544 @@ export function VoivodeshipDetailView({
         </div>
       </div>
 
-      {/* Barra superiore azioni */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2 text-[#5C554E]">
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'voivodeships' })}
-            className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            Tutti i voivodati
-          </button>
-          <span aria-hidden="true">/</span>
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate({ view: 'map', highlightVoivodeshipId: voiv.id })
-            }
-            className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            Vedi sulla mappa
-          </button>
-          <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate({ view: 'voivodeship', voivodeshipId: prevVoiv.id })
-            }
-            className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            ← {prevVoiv.nameIt}
-          </button>
-          <span aria-hidden="true">·</span>
-          <button
-            type="button"
-            onClick={() =>
-              onNavigate({ view: 'voivodeship', voivodeshipId: nextVoiv.id })
-            }
-            className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            {nextVoiv.nameIt} →
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleFavorite}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border rounded-sm font-medium transition-colors cursor-pointer ${
-              isFavorite
-                ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
-                : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
-            }`}
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
-              aria-hidden="true"
-            />
-            <span>{isFavorite ? 'Nei preferiti' : 'Salva regione'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Stampa PDF</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Hero regionale + sagoma cartografica di posizione */}
-      <header className="border-b border-[#E2DBD0] pb-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-            Voivodato · {voiv.namePl}
-          </p>
-          <h1 className="font-editorial text-3xl sm:text-5xl font-bold text-[#1C1917] mt-1.5">
-            {voiv.nameIt}
-          </h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#5C554E]">
-            <span>Capoluogo: <strong className="text-[#1C1917]">{voiv.capital}</strong></span>
+      {/* Intestazione compatta + tab bar */}
+      <header className="shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-2.5 space-y-2 print:border-0 print:px-0 print:pb-4 print:border-b">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-[#5C554E]">
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'voivodeships' })}
+              className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+            >
+              Tutti i voivodati
+            </button>
+            <span aria-hidden="true">/</span>
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate({ view: 'map', highlightVoivodeshipId: voiv.id })
+              }
+              className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+            >
+              Sulla mappa
+            </button>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
-              Superficie: {voiv.areaKm2.toLocaleString('it-IT')} km²
-            </span>
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate({ view: 'voivodeship', voivodeshipId: prevVoiv.id })
+              }
+              className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+            >
+              ← {prevVoiv.nameIt}
+            </button>
             <span aria-hidden="true">·</span>
-            <span>{cities.length} località principali</span>
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate({ view: 'voivodeship', voivodeshipId: nextVoiv.id })
+              }
+              className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+            >
+              {nextVoiv.nameIt} →
+            </button>
           </div>
-          <p className="text-base sm:text-lg text-[#292524] mt-4 leading-relaxed">
-            {voiv.summary}
-          </p>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 border rounded-sm font-medium transition-colors cursor-pointer ${
+                isFavorite
+                  ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
+                  : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
+              }`}
+            >
+              <Heart
+                className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{isFavorite ? 'Nei preferiti' : 'Salva'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>PDF</span>
+            </button>
+          </div>
         </div>
 
-        {/* Mini-mappa di localizzazione geografica */}
-        <div className="lg:col-span-4 bg-white border border-[#E2DBD0] rounded-sm p-3 print-break-avoid">
-          <svg
-            viewBox={MAP_VIEWBOX}
-            className="w-full h-auto max-h-[210px]"
-            role="img"
-            aria-label={`Posizione di ${voiv.nameIt} in Polonia`}
-          >
-            {VOIVODESHIPS.map((region) => {
-              const geom = VOIVODATE_SVG_PATHS[region.id];
-              if (!geom) return null;
-              const isCurrent = region.id === voiv.id;
-              return (
-                <path
-                  key={region.id}
-                  d={geom.path}
-                  fill={isCurrent ? '#8B1E2B' : '#EFECE4'}
-                  stroke={isCurrent ? '#6D1520' : '#C5BDB0'}
-                  strokeWidth={isCurrent ? 1.8 : 0.9}
-                  className="cursor-pointer"
-                  onClick={() =>
-                    onNavigate({ view: 'voivodeship', voivodeshipId: region.id })
-                  }
-                >
-                  <title>{region.nameIt}</title>
-                </path>
-              );
-            })}
-          </svg>
-          <p className="text-[11px] text-center text-[#5C554E] mt-1">
-            Collocazione geografica di {voiv.nameIt}
-          </p>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] leading-tight">
+                {voiv.nameIt}
+              </h1>
+              <span className="text-xs font-semibold text-[#8B1E2B]">
+                {voiv.namePl}
+              </span>
+              <span className="text-xs text-[#5C554E] tabular-nums">
+                · Capoluogo: <strong className="text-[#1C1917]">{voiv.capital}</strong> · {voiv.areaKm2.toLocaleString('it-IT')} km²
+              </span>
+            </div>
+          </div>
+
+          <div className="no-print inline-flex flex-wrap border border-[#D8D0C3] rounded-sm overflow-hidden bg-[#FAF8F4] shrink-0">
+            {[
+              { id: 'overview', label: 'Profilo & Foto' },
+              { id: 'cities', label: `Città & Borghi (${cities.length})` },
+              { id: 'places', label: `Luoghi (${places.length})` },
+              { id: 'heritage', label: 'Patrimonio & Itinerari' },
+            ].map((tab, idx) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as VoivTab)}
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  idx > 0 ? 'border-l border-[#D8D0C3]' : ''
+                } ${
+                  activeTab === tab.id
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
-      {/* Galleria fotografica rappresentativa del voivodato */}
-      {(() => {
-        const media = resolveEntityMedia('voivodeship', voiv.id, voiv);
-        return (
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[#E2DBD0] pb-8">
-            <div className="lg:col-span-7">
-              <PhotoGallery
-                mainPhoto={media.mainPhoto}
-                galleryPhotos={media.galleryPhotos}
-                instagramUrl={media.instagramUrl}
-                titleIt={voiv.nameIt}
-                titlePl={voiv.namePl}
-                subtitle={`Voivodato · Capoluogo ${voiv.capital}`}
-                aspectClass="responsive-frame"
-              />
-            </div>
-            <div className="lg:col-span-5 space-y-3 text-sm text-[#433E39]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E]">
-                Immagini rappresentative di {voiv.nameIt}
-              </p>
-              <p className="leading-relaxed">
-                Selezione fotografica documentaria dedicata ai luoghi storici, architettonici e naturalistici più rappresentativi del voivodato. Le immagini principali di riferimento sono disponibili anche in modalità offline; le fotografie aggiuntive vengono caricate da Wikimedia Commons quando è attiva una connessione.
-              </p>
-            </div>
-          </section>
-        );
-      })()}
-
-      {/* Presentazione geografica e storica + Caratteristiche del territorio */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 space-y-4">
-          <h2 className="font-editorial text-2xl font-bold text-[#1C1917]">
-            Profilo geografico e storico
-          </h2>
-          {voiv.geographyAndHistory.map((p, idx) => (
-            <p
-              key={idx}
-              className={`text-base text-[#292524] leading-relaxed ${
-                idx === 0 ? 'drop-cap' : ''
-              }`}
-            >
-              {p}
+      {/* Area contenuti 16:9 a pannelli (in stampa mostra tutte le sezioni in sequenza) */}
+      <div className="flex-1 min-h-0 print:block print:space-y-8">
+        {/* Tab 1: Profilo geografico, storico e galleria */}
+        <section
+          className={`${
+            activeTab === 'overview'
+              ? 'lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-4'
+              : 'hidden print:grid print:grid-cols-12 print:gap-6'
+          } print:h-auto`}
+        >
+          <div className="lg:col-span-6 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:col-span-7 bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5 space-y-4">
+            <p className="text-sm sm:text-base text-[#292524] leading-relaxed font-medium border-b border-[#E2DBD0] pb-3">
+              {voiv.summary}
             </p>
-          ))}
-        </div>
 
-        <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-            <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-3">
-              Caratteristiche del territorio
-            </h3>
-            <ul className="space-y-2 text-sm text-[#292524] leading-relaxed list-disc pl-5">
-              {voiv.territoryFeatures.map((feat, i) => (
-                <li key={i}>{feat}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-[#EEF3EF] border border-[#D3DFD6] rounded-sm p-5 print-break-avoid">
-            <h3 className="font-editorial text-lg font-bold text-[#1F4D36] mb-2">
-              Paesaggi, montagne, laghi e foreste
-            </h3>
-            <p className="text-sm text-[#1F3A2B] leading-relaxed">
-              {voiv.landscapes}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Città principali della regione */}
-      <section className="border-t border-[#E2DBD0] pt-8">
-        <h2 className="font-editorial text-2xl font-bold text-[#1C1917] mb-4">
-          Città principali e località approfondite
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {cities.map((city) => (
-            <article
-              key={city.id}
-              className="bg-white border border-[#E2DBD0] rounded-sm p-5 flex flex-col justify-between gap-3 print-break-avoid"
-            >
-              <div>
-                <div className="text-xs text-[#5C554E]">
-                  {city.namePl} · {city.recommendedDuration}
-                </div>
-                <h3 className="font-editorial text-xl font-bold text-[#1C1917] mt-1">
-                  {city.nameIt}
-                </h3>
-                <p className="text-sm text-[#292524] mt-2 leading-relaxed">
-                  {city.overview}
+            <div className="space-y-3">
+              <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
+                Profilo geografico e storico
+              </h2>
+              {voiv.geographyAndHistory.map((p, idx) => (
+                <p
+                  key={idx}
+                  className={`text-sm sm:text-[15px] text-[#292524] leading-relaxed ${
+                    idx === 0 ? 'drop-cap' : ''
+                  }`}
+                >
+                  {p}
                 </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'city', cityId: city.id })}
-                className="no-print text-left text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-              >
-                Apri la guida completa di {city.nameIt} →
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
+              ))}
+            </div>
 
-      {/* Centri storici e borghi meno noti */}
-      <section className="border-t border-[#E2DBD0] pt-8 print-break-avoid">
-        <h2 className="font-editorial text-2xl font-bold text-[#1C1917] mb-4">
-          Centri storici e borghi di interesse
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {voiv.historicTowns.map((town) => (
-            <div
-              key={town.nameIt}
-              className="bg-white border border-[#E2DBD0] rounded-sm p-4"
-            >
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#8B1E2B] shrink-0" aria-hidden="true" />
-                <h3 className="font-editorial font-bold text-base text-[#1C1917]">
-                  {town.nameIt}
-                </h3>
-              </div>
-              <p className="text-sm text-[#433E39] mt-1.5 leading-relaxed">
-                {town.note}
+            <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h3 className="font-editorial text-base font-bold text-[#1C1917] mb-2">
+                Caratteristiche del territorio
+              </h3>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-[#292524] leading-relaxed list-disc pl-5">
+                {voiv.territoryFeatures.map((feat, i) => (
+                  <li key={i}>{feat}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#EEF3EF] border border-[#D3DFD6] rounded-sm p-4 print-break-avoid">
+              <h3 className="font-editorial text-base font-bold text-[#1F4D36] mb-1.5">
+                Paesaggi, montagne, laghi e foreste
+              </h3>
+              <p className="text-xs sm:text-sm text-[#1F3A2B] leading-relaxed">
+                {voiv.landscapes}
               </p>
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
 
-      {/* Schede monumento della regione raggruppate per città/zona con inizio su pagina nuova in stampa A4 */}
-      <section className="border-t border-[#E2DBD0] pt-8 space-y-6">
-        <h2 className="font-editorial text-2xl font-bold text-[#1C1917]">
-          Luoghi ed edifici per città e area geografica ({places.length})
-        </h2>
+          <div className="lg:col-span-6 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:col-span-5 space-y-3">
+            <PhotoGallery
+              mainPhoto={media.mainPhoto}
+              galleryPhotos={media.galleryPhotos}
+              instagramUrl={media.instagramUrl}
+              titleIt={voiv.nameIt}
+              titlePl={voiv.namePl}
+              subtitle={`Voivodato · Capoluogo ${voiv.capital}`}
+              aspectClass="responsive-frame"
+            />
 
-        {placesByCityId
-          .filter((group) => group.items.length > 0)
-          .map((group) => (
-            <div key={group.city.id} className="print-city-section space-y-2.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2DBD0] pb-1.5">
-                <h3 className="font-editorial text-xl font-bold text-[#8B1E2B]">
-                  {group.city.nameIt}{' '}
-                  <span className="text-sm font-normal text-[#5C554E]">
-                    ({group.city.namePl})
-                  </span>
-                </h3>
+            {/* Mini-mappa di localizzazione geografica */}
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-3 print-break-avoid grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div className="sm:col-span-6">
+                <svg
+                  viewBox={MAP_VIEWBOX}
+                  className="w-full h-auto max-h-[165px]"
+                  role="img"
+                  aria-label={`Posizione di ${voiv.nameIt} in Polonia`}
+                >
+                  {VOIVODESHIPS.map((region) => {
+                    const geom = VOIVODATE_SVG_PATHS[region.id];
+                    if (!geom) return null;
+                    const isCurrent = region.id === voiv.id;
+                    return (
+                      <path
+                        key={region.id}
+                        d={geom.path}
+                        fill={isCurrent ? '#8B1E2B' : '#EFECE4'}
+                        stroke={isCurrent ? '#6D1520' : '#C5BDB0'}
+                        strokeWidth={isCurrent ? 1.8 : 0.9}
+                        className="cursor-pointer"
+                        onClick={() =>
+                          onNavigate({ view: 'voivodeship', voivodeshipId: region.id })
+                        }
+                      >
+                        <title>{region.nameIt}</title>
+                      </path>
+                    );
+                  })}
+                </svg>
+              </div>
+              <div className="sm:col-span-6 space-y-1.5 text-xs text-[#433E39]">
+                <p className="font-semibold uppercase tracking-wider text-[10px] text-[#5C554E]">
+                  Collocazione geografica
+                </p>
+                <p className="leading-relaxed">
+                  Clicca su un voivodato confinante nella cartina per spostarti direttamente nella sua monografia regionale.
+                </p>
                 <button
                   type="button"
                   onClick={() =>
-                    onNavigate({ view: 'city', cityId: group.city.id })
+                    onNavigate({ view: 'map', highlightVoivodeshipId: voiv.id })
                   }
                   className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                 >
-                  Apri guida di {group.city.nameIt} →
+                  Apri nell’Atlante interattivo →
                 </button>
               </div>
+            </div>
+          </div>
+        </section>
 
-              <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
-                {group.items.map((p) => (
-                  <div
-                    key={p.id}
-                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 print-break-avoid"
+        {/* Tab 2: Città principali e borghi */}
+        <section
+          className={`${
+            activeTab === 'cities'
+              ? 'lg:h-full lg:overflow-y-auto mivoka-scroll pr-1 space-y-6'
+              : 'hidden print:block print:pt-6 print:border-t print:border-[#E2DBD0] print:space-y-6'
+          }`}
+        >
+          <div>
+            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] mb-3">
+              Città principali e località approfondite
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {cities.map((city) => (
+                <article
+                  key={city.id}
+                  className="bg-white border border-[#E2DBD0] rounded-sm p-4 flex flex-col justify-between gap-2.5 print-break-avoid"
+                >
+                  <div>
+                    <div className="text-xs text-[#5C554E]">
+                      {city.namePl} · {city.recommendedDuration}
+                    </div>
+                    <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5">
+                      {city.nameIt}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#292524] mt-1.5 leading-relaxed line-clamp-4">
+                      {city.overview}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'city', cityId: city.id })}
+                    className="no-print text-left text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                   >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
+                    Apri la guida completa di {city.nameIt} →
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-[#E2DBD0] pt-5 print-break-avoid">
+            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] mb-3">
+              Centri storici e borghi di interesse
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {voiv.historicTowns.map((town) => (
+                <div
+                  key={town.nameIt}
+                  className="bg-white border border-[#E2DBD0] rounded-sm p-3.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-[#8B1E2B] shrink-0" aria-hidden="true" />
+                    <h3 className="font-editorial font-bold text-sm sm:text-base text-[#1C1917]">
+                      {town.nameIt}
+                    </h3>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
+                    {town.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Tab 3: Schede luogo della regione raggruppate per città */}
+        <section
+          className={`${
+            activeTab === 'places'
+              ? 'lg:h-full lg:overflow-y-auto mivoka-scroll pr-1 space-y-5'
+              : 'hidden print:block print:pt-6 print:border-t print:border-[#E2DBD0] print:space-y-5'
+          }`}
+        >
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917]">
+            Luoghi ed edifici per città e area geografica ({places.length})
+          </h2>
+
+          {placesByCityId
+            .filter((group) => group.items.length > 0)
+            .map((group) => (
+              <div key={group.city.id} className="print-city-section space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2DBD0] pb-1">
+                  <h3 className="font-editorial text-lg font-bold text-[#8B1E2B]">
+                    {group.city.nameIt}{' '}
+                    <span className="text-xs font-normal text-[#5C554E]">
+                      ({group.city.namePl})
+                    </span>
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate({ view: 'city', cityId: group.city.id })
+                    }
+                    className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                  >
+                    Apri guida di {group.city.nameIt} →
+                  </button>
+                </div>
+
+                <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
+                  {group.items.map((p) => (
+                    <div
+                      key={p.id}
+                      className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 print-break-avoid"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onNavigate({ view: 'place', placeId: p.id })
+                            }
+                            className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] text-left cursor-pointer"
+                          >
+                            {p.nameIt}
+                          </button>
+                          {p.stars > 0 && (
+                            <span className="text-xs font-bold text-[#8B1E2B]" aria-hidden="true">
+                              {p.stars === 2 ? '★★' : '★'}
+                            </span>
+                          )}
+                          {p.unesco && <UnescoInsignia compact />}
+                          {p.verificationNote && (
+                            <VerificationNotice note={p.verificationNote} compact />
+                          )}
+                        </div>
+                        <div className="text-xs text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-2">
+                          <span>{p.namePl}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{p.zone}</span>
+                          <span aria-hidden="true">·</span>
+                          <CategoryMetadata categories={p.categories} />
+                        </div>
+                        {p.verificationNote && (
+                          <p className="text-xs text-[#7C4A03] mt-1">
+                            Nota: {p.verificationNote}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <StarBadge stars={p.stars} compact />
                         <button
                           type="button"
                           onClick={() =>
                             onNavigate({ view: 'place', placeId: p.id })
                           }
-                          className="font-editorial text-lg font-bold text-[#1C1917] hover:text-[#8B1E2B] text-left cursor-pointer"
+                          className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                         >
-                          {p.nameIt}
+                          Scheda →
                         </button>
-                        {p.stars > 0 && (
-                          <span className="text-sm font-bold text-[#8B1E2B]" aria-hidden="true">
-                            {p.stars === 2 ? '★★' : '★'}
-                          </span>
-                        )}
-                        {p.unesco && <UnescoInsignia compact />}
-                        {p.verificationNote && (
-                          <VerificationNotice note={p.verificationNote} compact />
-                        )}
                       </div>
-                      <div className="text-xs text-[#5C554E] mt-1 flex flex-wrap items-center gap-2">
-                        <span>{p.namePl}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{p.zone}</span>
-                        <span aria-hidden="true">·</span>
-                        <CategoryMetadata categories={p.categories} />
-                      </div>
-                      {p.verificationNote && (
-                        <p className="text-xs text-[#7C4A03] mt-1">
-                          Nota: {p.verificationNote}
-                        </p>
-                      )}
                     </div>
-                    <div className="flex items-center gap-4 shrink-0">
-                      <StarBadge stars={p.stars} />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onNavigate({ view: 'place', placeId: p.id })
-                        }
-                        className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                      >
-                        Scheda →
-                      </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+          {voiv.crossRefs && voiv.crossRefs.length > 0 && (
+            <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 space-y-2 text-xs">
+              <p className="font-semibold uppercase tracking-wider text-[#5C554E]">
+                Rimandi geografici in altri voivodati
+              </p>
+              <ul className="space-y-1.5">
+                {voiv.crossRefs.map((ref, idx) => (
+                  <li key={idx}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        ref.targetPlaceId
+                          ? onNavigate({ view: 'place', placeId: ref.targetPlaceId })
+                          : onNavigate({
+                              view: 'voivodeship',
+                              voivodeshipId: ref.targetVoivodeshipId,
+                            })
+                      }
+                      className="text-[#8B1E2B] font-medium hover:underline cursor-pointer text-left"
+                    >
+                      {ref.label} →
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        {/* Tab 4: Patrimonio dettagliato, UNESCO, gastronomia e itinerari */}
+        <section
+          className={`${
+            activeTab === 'heritage'
+              ? 'lg:h-full lg:overflow-y-auto mivoka-scroll pr-1 space-y-5'
+              : 'hidden print:block print:pt-6 print:border-t print:border-[#E2DBD0] print:space-y-6'
+          }`}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h3 className="font-editorial text-base font-bold text-[#1C1917] mb-2">
+                Castelli, palazzi e fortezze
+              </h3>
+              <ul className="space-y-1 text-xs sm:text-sm text-[#292524] list-disc pl-5">
+                {voiv.castlesAndPalaces.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h3 className="font-editorial text-base font-bold text-[#1C1917] mb-2">
+                Chiese, abbazie e santuari
+              </h3>
+              <ul className="space-y-1 text-xs sm:text-sm text-[#292524] list-disc pl-5">
+                {voiv.churchesAndSanctuaries.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h3 className="font-editorial text-base font-bold text-[#1C1917] mb-2">
+                Musei e luoghi culturali
+              </h3>
+              <ul className="space-y-1 text-xs sm:text-sm text-[#292524] list-disc pl-5">
+                {voiv.museumsAndCulture.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h3 className="font-editorial text-base font-bold text-[#1F4D36] mb-2">
+                Parchi nazionali, parchi paesaggistici e riserve
+              </h3>
+              <ul className="space-y-1 text-xs sm:text-sm text-[#292524] list-disc pl-5">
+                {voiv.naturalParksAndReserves.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {unescoSites.length > 0 && (
+            <div className="border-t border-[#E2DBD0] pt-4 print-break-avoid">
+              <h2 className="font-editorial text-xl font-bold text-[#1E3A5F] mb-3">
+                Patrimonio Mondiale UNESCO in {voiv.nameIt}
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {unescoSites.map((site) => (
+                  <div
+                    key={site.id}
+                    className="bg-white border border-[#CED9E5] rounded-sm p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#1E3A5F] font-semibold">
+                      <span>PATRIMONIO UNESCO · {site.year}</span>
+                      <span className="capitalize">{site.kind}</span>
                     </div>
+                    <h3 className="font-editorial text-base font-bold text-[#1C1917] mt-1">
+                      {site.officialNameIt}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#292524] mt-1.5 leading-relaxed">
+                      {site.reason}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
-          ))}
+          )}
 
-        {voiv.crossRefs && voiv.crossRefs.length > 0 && (
-          <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 space-y-2 text-xs">
-            <p className="font-semibold uppercase tracking-wider text-[#5C554E]">
-              Rimandi geografici in altri voivodati
-            </p>
-            <ul className="space-y-1.5">
-              {voiv.crossRefs.map((ref, idx) => (
-                <li key={idx}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      ref.targetPlaceId
-                        ? onNavigate({ view: 'place', placeId: ref.targetPlaceId })
-                        : onNavigate({
-                            view: 'voivodeship',
-                            voivodeshipId: ref.targetVoivodeshipId,
-                          })
-                    }
-                    className="text-[#8B1E2B] font-medium hover:underline cursor-pointer text-left"
-                  >
-                    {ref.label} →
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
+          <div className="border-t border-[#E2DBD0] pt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-7 bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h2 className="font-editorial text-lg font-bold text-[#1C1917] mb-2">
+                Tradizioni, gastronomia e curiosità regionali
+              </h2>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-[#292524] leading-relaxed list-disc pl-5">
+                {voiv.traditionsGastronomy.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
 
-      {/* Patrimonio dettagliato per tipologie */}
-      <section className="border-t border-[#E2DBD0] pt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-          <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-2.5">
-            Castelli, palazzi e fortezze
-          </h3>
-          <ul className="space-y-1.5 text-sm text-[#292524] list-disc pl-5">
-            {voiv.castlesAndPalaces.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-          <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-2.5">
-            Chiese, abbazie e santuari
-          </h3>
-          <ul className="space-y-1.5 text-sm text-[#292524] list-disc pl-5">
-            {voiv.churchesAndSanctuaries.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-          <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-2.5">
-            Musei e luoghi culturali
-          </h3>
-          <ul className="space-y-1.5 text-sm text-[#292524] list-disc pl-5">
-            {voiv.museumsAndCulture.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-          <h3 className="font-editorial text-lg font-bold text-[#1F4D36] mb-2.5">
-            Parchi nazionali, parchi paesaggistici e riserve
-          </h3>
-          <ul className="space-y-1.5 text-sm text-[#292524] list-disc pl-5">
-            {voiv.naturalParksAndReserves.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Siti UNESCO della regione */}
-      {unescoSites.length > 0 && (
-        <section className="border-t border-[#E2DBD0] pt-8 print-break-avoid">
-          <h2 className="font-editorial text-2xl font-bold text-[#1E3A5F] mb-4">
-            Patrimonio Mondiale UNESCO in {voiv.nameIt}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {unescoSites.map((site) => (
-              <div
-                key={site.id}
-                className="bg-white border border-[#CED9E5] rounded-sm p-5"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs text-[#1E3A5F] font-semibold">
-                  <span>PATRIMONIO UNESCO · {site.year}</span>
-                  <span className="capitalize">{site.kind}</span>
-                </div>
-                <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-1.5">
-                  {site.officialNameIt}
-                </h3>
-                <p className="text-sm text-[#292524] mt-2 leading-relaxed">
-                  {site.reason}
-                </p>
+            <div className="lg:col-span-5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h2 className="font-editorial text-lg font-bold text-[#1C1917] mb-2">
+                Itinerari consigliati
+              </h2>
+              <div className="space-y-2.5">
+                {recItineraries.map(
+                  (it) =>
+                    it && (
+                      <div
+                        key={it.id}
+                        className="bg-white border border-[#E2DBD0] rounded-sm p-3"
+                      >
+                        <div className="text-xs text-[#8B1E2B] font-semibold">
+                          {it.durationDays} giorni · {it.theme}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigate({ view: 'itineraries', itineraryId: it.id })
+                          }
+                          className="font-editorial font-bold text-sm sm:text-base text-[#1C1917] hover:text-[#8B1E2B] text-left mt-0.5 cursor-pointer"
+                        >
+                          {it.title}
+                        </button>
+                      </div>
+                    )
+                )}
               </div>
-            ))}
+            </div>
           </div>
         </section>
-      )}
-
-      {/* Tradizioni, gastronomia e itinerari consigliati */}
-      <section className="border-t border-[#E2DBD0] pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-          <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-3">
-            Tradizioni, gastronomia e curiosità regionali
-          </h2>
-          <ul className="space-y-2 text-sm text-[#292524] leading-relaxed list-disc pl-5">
-            {voiv.traditionsGastronomy.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="lg:col-span-5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-          <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-3">
-            Itinerari consigliati
-          </h2>
-          <div className="space-y-3">
-            {recItineraries.map(
-              (it) =>
-                it && (
-                  <div
-                    key={it.id}
-                    className="bg-white border border-[#E2DBD0] rounded-sm p-3.5"
-                  >
-                    <div className="text-xs text-[#8B1E2B] font-semibold">
-                      {it.durationDays} giorni · {it.theme}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onNavigate({ view: 'itineraries', itineraryId: it.id })
-                      }
-                      className="font-editorial font-bold text-base text-[#1C1917] hover:text-[#8B1E2B] text-left mt-0.5 cursor-pointer"
-                    >
-                      {it.title}
-                    </button>
-                  </div>
-                )
-            )}
-          </div>
-        </div>
-      </section>
+      </div>
     </article>
   );
 }

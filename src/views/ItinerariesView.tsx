@@ -47,7 +47,7 @@ export function ItinerariesView({
   };
 
   return (
-    <div className="print-container space-y-8">
+    <div className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto">
       {/* Intestazione stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
@@ -58,24 +58,26 @@ export function ItinerariesView({
         </div>
       </div>
 
-      <header className="no-print border-b border-[#E2DBD0] pb-6">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-          <Route className="w-4 h-4" aria-hidden="true" />
-          <span>Percorsi tematici curati ({ITINERARIES.length})</span>
+      <header className="shrink-0 no-print bg-white border border-[#E2DBD0] rounded-sm px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
+            <Route className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Percorsi tematici curati ({ITINERARIES.length})</span>
+          </div>
+          <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
+            Itinerari di Viaggio in Polonia
+          </h1>
+          <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
+            Undici itinerari strutturati per durata e collegamenti reali su ferrovia o strada, importabili in Il mio viaggio.
+          </p>
         </div>
-        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] mt-1">
-          Itinerari di Viaggio in Polonia
-        </h1>
-        <p className="text-sm sm:text-base text-[#433E39] mt-2 max-w-3xl leading-relaxed">
-          Undici itinerari strutturati per durata, stagionalità e collegamenti reali su ferrovia o strada. Ogni percorso può essere visualizzato sulla mappa geografica dei 16 voivodati oppure importato direttamente nello spazio <strong>Il mio viaggio</strong> per personalizzare le tappe giorno per giorno.
-        </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch print:block">
         {/* Elenco degli 11 itinerari (sidebar) */}
         <nav
           aria-label="Elenco degli itinerari tematici"
-          className="no-print lg:col-span-4 space-y-2"
+          className="no-print lg:col-span-4 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-1.5 pr-1"
         >
           {ITINERARIES.map((it, idx) => {
             const isActive = it.id === activeItinerary.id;
@@ -87,24 +89,24 @@ export function ItinerariesView({
                   setSelectedId(it.id);
                   setImportedId(null);
                 }}
-                className={`w-full text-left p-4 rounded-sm border transition-colors cursor-pointer ${
+                className={`w-full text-left p-3.5 rounded-sm border transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-white border-[#8B1E2B]'
                     : 'bg-[#F7F4EE] border-[#E2DBD0] hover:bg-white'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[#8B1E2B]">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-semibold text-[#8B1E2B] truncate">
                     {String(idx + 1).padStart(2, '0')} · {it.theme}
                   </span>
                   <span className="tabular-nums text-[#5C554E] font-medium shrink-0">
                     {it.durationDays} giorni
                   </span>
                 </div>
-                <div className="font-editorial font-bold text-base text-[#1C1917] mt-1">
+                <div className="font-editorial font-bold text-sm sm:text-base text-[#1C1917] mt-0.5 leading-snug">
                   {it.title}
                 </div>
-                <div className="text-xs text-[#5C554E] mt-1">
+                <div className="text-[11px] text-[#5C554E] mt-0.5">
                   {it.stops.length} tappe principali
                 </div>
               </button>
@@ -113,9 +115,9 @@ export function ItinerariesView({
         </nav>
 
         {/* Scheda completa dell'itinerario selezionato */}
-        <article className="lg:col-span-8 bg-white border border-[#E2DBD0] rounded-sm p-6 sm:p-8 space-y-7">
-          <div className="border-b border-[#E2DBD0] pb-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <article className="lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:h-auto bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 space-y-5">
+          <div className="border-b border-[#E2DBD0] pb-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
                 {activeItinerary.theme} · {activeItinerary.durationDays} giorni consigliati
               </span>
@@ -128,19 +130,37 @@ export function ItinerariesView({
                       highlightItineraryId: activeItinerary.id,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
                 >
                   <MapIcon className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
-                  <span>Visualizza tappe sulla mappa</span>
+                  <span>Sulla mappa</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Stampa itinerario PDF</span>
+                  <span>PDF</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleImport}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
+                >
+                  {importedId === activeItinerary.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Importato</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Importa in Il mio viaggio</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -149,46 +169,25 @@ export function ItinerariesView({
               {activeItinerary.title}
             </h2>
 
-            <p className="text-base text-[#292524] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#292524] leading-relaxed">
               {activeItinerary.summary}
             </p>
 
-            {/* Azione Importa in Il mio viaggio */}
-            <div className="no-print pt-1 flex flex-wrap items-center gap-3">
+            {importedId === activeItinerary.id && (
               <button
                 type="button"
-                onClick={handleImport}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
+                onClick={() => onNavigate({ view: 'my-trip' })}
+                className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
               >
-                {importedId === activeItinerary.id ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Importato in Il mio viaggio</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Importa in Il mio viaggio</span>
-                  </>
-                )}
+                Apri e modifica in Il mio viaggio →
               </button>
-
-              {importedId === activeItinerary.id && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'my-trip' })}
-                  className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                >
-                  Apri e modifica in Il mio viaggio →
-                </button>
-              )}
-            </div>
+            )}
           </div>
 
           {/* Note logistiche, stagionalità e varianti */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3.5 text-xs sm:text-sm">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
                 <Calendar className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
                 <span>Stagione ideale</span>
               </p>
@@ -198,7 +197,7 @@ export function ItinerariesView({
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
                 <Train className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
                 <span>Collegamenti e trasporti</span>
               </p>
@@ -208,7 +207,7 @@ export function ItinerariesView({
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
                 <Compass className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
                 <span>Varianti brevi</span>
               </p>
@@ -219,12 +218,12 @@ export function ItinerariesView({
           </div>
 
           {/* Sequenza cronologica delle tappe */}
-          <div className="space-y-4">
-            <h3 className="font-editorial text-xl font-bold text-[#1C1917]">
+          <div className="space-y-3">
+            <h3 className="font-editorial text-lg font-bold text-[#1C1917]">
               Tappe dell’itinerario in ordine geografico
             </h3>
 
-            <ol className="space-y-4">
+            <ol className="space-y-3">
               {activeItinerary.stops.map((stop) => {
                 const city = CITY_BY_ID[stop.cityId];
                 const voiv = city ? VOIVODESHIP_BY_ID[city.voivodeshipId] : null;
@@ -235,14 +234,14 @@ export function ItinerariesView({
                 return (
                   <li
                     key={`${activeItinerary.id}-stop-${stop.order}`}
-                    className="border border-[#E2DBD0] bg-[#FAF8F4]/60 rounded-sm p-4 sm:p-5 space-y-3"
+                    className="border border-[#E2DBD0] bg-[#FAF8F4]/60 rounded-sm p-4 space-y-2 print-break-avoid"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="flex items-baseline gap-2.5">
-                        <span className="font-mono text-sm font-bold text-[#8B1E2B] tabular-nums">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-mono text-xs font-bold text-[#8B1E2B] tabular-nums">
                           {String(stop.order).padStart(2, '0')}.
                         </span>
-                        <h4 className="font-editorial text-lg font-bold text-[#1C1917]">
+                        <h4 className="font-editorial text-base sm:text-lg font-bold text-[#1C1917]">
                           {stop.title}
                         </h4>
                       </div>

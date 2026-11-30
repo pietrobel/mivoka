@@ -3,123 +3,92 @@ import { ViewRoute } from '../types/guide';
 
 export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void }) {
   return (
-    <footer className="no-print border-t border-[#E2DBD0] bg-[#F2EEE6] mt-16">
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 xl:px-10 py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-        <div className="md:col-span-2">
-          <p className="font-editorial text-xl font-bold text-[#8B1E2B]">Mivoka</p>
-          <p className="text-[#433E39] mt-2 leading-relaxed max-w-md">
-            Guida turistica digitale della Polonia in lingua italiana. Progettata per funzionare anche in modalità offline sul dispositivo durante il viaggio, con stampa A4 dedicata per città, regioni e itinerari.
-          </p>
+    <footer className="no-print shrink-0 border-t border-[#E2DBD0] bg-[#F2EEE6] mt-10 lg:mt-0">
+      {/* Barra compatta 16:9 su desktop */}
+      <div className="hidden lg:flex w-full max-w-[1920px] mx-auto px-6 xl:px-8 h-8 items-center justify-between gap-4 text-[11px] text-[#5C554E]">
+        <div className="flex items-center gap-3 min-w-0 truncate">
+          <span className="font-editorial font-bold text-[#8B1E2B] text-xs">Mivoka</span>
+          <span>·</span>
+          <span className="truncate">Guida della Polonia offline in lingua italiana</span>
+          <span>·</span>
+          <span className="truncate">Orari e tariffe soggetti a variazioni: verificare sui siti ufficiali.</span>
         </div>
 
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-3">
-            Sezioni della guida
-          </p>
-          <ul className="space-y-2 text-[#292524]">
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'voivodeships' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                I 16 Voivodati
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'unesco' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Patrimonio UNESCO
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'nature' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Turismo Naturalistico
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'culture' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Storia e Cultura Polacca
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-3">
-            Pianificazione
-          </p>
-          <ul className="space-y-2 text-[#292524]">
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'itineraries' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Itinerari Tematici
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'my-trip' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Il mio viaggio
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'favorites' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Preferiti e Cronologia
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'practical' })}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Informazioni Pratiche
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate({ view: 'practical' });
-                  window.setTimeout(() => {
-                    document
-                      .getElementById('archivio-fotografico')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }, 120);
-                }}
-                className="hover:text-[#8B1E2B] hover:underline"
-              >
-                Crediti fotografici
-              </button>
-            </li>
-          </ul>
-        </div>
+        <nav aria-label="Collegamenti rapidi piè di pagina" className="flex items-center gap-3.5 shrink-0 font-medium text-[#292524]">
+          <button type="button" onClick={() => onNavigate({ view: 'unesco' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
+            UNESCO
+          </button>
+          <button type="button" onClick={() => onNavigate({ view: 'nature' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
+            Natura
+          </button>
+          <button type="button" onClick={() => onNavigate({ view: 'culture' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
+            Cultura
+          </button>
+          <button type="button" onClick={() => onNavigate({ view: 'practical' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
+            Info pratiche e crediti foto
+          </button>
+        </nav>
       </div>
 
-      <div className="border-t border-[#DFD8CB] py-4 px-4 sm:px-6 xl:px-10 text-xs text-[#5C554E] w-full max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-2">
-        <span>Mivoka · Guida della Polonia offline in lingua italiana</span>
-        <span>Orari, tariffe e accessi sono soggetti a variazioni: verificare sui siti ufficiali.</span>
+      {/* Footer esteso per tablet/smartphone */}
+      <div className="lg:hidden">
+        <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
+          <div className="md:col-span-2">
+            <p className="font-editorial text-xl font-bold text-[#8B1E2B]">Mivoka</p>
+            <p className="text-[#433E39] mt-2 leading-relaxed max-w-md">
+              Guida turistica digitale della Polonia in lingua italiana, consultabile offline con stampa A4 dedicata.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
+              Sezioni
+            </p>
+            <ul className="space-y-1.5 text-[#292524] text-xs">
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'voivodeships' })} className="hover:text-[#8B1E2B] hover:underline">
+                  I 16 Voivodati
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'unesco' })} className="hover:text-[#8B1E2B] hover:underline">
+                  Patrimonio UNESCO
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'nature' })} className="hover:text-[#8B1E2B] hover:underline">
+                  Turismo Naturalistico
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'culture' })} className="hover:text-[#8B1E2B] hover:underline">
+                  Storia e Cultura Polacca
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
+              Pianificazione
+            </p>
+            <ul className="space-y-1.5 text-[#292524] text-xs">
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'itineraries' })} className="hover:text-[#8B1E2B] hover:underline">
+                  Itinerari Tematici
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'my-trip' })} className="hover:text-[#8B1E2B] hover:underline">
+                  Il mio viaggio
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate({ view: 'practical' })} className="hover:text-[#8B1E2B] hover:underline">
+                  Info pratiche e crediti
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </footer>
   );

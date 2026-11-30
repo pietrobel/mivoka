@@ -27,6 +27,7 @@ import {
   VerificationNotice,
 } from '../components/EditorialBadges';
 import { PhotoGallery } from '../components/PhotoGallery';
+import { CityTouristMap } from '../components/CityTouristMap';
 import { resolveEntityMedia } from '../data/photos';
 
 export function CitiesIndexView({
@@ -46,18 +47,15 @@ export function CitiesIndexView({
   }, [filterVoiv]);
 
   return (
-    <div className="space-y-8">
-      <header className="border-b border-[#E2DBD0] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div className="lg:h-full flex flex-col gap-3 min-h-0">
+      <header className="shrink-0 border-b border-[#E2DBD0] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
             Atlante urbano e naturalistico
           </p>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] mt-1">
-            Città e località della Polonia
+          <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917]">
+            Città e località della Polonia ({filtered.length})
           </h1>
-          <p className="text-sm sm:text-base text-[#433E39] mt-2 max-w-2xl leading-relaxed">
-            Tutte le città storiche, i borghi meno noti e i grandi poli naturalistici suddivisi per voivodato e per zone di visita.
-          </p>
         </div>
 
         <div className="shrink-0">
@@ -68,7 +66,7 @@ export function CitiesIndexView({
             id="cities-voiv-filter"
             value={filterVoiv}
             onChange={(e) => setFilterVoiv(e.target.value)}
-            className="text-sm bg-white border border-[#D8D0C3] rounded-sm px-3 py-2 text-[#1C1917]"
+            className="text-xs sm:text-sm bg-white border border-[#D8D0C3] rounded-sm px-3 py-1.5 text-[#1C1917]"
           >
             <option value="">Tutti i 16 voivodati ({CITIES.length})</option>
             {VOIVODESHIPS.map((v) => (
@@ -80,58 +78,60 @@ export function CitiesIndexView({
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
-        {filtered.map((city) => {
-          const cityPlaceIds = new Set([
-            ...city.zones.flatMap((z) => z.placeIds),
-            ...getPlacesByCity(city.id).map((p) => p.id),
-          ]);
-          const totalPlaces = cityPlaceIds.size;
-          const voiv = VOIVODESHIP_BY_ID[city.voivodeshipId];
-          const cityMedia = resolveEntityMedia('city', city.id, city);
-          return (
-            <article
-              key={city.id}
-              className="bg-white border border-[#E2DBD0] rounded-sm p-5 flex flex-col justify-between gap-4 hover:border-[#8B1E2B] transition-colors"
-            >
-              <div>
-                <PlaceVisual
-                  photo={cityMedia.mainPhoto}
-                  titleIt={city.nameIt}
-                  titlePl={city.namePl}
-                  subtitle={voiv?.nameIt}
-                  aspectClass="responsive-frame"
-                  showCaption={false}
-                />
-                <div className="mt-3 text-xs text-[#5C554E] flex flex-wrap items-center gap-1.5">
-                  <span>{city.namePl}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{voiv?.nameIt}</span>
+      <div className="flex-1 min-h-0 lg:overflow-y-auto mivoka-scroll pr-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 pb-2">
+          {filtered.map((city) => {
+            const cityPlaceIds = new Set([
+              ...city.zones.flatMap((z) => z.placeIds),
+              ...getPlacesByCity(city.id).map((p) => p.id),
+            ]);
+            const totalPlaces = cityPlaceIds.size;
+            const voiv = VOIVODESHIP_BY_ID[city.voivodeshipId];
+            const cityMedia = resolveEntityMedia('city', city.id, city);
+            return (
+              <article
+                key={city.id}
+                className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 flex flex-col justify-between gap-3 hover:border-[#8B1E2B] transition-colors"
+              >
+                <div>
+                  <PlaceVisual
+                    photo={cityMedia.mainPhoto}
+                    titleIt={city.nameIt}
+                    titlePl={city.namePl}
+                    subtitle={voiv?.nameIt}
+                    aspectClass="responsive-frame"
+                    showCaption={false}
+                  />
+                  <div className="mt-2.5 text-[11px] text-[#5C554E] flex flex-wrap items-center gap-1.5">
+                    <span>{city.namePl}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{voiv?.nameIt}</span>
+                  </div>
+                  <h2 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5">
+                    {city.nameIt}
+                  </h2>
+                  <p className="text-xs text-[#292524] mt-1.5 leading-relaxed line-clamp-2">
+                    {city.overview}
+                  </p>
                 </div>
-                <h2 className="font-editorial text-xl font-bold text-[#1C1917] mt-1">
-                  {city.nameIt}
-                </h2>
-                <p className="text-sm text-[#292524] mt-2 leading-relaxed line-clamp-3">
-                  {city.overview}
-                </p>
-              </div>
 
-              <div className="pt-3 border-t border-[#E2DBD0] flex items-center justify-between gap-3">
-                <span className="text-xs text-[#5C554E]">
-                  {totalPlaces} {totalPlaces === 1 ? 'scheda' : 'schede'} ·{' '}
-                  {city.recommendedDuration}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'city', cityId: city.id })}
-                  className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                >
-                  Apri guida →
-                </button>
-              </div>
-            </article>
-          );
-        })}
+                <div className="pt-2.5 border-t border-[#E2DBD0] flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[#5C554E]">
+                    {totalPlaces} {totalPlaces === 1 ? 'scheda' : 'schede'} ·{' '}
+                    {city.recommendedDuration}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'city', cityId: city.id })}
+                    className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                  >
+                    Apri guida →
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -155,18 +155,22 @@ export function CityDetailView({
   onAddToTrip,
 }: CityDetailViewProps) {
   const city = CITY_BY_ID[cityId];
+  const [cityTab, setCityTab] = useState<'overview' | 'map' | 'places'>('overview');
   const [selectedDayId, setSelectedDayId] = useState(tripDays[0]?.id || '');
   const [addedConfirm, setAddedConfirm] = useState(false);
   const [cityQuery, setCityQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<CategoryType[]>([]);
   const [selectedStar, setSelectedStar] = useState<StarRating | null>(null);
   const [onlyUnesco, setOnlyUnesco] = useState(false);
+  const [focusMapPlaceId, setFocusMapPlaceId] = useState<string | null>(null);
 
   React.useEffect(() => {
+    setCityTab('overview');
     setCityQuery('');
     setSelectedCategories([]);
     setSelectedStar(null);
     setOnlyUnesco(false);
+    setFocusMapPlaceId(null);
   }, [cityId]);
 
   const mergedZones = useMemo(() => {
@@ -261,6 +265,27 @@ export function CityDetailView({
       .filter((z) => z.places.length > 0);
   }, [mergedZones, cityQuery, selectedCategories, selectedStar, onlyUnesco]);
 
+  const orderedCityPlaces = useMemo(
+    () => mergedZones.flatMap((z) => z.places),
+    [mergedZones]
+  );
+
+  const placeNumberMap = useMemo(() => {
+    const map = new Map<string, number>();
+    orderedCityPlaces.forEach((p, idx) => map.set(p.id, idx + 1));
+    return map;
+  }, [orderedCityPlaces]);
+
+  const filteredPlaceIds = useMemo(
+    () => new Set(filteredZones.flatMap((z) => z.places.map((p) => p.id))),
+    [filteredZones]
+  );
+
+  const handleLocateOnMap = (placeId: string) => {
+    setFocusMapPlaceId(placeId);
+    setCityTab('map');
+  };
+
   const toggleCategory = (cat: CategoryType) => {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
@@ -294,7 +319,7 @@ export function CityDetailView({
   };
 
   return (
-    <article className="print-container space-y-10">
+    <article className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto print:space-y-8">
       {/* Intestazione dedicata alla stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
@@ -305,238 +330,303 @@ export function CityDetailView({
         </div>
       </div>
 
-      {/* Breadcrumb e azioni */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2 text-[#5C554E]">
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'cities' })}
-            className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            Città e località
-          </button>
-          <span aria-hidden="true">/</span>
-          {voiv && (
-            <>
+      {/* Intestazione compatta con breadcrumb, titolo, tabs 16:9 e azioni */}
+      <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-2.5 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-[#5C554E]">
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'cities' })}
+              className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+            >
+              Città
+            </button>
+            <span aria-hidden="true">/</span>
+            {voiv && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      view: 'voivodeship',
+                      voivodeshipId: voiv.id,
+                    })
+                  }
+                  className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  {voiv.nameIt}
+                </button>
+                <span aria-hidden="true">/</span>
+              </>
+            )}
+            <span className="text-[#1C1917] font-medium">{city.nameIt}</span>
+            <span className="text-[#D6CEC2] mx-1" aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3 h-3" aria-hidden="true" />
+              <span>{city.recommendedDuration}</span>
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 border rounded-sm font-medium transition-colors cursor-pointer ${
+                isFavorite
+                  ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
+                  : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
+              }`}
+            >
+              <Heart
+                className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{isFavorite ? 'Preferito' : 'Preferiti'}</span>
+            </button>
+
+            <div className="inline-flex items-center border border-[#D8D0C3] bg-white rounded-sm overflow-hidden">
+              {tripDays.length > 1 && (
+                <select
+                  aria-label="Seleziona giornata di viaggio"
+                  value={selectedDayId || tripDays[0]?.id}
+                  onChange={(e) => setSelectedDayId(e.target.value)}
+                  className="px-2 py-1 text-xs bg-white border-r border-[#E2DBD0] text-[#1C1917]"
+                >
+                  {tripDays.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      G{d.dayNumber}
+                    </option>
+                  ))}
+                </select>
+              )}
               <button
                 type="button"
-                onClick={() =>
-                  onNavigate({
-                    view: 'voivodeship',
-                    voivodeshipId: voiv.id,
-                  })
-                }
-                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                onClick={handleAddCity}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#8B1E2B] hover:bg-[#FAF8F4] cursor-pointer"
               >
-                {voiv.nameIt}
+                {addedConfirm ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Aggiunta</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Al mio viaggio</span>
+                  </>
+                )}
               </button>
-              <span aria-hidden="true">/</span>
-            </>
-          )}
-          <span className="text-[#1C1917] font-medium">{city.nameIt}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>PDF A4</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleFavorite}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border rounded-sm font-medium transition-colors cursor-pointer ${
-              isFavorite
-                ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
-                : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
-            }`}
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
-              aria-hidden="true"
-            />
-            <span>{isFavorite ? 'Nei preferiti' : 'Preferiti'}</span>
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[#EFEAE0]">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] leading-none">
+              {city.nameIt}
+            </h1>
+            <span className="text-xs sm:text-sm text-[#5C554E]">{city.namePl}</span>
+          </div>
 
-          <div className="inline-flex items-center border border-[#D8D0C3] bg-white rounded-sm overflow-hidden">
-            {tripDays.length > 1 && (
-              <select
-                aria-label="Seleziona giornata di viaggio"
-                value={selectedDayId || tripDays[0]?.id}
-                onChange={(e) => setSelectedDayId(e.target.value)}
-                className="px-2 py-1.5 text-xs bg-white border-r border-[#E2DBD0] text-[#1C1917]"
+          <div className="inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-[#FAF8F4]">
+            <button
+              type="button"
+              onClick={() => setCityTab('overview')}
+              className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                cityTab === 'overview'
+                  ? 'bg-[#8B1E2B] text-white'
+                  : 'text-[#292524] hover:bg-white'
+              }`}
+            >
+              Panoramica &amp; Storia
+            </button>
+            {orderedCityPlaces.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setCityTab('map')}
+                className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                  cityTab === 'map'
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-white'
+                }`}
               >
-                {tripDays.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    Giorno {d.dayNumber}
-                  </option>
-                ))}
-              </select>
+                Mappa turistica ({orderedCityPlaces.length})
+              </button>
             )}
             <button
               type="button"
-              onClick={handleAddCity}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#8B1E2B] hover:bg-[#FAF8F4] cursor-pointer"
+              onClick={() => setCityTab('places')}
+              className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                cityTab === 'places'
+                  ? 'bg-[#8B1E2B] text-white'
+                  : 'text-[#292524] hover:bg-white'
+              }`}
             >
-              {addedConfirm ? (
-                <>
-                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Aggiunta</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Al mio viaggio</span>
-                </>
-              )}
+              Luoghi per zone ({totalCityPlaces})
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Stampa guida PDF</span>
-          </button>
         </div>
       </div>
 
-      {/* Intestazione della città */}
-      <header className="border-b border-[#E2DBD0] pb-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-6 space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-            Guida della località · {city.namePl}
-          </p>
-          <h1 className="font-editorial text-4xl sm:text-5xl font-bold text-[#1C1917]">
-            {city.nameIt}
-          </h1>
-
-          <div className="text-xs sm:text-sm text-[#5C554E] flex flex-wrap items-center gap-2">
-            {voiv && (
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigate({ view: 'voivodeship', voivodeshipId: voiv.id })
-                }
-                className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-              >
-                Voivodato: {voiv.nameIt} ({voiv.namePl})
-              </button>
-            )}
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Tempo indicativo: {city.recommendedDuration}</span>
-            </span>
+      {/* Tab 1: Panoramica, Galleria, Storia e Dintorni (visibile anche in stampa A4) */}
+      <div
+        className={`${
+          cityTab === 'overview'
+            ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch'
+            : 'hidden print:block print:space-y-6'
+        }`}
+      >
+        <div className="lg:col-span-6 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
+          <div className="hidden print-only border-b border-[#E2DBD0] pb-4">
+            <h1 className="font-editorial text-4xl font-bold text-[#1C1917]">{city.nameIt}</h1>
+            <p className="text-sm text-[#5C554E]">{city.namePl} · {voiv?.nameIt} · {city.recommendedDuration}</p>
           </div>
 
-          <p className="text-base sm:text-lg text-[#292524] leading-relaxed">
-            {city.overview}
-          </p>
-
-          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 text-sm text-[#433E39]">
-            <span className="font-semibold text-[#1C1917]">
-              Posizione geografica:{' '}
-            </span>
-            {city.geography}
-          </div>
-        </div>
-
-        <div className="lg:col-span-6">
-          {(() => {
-            const media = resolveEntityMedia('city', city.id, city);
-            return (
-              <PhotoGallery
-                mainPhoto={media.mainPhoto}
-                galleryPhotos={media.galleryPhotos}
-                instagramUrl={media.instagramUrl}
-                titleIt={city.nameIt}
-                titlePl={city.namePl}
-                subtitle={voiv ? `${voiv.nameIt} (${voiv.namePl})` : undefined}
-                aspectClass="responsive-frame"
-              />
-            );
-          })()}
-        </div>
-      </header>
-
-      {/* Introduzione storica e Caratteristiche distintive */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 space-y-4">
-          <h2 className="font-editorial text-2xl font-bold text-[#1C1917]">
-            Profilo storico
-          </h2>
-          {city.historyIntro.map((para, idx) => (
-            <p
-              key={idx}
-              className={`text-base text-[#292524] leading-relaxed ${
-                idx === 0 ? 'drop-cap' : ''
-              }`}
-            >
-              {para}
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 space-y-2.5">
+            <p className="text-sm sm:text-base text-[#292524] leading-relaxed font-medium">
+              {city.overview}
             </p>
-          ))}
+            <p className="text-xs sm:text-sm text-[#433E39] bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3">
+              <strong className="text-[#1C1917]">Posizione geografica:</strong>{' '}
+              {city.geography}
+            </p>
+          </div>
+
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 space-y-2.5">
+            <h2 className="font-editorial text-lg font-bold text-[#1C1917]">
+              Profilo storico
+            </h2>
+            {city.historyIntro.map((para, idx) => (
+              <p
+                key={idx}
+                className={`text-sm text-[#292524] leading-relaxed ${
+                  idx === 0 ? 'drop-cap' : ''
+                }`}
+              >
+                {para}
+              </p>
+            ))}
+          </div>
         </div>
 
-        <aside className="lg:col-span-5">
-          <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 print-break-avoid">
-            <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-3">
+        <div className="lg:col-span-6 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible print:mt-4">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-3">
+            {(() => {
+              const media = resolveEntityMedia('city', city.id, city);
+              return (
+                <PhotoGallery
+                  mainPhoto={media.mainPhoto}
+                  galleryPhotos={media.galleryPhotos}
+                  instagramUrl={media.instagramUrl}
+                  titleIt={city.nameIt}
+                  titlePl={city.namePl}
+                  subtitle={voiv ? `${voiv.nameIt} (${voiv.namePl})` : undefined}
+                  aspectClass="responsive-frame"
+                />
+              );
+            })()}
+          </div>
+
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+            <h2 className="font-editorial text-base font-bold text-[#1C1917] mb-2">
               Caratteristiche distintive
             </h2>
-            <ul className="space-y-2.5 text-sm text-[#292524] leading-relaxed list-disc pl-5">
+            <ul className="space-y-1.5 text-xs sm:text-sm text-[#292524] leading-relaxed list-disc pl-5">
               {city.distinctiveTraits.map((trait, i) => (
                 <li key={i}>{trait}</li>
               ))}
             </ul>
           </div>
-        </aside>
-      </section>
 
-      {/* Sezioni geografiche specifiche della città */}
-      <section className="border-t border-[#E2DBD0] pt-8 space-y-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-              Percorso per zone geografiche · {totalCityPlaces} {totalCityPlaces === 1 ? 'scheda' : 'schede'}
-            </p>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1">
-              Luoghi di interesse e schede di visita
-            </h2>
-          </div>
-
-          {mergedZones.length > 1 && (
-            <div className="no-print flex flex-wrap gap-1.5 text-xs">
-              {mergedZones.map((z) => (
-                <a
-                  key={`jump-${z.id}`}
-                  href={`#zone-${z.id}`}
-                  className="px-2.5 py-1 bg-white border border-[#D8D0C3] rounded-sm text-[#433E39] hover:border-[#8B1E2B] hover:text-[#8B1E2B]"
-                >
-                  {z.title} ({z.places.length})
-                </a>
-              ))}
+          {nearbyCities.length > 0 && (
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 print-break-avoid">
+              <h2 className="font-editorial text-sm font-bold text-[#1C1917] mb-2">
+                Località vicine da abbinare
+              </h2>
+              <div className="grid grid-cols-2 gap-2">
+                {nearbyCities.map((nc) => (
+                  <button
+                    key={nc.id}
+                    type="button"
+                    onClick={() => onNavigate({ view: 'city', cityId: nc.id })}
+                    className="text-left bg-[#FAF8F4] border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-2.5 transition-colors cursor-pointer"
+                  >
+                    <div className="font-editorial font-bold text-xs text-[#1C1917]">
+                      {nc.nameIt}
+                    </div>
+                    <div className="text-[11px] text-[#5C554E]">
+                      {VOIVODESHIP_BY_ID[nc.voivodeshipId]?.nameIt} · {nc.recommendedDuration}
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
+      </div>
 
-        {/* Barra filtri per categoria, stelle e UNESCO all'interno della città */}
+      {/* Tab 2: Mappa turistica interattiva della città */}
+      {orderedCityPlaces.length > 0 && (
+        <section
+          id="city-tourist-map"
+          className={`${
+            cityTab === 'map'
+              ? 'flex-1 min-h-0 flex flex-col'
+              : 'hidden print:block print:pt-6'
+          }`}
+        >
+          <CityTouristMap
+            city={city}
+            places={orderedCityPlaces}
+            placeNumbers={placeNumberMap}
+            activePlaceIds={filteredPlaceIds}
+            focusPlaceId={focusMapPlaceId}
+            fitViewport
+            onOpenPlace={(placeId) => onNavigate({ view: 'place', placeId })}
+            onAddPlaceToTrip={(placeId) =>
+              onAddToTrip('place', placeId, selectedDayId || tripDays[0]?.id)
+            }
+          />
+        </section>
+      )}
+
+      {/* Tab 3: Luoghi di interesse per zone geografiche */}
+      <section
+        className={`${
+          cityTab === 'places'
+            ? 'flex-1 min-h-0 flex flex-col gap-3'
+            : 'hidden print:block print:pt-6 print:space-y-6'
+        }`}
+      >
+        {/* Barra filtri e salto zone compatta */}
         {totalCityPlaces > 2 && (
-          <div className="no-print bg-white border border-[#E2DBD0] rounded-sm p-4 space-y-3 text-xs">
-            {totalCityPlaces > 4 && (
-              <div className="relative max-w-md">
-                <Search
-                  className="w-3.5 h-3.5 text-[#787067] absolute left-3 top-1/2 -translate-y-1/2"
-                  aria-hidden="true"
-                />
-                <input
-                  type="text"
-                  value={cityQuery}
-                  onChange={(e) => setCityQuery(e.target.value)}
-                  placeholder={`Filtra all’interno di ${city.nameIt}...`}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#8B1E2B]"
-                />
-              </div>
-            )}
-
+          <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-3 py-2.5 space-y-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-[#5C554E] mr-1">Categorie:</span>
+              {totalCityPlaces > 4 && (
+                <div className="relative flex-1 min-w-[200px] max-w-xs">
+                  <Search
+                    className="w-3.5 h-3.5 text-[#787067] absolute left-2.5 top-1/2 -translate-y-1/2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={cityQuery}
+                    onChange={(e) => setCityQuery(e.target.value)}
+                    placeholder={`Filtra in ${city.nameIt}...`}
+                    className="w-full pl-8 pr-2.5 py-1 text-xs bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#8B1E2B]"
+                  />
+                </div>
+              )}
+
               {(['storico', 'artistico', 'religioso', 'ambientale'] as CategoryType[]).map(
                 (cat) => {
                   const active = selectedCategories.includes(cat);
@@ -545,7 +635,7 @@ export function CityDetailView({
                       key={cat}
                       type="button"
                       onClick={() => toggleCategory(cat)}
-                      className={`px-2.5 py-1 rounded-sm border transition-colors cursor-pointer ${
+                      className={`px-2 py-1 rounded-sm border transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#8B1E2B] text-white border-[#8B1E2B]'
                           : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -557,11 +647,9 @@ export function CityDetailView({
                 }
               )}
 
-              <span className="text-[#D6CEC2] mx-1" aria-hidden="true">|</span>
-
               {[
-                { val: 2 as StarRating, label: '★★ Da non perdere' },
-                { val: 1 as StarRating, label: '★ Consigliato' },
+                { val: 2 as StarRating, label: '★★ Imperdibili' },
+                { val: 1 as StarRating, label: '★ Consigliati' },
                 { val: 0 as StarRating, label: 'Senza stelle' },
               ].map((item) => (
                 <button
@@ -570,7 +658,7 @@ export function CityDetailView({
                   onClick={() =>
                     setSelectedStar((prev) => (prev === item.val ? null : item.val))
                   }
-                  className={`px-2.5 py-1 rounded-sm border transition-colors cursor-pointer ${
+                  className={`px-2 py-1 rounded-sm border transition-colors cursor-pointer ${
                     selectedStar === item.val
                       ? 'bg-[#8B1E2B] text-white border-[#8B1E2B]'
                       : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -583,7 +671,7 @@ export function CityDetailView({
               <button
                 type="button"
                 onClick={() => setOnlyUnesco((v) => !v)}
-                className={`px-2.5 py-1 rounded-sm border transition-colors cursor-pointer ${
+                className={`px-2 py-1 rounded-sm border transition-colors cursor-pointer ${
                   onlyUnesco
                     ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
                     : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -606,139 +694,132 @@ export function CityDetailView({
                   }}
                   className="ml-auto font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                 >
-                  Azzera filtri
+                  Azzera
                 </button>
               )}
             </div>
+
+            {mergedZones.length > 1 && (
+              <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#EFEAE0]">
+                {mergedZones.map((z) => (
+                  <a
+                    key={`jump-${z.id}`}
+                    href={`#zone-${z.id}`}
+                    className="px-2 py-0.5 bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[11px] text-[#433E39] hover:border-[#8B1E2B] hover:text-[#8B1E2B]"
+                  >
+                    {z.title} ({z.places.length})
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
-        {filteredZones.length === 0 ? (
-          <div className="bg-white border border-[#E2DBD0] rounded-sm p-6 text-sm text-[#5C554E]">
-            Nessun luogo di {city.nameIt} corrisponde ai filtri selezionati.
-          </div>
-        ) : (
-          filteredZones.map((zone, zIdx) => (
-            <div key={zone.id} id={`zone-${zone.id}`} className="space-y-4">
-              <div className="border-b border-[#E2DBD0] pb-3">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#5C554E]">
-                  Zona {String(zIdx + 1).padStart(2, '0')}
-                  {zone.subtitle ? ` · ${zone.subtitle}` : ''}
+        <div className="flex-1 min-h-0 lg:overflow-y-auto mivoka-scroll space-y-6 pr-1 print:overflow-visible">
+          {filteredZones.length === 0 ? (
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-6 text-sm text-[#5C554E]">
+              Nessun luogo di {city.nameIt} corrisponde ai filtri selezionati.
+            </div>
+          ) : (
+            filteredZones.map((zone, zIdx) => (
+              <div key={zone.id} id={`zone-${zone.id}`} className="space-y-3">
+                <div className="border-b border-[#E2DBD0] pb-2">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5C554E]">
+                    Zona {String(zIdx + 1).padStart(2, '0')}
+                    {zone.subtitle ? ` · ${zone.subtitle}` : ''}
+                  </div>
+                  <h3 className="font-editorial text-xl font-bold text-[#1C1917] mt-0.5">
+                    {zone.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed max-w-3xl">
+                    {zone.description}
+                  </p>
                 </div>
-                <h3 className="font-editorial text-2xl font-bold text-[#1C1917] mt-1">
-                  {zone.title}
-                </h3>
-                <p className="text-sm sm:text-base text-[#433E39] mt-1.5 leading-relaxed max-w-3xl">
-                  {zone.description}
-                </p>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
-                {zone.places.map((place) => (
-                  <article
-                    key={place.id}
-                    className="bg-white border border-[#E2DBD0] rounded-sm p-5 flex flex-col justify-between gap-4 print-break-avoid"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <StarBadge stars={place.stars} />
-                        <div className="flex flex-wrap items-center gap-2">
-                          {place.unesco && <UnescoInsignia compact />}
-                          {place.verificationNote && (
-                            <VerificationNotice note={place.verificationNote} compact />
-                          )}
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+                  {zone.places.map((place) => (
+                    <article
+                      key={place.id}
+                      className="bg-white border border-[#E2DBD0] rounded-sm p-4 flex flex-col justify-between gap-3 print-break-avoid"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono tabular-nums text-[11px] font-bold px-1.5 py-0.5 bg-[#FAF8F4] border border-[#D8D0C3] text-[#8B1E2B] rounded-sm">
+                              #{placeNumberMap.get(place.id)}
+                            </span>
+                            <StarBadge stars={place.stars} compact />
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {place.unesco && <UnescoInsignia compact />}
+                            {place.verificationNote && (
+                              <VerificationNotice note={place.verificationNote} compact />
+                            )}
+                          </div>
                         </div>
+
+                        <h4 className="font-editorial text-lg font-bold text-[#1C1917] flex flex-wrap items-baseline gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onNavigate({ view: 'place', placeId: place.id })
+                            }
+                            className="text-left hover:text-[#8B1E2B] cursor-pointer"
+                          >
+                            {place.nameIt}
+                          </button>
+                          {place.stars > 0 && (
+                            <span className="text-xs text-[#8B1E2B]" aria-hidden="true">
+                              {place.stars === 2 ? '★★' : '★'}
+                            </span>
+                          )}
+                        </h4>
+                        <div className="text-[11px] text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span>{place.namePl}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{PLACE_TYPE_LABELS[place.type]}</span>
+                          <span aria-hidden="true">·</span>
+                          <CategoryMetadata categories={place.categories} />
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-[#292524] mt-2 leading-relaxed line-clamp-3 print:line-clamp-none">
+                          {place.description.presentation}
+                        </p>
+
+                        {place.verificationNote && (
+                          <p className="text-xs text-[#7C4A03] mt-1.5">
+                            Nota di verifica: {place.verificationNote}
+                          </p>
+                        )}
                       </div>
 
-                      <h4 className="font-editorial text-xl font-bold text-[#1C1917] flex flex-wrap items-baseline gap-2">
+                      <div className="no-print flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFEAE0]">
                         <button
                           type="button"
                           onClick={() =>
                             onNavigate({ view: 'place', placeId: place.id })
                           }
-                          className="text-left hover:text-[#8B1E2B] cursor-pointer"
+                          className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                         >
-                          {place.nameIt}
+                          Apri scheda (6 sezioni) →
                         </button>
-                        {place.stars > 0 && (
-                          <span className="text-sm text-[#8B1E2B]" aria-hidden="true">
-                            {place.stars === 2 ? '★★' : '★'}
-                          </span>
-                        )}
-                      </h4>
-                      <div className="text-xs text-[#5C554E] mt-1 flex flex-wrap items-center gap-2">
-                        <span>{place.namePl}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{PLACE_TYPE_LABELS[place.type]}</span>
-                        <span aria-hidden="true">·</span>
-                        <CategoryMetadata categories={place.categories} />
+                        <button
+                          type="button"
+                          onClick={() => handleLocateOnMap(place.id)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#433E39] hover:text-[#8B1E2B] cursor-pointer"
+                        >
+                          <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Sulla mappa</span>
+                        </button>
                       </div>
-
-                      <p className="text-sm text-[#292524] mt-3 leading-relaxed">
-                        {place.description.presentation}
-                      </p>
-
-                      {place.verificationNote && (
-                        <p className="text-xs text-[#7C4A03] mt-2">
-                          Nota di verifica: {place.verificationNote}
-                        </p>
-                      )}
-
-                      {/* Informazioni essenziali visibili anche nella stampa della città */}
-                      <p className="text-xs text-[#5C554E] mt-3 pt-3 border-t border-[#EFEAE0]">
-                        <strong className="text-[#1C1917]">Visita:</strong>{' '}
-                        {place.practical.recommendedTime} ·{' '}
-                        {place.practical.locationAndAccess}
-                      </p>
-                    </div>
-
-                    <div className="no-print flex items-center justify-between pt-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onNavigate({ view: 'place', placeId: place.id })
-                        }
-                        className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                      >
-                        Apri scheda completa (6 sezioni + info pratiche) →
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))
-        )}
+            ))
+          )}
+        </div>
       </section>
-
-      {/* Località vicine */}
-      {nearbyCities.length > 0 && (
-        <section className="border-t border-[#E2DBD0] pt-8 print-break-avoid">
-          <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-4">
-            Località vicine da abbinare
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            {nearbyCities.map((nc) => (
-              <button
-                key={nc.id}
-                type="button"
-                onClick={() => onNavigate({ view: 'city', cityId: nc.id })}
-                className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-4 transition-colors cursor-pointer"
-              >
-                <div className="text-xs text-[#5C554E]">
-                  {VOIVODESHIP_BY_ID[nc.voivodeshipId]?.nameIt}
-                </div>
-                <div className="font-editorial font-bold text-base text-[#1C1917] mt-0.5">
-                  {nc.nameIt}
-                </div>
-                <div className="text-xs text-[#5C554E] mt-1">
-                  {nc.recommendedDuration}
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
     </article>
   );
 }
@@ -761,8 +842,13 @@ export function PlaceDetailView({
   onAddToTrip,
 }: PlaceDetailViewProps) {
   const place = PLACE_BY_ID[placeId];
+  const [placeTab, setPlaceTab] = useState<'story' | 'highlights' | 'practical' | 'map'>('story');
   const [selectedDayId, setSelectedDayId] = useState(tripDays[0]?.id || '');
   const [addedConfirm, setAddedConfirm] = useState(false);
+
+  React.useEffect(() => {
+    setPlaceTab('story');
+  }, [placeId]);
 
   if (!place) {
     return (
@@ -792,7 +878,7 @@ export function PlaceDetailView({
   };
 
   return (
-    <article className="print-container space-y-10">
+    <article className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto print:space-y-6">
       {/* Intestazione dedicata stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
@@ -803,251 +889,303 @@ export function PlaceDetailView({
         </div>
       </div>
 
-      {/* Breadcrumb e azioni */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2 text-[#5C554E]">
-          {voiv && (
-            <>
-              <button
-                type="button"
-                onClick={() =>
-                  onNavigate({
-                    view: 'voivodeship',
-                    voivodeshipId: voiv.id,
-                  })
-                }
-                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-              >
-                {voiv.nameIt}
-              </button>
-              <span aria-hidden="true">/</span>
-            </>
-          )}
-          {city && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'city', cityId: city.id })}
-                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
-              >
-                {city.nameIt}
-              </button>
-              <span aria-hidden="true">/</span>
-            </>
-          )}
-          <span className="text-[#1C1917] font-medium truncate max-w-[260px]">
-            {place.nameIt}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleFavorite}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border rounded-sm font-medium transition-colors cursor-pointer ${
-              isFavorite
-                ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
-                : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
-            }`}
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
-              aria-hidden="true"
-            />
-            <span>{isFavorite ? 'Nei preferiti' : 'Salva nei preferiti'}</span>
-          </button>
-
-          <div className="inline-flex items-center border border-[#D8D0C3] bg-white rounded-sm overflow-hidden">
-            {tripDays.length > 1 && (
-              <select
-                aria-label="Giorno del viaggio"
-                value={selectedDayId || tripDays[0]?.id}
-                onChange={(e) => setSelectedDayId(e.target.value)}
-                className="px-2 py-1.5 text-xs bg-white border-r border-[#E2DBD0] text-[#1C1917]"
-              >
-                {tripDays.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    Giorno {d.dayNumber}
-                  </option>
-                ))}
-              </select>
+      {/* Intestazione compatta con breadcrumb, valutazione, titolo, tabs 16:9 e azioni */}
+      <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-[#5C554E]">
+            {voiv && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      view: 'voivodeship',
+                      voivodeshipId: voiv.id,
+                    })
+                  }
+                  className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  {voiv.nameIt}
+                </button>
+                <span aria-hidden="true">/</span>
+              </>
             )}
-            <button
-              type="button"
-              onClick={handleAddPlace}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#8B1E2B] hover:bg-[#FAF8F4] cursor-pointer"
-            >
-              {addedConfirm ? (
-                <>
-                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Aggiunto</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Aggiungi al mio viaggio</span>
-                </>
-              )}
-            </button>
+            {city && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'city', cityId: city.id })}
+                  className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  {city.nameIt}
+                </button>
+                <span aria-hidden="true">/</span>
+              </>
+            )}
+            <span className="text-[#1C1917] font-medium truncate max-w-[220px]">
+              {place.nameIt}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Stampa scheda PDF</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 border rounded-sm font-medium transition-colors cursor-pointer ${
+                isFavorite
+                  ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
+                  : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
+              }`}
+            >
+              <Heart
+                className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
+                aria-hidden="true"
+              />
+              <span>{isFavorite ? 'Preferito' : 'Preferiti'}</span>
+            </button>
+
+            <div className="inline-flex items-center border border-[#D8D0C3] bg-white rounded-sm overflow-hidden">
+              {tripDays.length > 1 && (
+                <select
+                  aria-label="Giorno del viaggio"
+                  value={selectedDayId || tripDays[0]?.id}
+                  onChange={(e) => setSelectedDayId(e.target.value)}
+                  className="px-2 py-1 text-xs bg-white border-r border-[#E2DBD0] text-[#1C1917]"
+                >
+                  {tripDays.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      G{d.dayNumber}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <button
+                type="button"
+                onClick={handleAddPlace}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#8B1E2B] hover:bg-[#FAF8F4] cursor-pointer"
+              >
+                {addedConfirm ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Aggiunto</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Al mio viaggio</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>PDF A4</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1.5 border-t border-[#EFEAE0]">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] leading-tight">
+                {place.nameIt}
+                {place.stars > 0 && (
+                  <span className="text-lg text-[#8B1E2B] ml-1.5" aria-hidden="true">
+                    {place.stars === 2 ? '★★' : '★'}
+                  </span>
+                )}
+              </h1>
+              {place.unesco && <UnescoInsignia compact />}
+              {place.verificationNote && (
+                <VerificationNotice note={place.verificationNote} compact />
+              )}
+            </div>
+            <p className="text-xs text-[#5C554E] truncate">
+              {place.namePl} · {place.zone} · {PLACE_TYPE_LABELS[place.type]}
+            </p>
+          </div>
+
+          <div className="inline-flex flex-wrap border border-[#D8D0C3] rounded-sm overflow-hidden bg-[#FAF8F4] shrink-0">
+            <button
+              type="button"
+              onClick={() => setPlaceTab('story')}
+              className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                placeTab === 'story'
+                  ? 'bg-[#8B1E2B] text-white'
+                  : 'text-[#292524] hover:bg-white'
+              }`}
+            >
+              Descrizione &amp; Storia
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlaceTab('highlights')}
+              className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                placeTab === 'highlights'
+                  ? 'bg-[#8B1E2B] text-white'
+                  : 'text-[#292524] hover:bg-white'
+              }`}
+            >
+              Cosa vedere &amp; Curiosità
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlaceTab('practical')}
+              className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                placeTab === 'practical'
+                  ? 'bg-[#8B1E2B] text-white'
+                  : 'text-[#292524] hover:bg-white'
+              }`}
+            >
+              Accesso &amp; Consigli
+            </button>
+            {city && (
+              <button
+                type="button"
+                onClick={() => setPlaceTab('map')}
+                className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                  placeTab === 'map'
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-white'
+                }`}
+              >
+                Mappa
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Identificazione e valutazione turistica */}
-      <header className="border-b border-[#E2DBD0] pb-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <StarBadge stars={place.stars} />
-            {place.unesco && <UnescoInsignia />}
-            {place.verificationNote && (
-              <VerificationNotice note={place.verificationNote} />
-            )}
+      {/* Tab 1: Foto, Metadati, 01. Descrizione generale e 02. Storia */}
+      <section
+        className={`${
+          placeTab === 'story'
+            ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch'
+            : 'hidden print:block print:space-y-6'
+        }`}
+      >
+        <div className="lg:col-span-5 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
+          <div className="hidden print-only border-b border-[#E2DBD0] pb-4">
+            <h1 className="font-editorial text-3xl font-bold text-[#1C1917]">
+              {place.nameIt} {place.stars > 0 ? (place.stars === 2 ? '★★' : '★') : ''}
+            </h1>
+            <p className="text-sm text-[#5C554E]">
+              {place.namePl} · {city?.nameIt} · {voiv?.nameIt}
+            </p>
           </div>
 
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] leading-tight [text-wrap:balance] flex flex-wrap items-baseline gap-2.5">
-            <span>{place.nameIt}</span>
-            {place.stars > 0 && (
-              <span className="text-2xl text-[#8B1E2B]" aria-hidden="true">
-                {place.stars === 2 ? '★★' : '★'}
-              </span>
-            )}
-          </h1>
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-3">
+            {(() => {
+              const media = resolveEntityMedia('place', place.id, place);
+              return (
+                <PhotoGallery
+                  mainPhoto={media.mainPhoto}
+                  galleryPhotos={media.galleryPhotos}
+                  instagramUrl={media.instagramUrl}
+                  titleIt={place.nameIt}
+                  titlePl={place.namePl}
+                  subtitle={place.zone}
+                  type={place.type}
+                  categories={place.categories}
+                  aspectClass="responsive-frame"
+                />
+              );
+            })()}
+          </div>
 
-          <p className="text-sm sm:text-base text-[#5C554E] font-medium">
-            Denominazione polacca: <span className="text-[#1C1917]">{place.namePl}</span>
-          </p>
-
-          {place.verificationNote && (
-            <div className="bg-[#FDF7E7] border border-[#E6CE91] rounded-sm p-3.5 text-xs sm:text-sm text-[#6B4205] flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <strong>Voce segnalata come “da verificare”:</strong>{' '}
-                {place.verificationNote}
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <StarBadge stars={place.stars} />
+              <CategoryMetadata categories={place.categories} />
+            </div>
+            {place.verificationNote && (
+              <div className="bg-[#FDF7E7] border border-[#E6CE91] rounded-sm p-2.5 text-xs text-[#6B4205] flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <strong>Da verificare:</strong> {place.verificationNote}
+                </div>
               </div>
-            </div>
-          )}
-
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pt-3 border-t border-[#E2DBD0] text-sm">
-            <div>
-              <dt className="text-xs text-[#5C554E]">Zona o quartiere</dt>
-              <dd className="font-medium text-[#1C1917] mt-0.5">{place.zone}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#5C554E]">Tipologia</dt>
-              <dd className="font-medium text-[#1C1917] mt-0.5">
-                {PLACE_TYPE_LABELS[place.type]}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#5C554E]">Categorie</dt>
-              <dd className="mt-0.5">
-                <CategoryMetadata categories={place.categories} />
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#5C554E]">Località e voivodato</dt>
-              <dd className="font-medium text-[#1C1917] mt-0.5">
-                {city?.nameIt} · {voiv?.nameIt}
-              </dd>
-            </div>
-          </dl>
-
-          {place.unesco && (
-            <div className="bg-[#F4F7FA] border border-[#CED9E5] rounded-sm p-4 text-xs sm:text-sm space-y-1">
-              <p className="font-semibold text-[#1E3A5F]">
-                Patrimonio Mondiale UNESCO ({place.unesco.year})
-              </p>
-              <p className="text-[#1C1917] font-medium">
-                {place.unesco.officialName}
-              </p>
-              <p className="text-[#433E39]">{place.unesco.criterion}</p>
-              {place.unesco.transnational && (
-                <p className="text-[#1E3A5F]">{place.unesco.transnational}</p>
-              )}
-            </div>
-          )}
+            )}
+            {place.unesco && (
+              <div className="bg-[#F4F7FA] border border-[#CED9E5] rounded-sm p-3 text-xs space-y-0.5">
+                <p className="font-semibold text-[#1E3A5F]">
+                  Patrimonio Mondiale UNESCO ({place.unesco.year})
+                </p>
+                <p className="text-[#1C1917] font-medium">{place.unesco.officialName}</p>
+                <p className="text-[#433E39]">{place.unesco.criterion}</p>
+                {place.unesco.transnational && (
+                  <p className="text-[#1E3A5F]">{place.unesco.transnational}</p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-4">
-          {(() => {
-            const media = resolveEntityMedia('place', place.id, place);
-            return (
-              <PhotoGallery
-                mainPhoto={media.mainPhoto}
-                galleryPhotos={media.galleryPhotos}
-                instagramUrl={media.instagramUrl}
-                titleIt={place.nameIt}
-                titlePl={place.namePl}
-                subtitle={place.zone}
-                type={place.type}
-                categories={place.categories}
-                aspectClass="responsive-frame"
-              />
-            );
-          })()}
-        </div>
-      </header>
-
-      {/* Scheda dettagliata in 6 sezioni editoriali */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div className="lg:col-span-7 space-y-8">
-          <div>
-            <h2 className="font-editorial text-xl font-bold text-[#8B1E2B] mb-2">
+        <div className="lg:col-span-7 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-4 pr-1 print:overflow-visible print:mt-4">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5">
+            <h2 className="font-editorial text-lg font-bold text-[#8B1E2B] mb-2">
               01. Descrizione generale
             </h2>
-            <p className="drop-cap text-base text-[#292524] leading-relaxed">
+            <p className="drop-cap text-sm sm:text-base text-[#292524] leading-relaxed">
               {place.description.presentation}
             </p>
           </div>
 
-          <div>
-            <h2 className="font-editorial text-xl font-bold text-[#8B1E2B] mb-2">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5">
+            <h2 className="font-editorial text-lg font-bold text-[#8B1E2B] mb-2">
               02. Storia
             </h2>
-            <p className="text-base text-[#292524] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#292524] leading-relaxed">
               {place.description.historicalContext}
             </p>
           </div>
+        </div>
+      </section>
 
-          <div>
-            <h2 className="font-editorial text-xl font-bold text-[#8B1E2B] mb-3">
+      {/* Tab 2: 03. Cosa vedere, 06. Curiosità e Località vicine */}
+      <section
+        className={`${
+          placeTab === 'highlights'
+            ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch'
+            : 'hidden print:block print:pt-4 print:space-y-4'
+        }`}
+      >
+        <div className="lg:col-span-7 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5">
+            <h2 className="font-editorial text-lg font-bold text-[#8B1E2B] mb-3">
               03. Cosa vedere all’interno o nei dintorni
             </h2>
             {place.highlights && place.highlights.length >= 3 ? (
-              <ul className="space-y-4">
+              <ul className="space-y-3">
                 {place.highlights.map((item, idx) => (
                   <li
                     key={idx}
-                    className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid"
+                    className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3.5 print-break-avoid"
                   >
-                    <h3 className="font-editorial text-base font-bold text-[#1C1917]">
+                    <h3 className="font-editorial text-sm sm:text-base font-bold text-[#1C1917]">
                       {item.title}
                     </h3>
-                    <p className="text-sm sm:text-base text-[#292524] mt-1 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#292524] mt-1 leading-relaxed">
                       {item.detail}
                     </p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="space-y-3 text-base text-[#292524] leading-relaxed">
+              <div className="space-y-3 text-sm sm:text-base text-[#292524] leading-relaxed">
                 <p>{place.description.artAndArchitecture}</p>
                 <p>{place.description.visitExperience}</p>
                 {place.galleryNotes && place.galleryNotes.length > 0 && (
-                  <ul className="space-y-2.5 pt-2">
+                  <ul className="space-y-2 pt-1">
                     {place.galleryNotes.map((note, idx) => (
                       <li
                         key={idx}
-                        className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 text-sm"
+                        className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3 text-xs sm:text-sm"
                       >
                         <strong className="text-[#1C1917]">{note.title}:</strong>{' '}
                         {note.detail}
@@ -1058,56 +1196,95 @@ export function PlaceDetailView({
               </div>
             )}
           </div>
+        </div>
 
-          <div>
-            <h2 className="font-editorial text-xl font-bold text-[#8B1E2B] mb-2">
-              04. Come raggiungerlo e tempo consigliato per la visita
-            </h2>
-            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 space-y-2.5 text-sm sm:text-base text-[#292524]">
-              <p>
-                <strong className="text-[#1C1917]">Accesso:</strong>{' '}
-                {place.practical.locationAndAccess}
-              </p>
-              <p>
-                <strong className="text-[#1C1917]">Trasporti pubblici:</strong>{' '}
-                {place.practical.publicTransport}
-              </p>
-              <p>
-                <strong className="text-[#1C1917]">Tempo consigliato:</strong>{' '}
-                {place.practical.recommendedTime}
-              </p>
-            </div>
-          </div>
-
+        <div className="lg:col-span-5 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
           {place.curiosities && place.curiosities.length > 0 && (
-            <div>
-              <h2 className="font-editorial text-xl font-bold text-[#8B1E2B] mb-2">
+            <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 sm:p-5">
+              <h2 className="font-editorial text-lg font-bold text-[#8B1E2B] mb-2">
                 06. Curiosità
               </h2>
-              <ul className="space-y-2.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 text-sm sm:text-base text-[#292524] leading-relaxed list-disc pl-8">
+              <ul className="space-y-2 text-xs sm:text-sm text-[#292524] leading-relaxed list-disc pl-5">
                 {place.curiosities.map((c, idx) => (
                   <li key={idx}>{c}</li>
                 ))}
               </ul>
             </div>
           )}
+
+          {nearbyPlaces.length > 0 && (
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
+              <h2 className="font-editorial text-base font-bold text-[#1C1917] mb-2.5">
+                Località e monumenti vicini
+              </h2>
+              <div className="space-y-2">
+                {nearbyPlaces.map((np) => (
+                  <button
+                    key={np.id}
+                    type="button"
+                    onClick={() => onNavigate({ view: 'place', placeId: np.id })}
+                    className="w-full text-left bg-[#FAF8F4] border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-3 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-0.5">
+                      <StarBadge stars={np.stars} compact />
+                      {np.unesco && <UnescoInsignia compact />}
+                    </div>
+                    <div className="font-editorial font-bold text-sm text-[#1C1917]">
+                      {np.nameIt}
+                    </div>
+                    <div className="text-[11px] text-[#5C554E] mt-0.5">
+                      {CITY_BY_ID[np.cityId]?.nameIt} · {np.practical.recommendedTime}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Tab 3: 04. Accesso e 05. Consigli pratici */}
+      <section
+        className={`${
+          placeTab === 'practical'
+            ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch'
+            : 'hidden print:block print:pt-4 print:space-y-4'
+        }`}
+      >
+        <div className="lg:col-span-5 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5 space-y-2.5 text-sm text-[#292524]">
+            <h2 className="font-editorial text-lg font-bold text-[#8B1E2B]">
+              04. Come raggiungerlo e tempo consigliato
+            </h2>
+            <p>
+              <strong className="text-[#1C1917]">Accesso:</strong>{' '}
+              {place.practical.locationAndAccess}
+            </p>
+            <p>
+              <strong className="text-[#1C1917]">Trasporti pubblici:</strong>{' '}
+              {place.practical.publicTransport}
+            </p>
+            <p>
+              <strong className="text-[#1C1917]">Tempo consigliato:</strong>{' '}
+              {place.practical.recommendedTime}
+            </p>
+          </div>
         </div>
 
-        {/* Colonna laterale: 05. Consigli pratici */}
-        <aside className="lg:col-span-5 space-y-5">
-          <div className="bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 space-y-4 print-break-avoid">
-            <h2 className="font-editorial text-xl font-bold text-[#1C1917] border-b border-[#E2DBD0] pb-2.5">
+        <aside className="lg:col-span-7 lg:h-full lg:overflow-y-auto mivoka-scroll pr-1 print:overflow-visible">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5 space-y-3 print-break-avoid">
+            <h2 className="font-editorial text-lg font-bold text-[#1C1917] border-b border-[#E2DBD0] pb-2">
               05. Consigli pratici
             </h2>
 
             {place.practical.practicalSummary && (
-              <p className="text-sm text-[#292524] leading-relaxed bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3.5">
+              <p className="text-xs sm:text-sm text-[#292524] leading-relaxed bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3">
                 {place.practical.practicalSummary}
               </p>
             )}
 
-            <div className="space-y-3.5 text-sm">
-              <div className="flex items-start gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div className="flex items-start gap-2">
                 <Clock className="w-4 h-4 text-[#8B1E2B] mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Tempo consigliato</p>
@@ -1115,7 +1292,7 @@ export function PlaceDetailView({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#8B1E2B] mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Posizione e accesso</p>
@@ -1123,7 +1300,7 @@ export function PlaceDetailView({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <Train className="w-4 h-4 text-[#8B1E2B] mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Trasporti pubblici</p>
@@ -1131,7 +1308,7 @@ export function PlaceDetailView({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <Info className="w-4 h-4 text-[#8B1E2B] mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Orari generali</p>
@@ -1139,7 +1316,7 @@ export function PlaceDetailView({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <Info className="w-4 h-4 text-[#8B1E2B] mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Biglietti e gratuità</p>
@@ -1147,77 +1324,90 @@ export function PlaceDetailView({
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-start gap-2">
                 <Accessibility className="w-4 h-4 text-[#8B1E2B] mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Accessibilità</p>
                   <p className="text-[#433E39]">{place.practical.accessibility}</p>
                 </div>
               </div>
-
-              <div className="pt-2 border-t border-[#E2DBD0]">
-                <p className="font-semibold text-[#1C1917]">Suggerimenti di visita</p>
-                <p className="text-[#433E39] mt-0.5 leading-relaxed">
-                  {place.practical.tips}
-                </p>
-              </div>
-
-              {place.practical.limitations && (
-                <div className="flex items-start gap-2 bg-[#FAF8F4] border border-[#E2DBD0] p-3 rounded-sm text-xs text-[#433E39]">
-                  <AlertCircle className="w-4 h-4 text-[#8B1E2B] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{place.practical.limitations}</span>
-                </div>
-              )}
-
-              {place.practical.officialSite && (
-                <div className="pt-1">
-                  <a
-                    href={place.practical.officialSite}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B1E2B] hover:underline"
-                  >
-                    <span>Sito ufficiale: {place.practical.officialSite}</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-              )}
             </div>
 
-            <p className="text-[11px] text-[#5C554E] border-t border-[#E2DBD0] pt-3 italic">
+            <div className="pt-2 border-t border-[#E2DBD0] text-xs sm:text-sm">
+              <p className="font-semibold text-[#1C1917]">Suggerimenti di visita</p>
+              <p className="text-[#433E39] mt-0.5 leading-relaxed">
+                {place.practical.tips}
+              </p>
+            </div>
+
+            {place.practical.limitations && (
+              <div className="flex items-start gap-2 bg-[#FAF8F4] border border-[#E2DBD0] p-2.5 rounded-sm text-xs text-[#433E39]">
+                <AlertCircle className="w-4 h-4 text-[#8B1E2B] shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{place.practical.limitations}</span>
+              </div>
+            )}
+
+            {place.practical.officialSite && (
+              <div>
+                <a
+                  href={place.practical.officialSite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B1E2B] hover:underline"
+                >
+                  <span>Sito ufficiale: {place.practical.officialSite}</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+
+            <p className="text-[11px] text-[#5C554E] border-t border-[#E2DBD0] pt-2 italic">
               Orari, tariffe e aperture stagionali sono indicativi: verificare sul sito ufficiale prima della visita.
             </p>
           </div>
         </aside>
       </section>
 
-      {/* Località vicine */}
-      {nearbyPlaces.length > 0 && (
-        <section className="border-t border-[#E2DBD0] pt-8 print-break-avoid">
-          <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-4">
-            Località e monumenti vicini
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {nearbyPlaces.map((np) => (
-              <button
-                key={np.id}
-                type="button"
-                onClick={() => onNavigate({ view: 'place', placeId: np.id })}
-                className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-4 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <StarBadge stars={np.stars} compact />
-                  {np.unesco && <UnescoInsignia compact />}
-                </div>
-                <div className="font-editorial font-bold text-base text-[#1C1917]">
-                  {np.nameIt}
-                </div>
-                <div className="text-xs text-[#5C554E] mt-1">
-                  {CITY_BY_ID[np.cityId]?.nameIt} · {np.practical.recommendedTime}
-                </div>
-              </button>
-            ))}
-          </div>
+      {/* Tab 4: Mappa contestuale della città */}
+      {city && (
+        <section
+          className={`${
+            placeTab === 'map'
+              ? 'flex-1 min-h-0 flex flex-col'
+              : 'hidden print:block print:pt-4'
+          }`}
+        >
+          <CityTouristMap
+            compact
+            fitViewport
+            city={city}
+            places={(() => {
+              const all = getPlacesByCity(city.id);
+              if (all.length === 0) return [place];
+              const byId = new Map(all.map((p) => [p.id, p]));
+              const seen = new Set<string>();
+              const ordered: Place[] = [];
+              for (const z of city.zones) {
+                for (const pid of z.placeIds) {
+                  const item = byId.get(pid);
+                  if (item && !seen.has(item.id)) {
+                    seen.add(item.id);
+                    ordered.push(item);
+                  }
+                }
+              }
+              for (const item of all) {
+                if (!seen.has(item.id)) {
+                  seen.add(item.id);
+                  ordered.push(item);
+                }
+              }
+              return ordered;
+            })()}
+            focusPlaceId={place.id}
+            onOpenPlace={(pid) => onNavigate({ view: 'place', placeId: pid })}
+            onOpenCityMap={() => onNavigate({ view: 'city', cityId: city.id })}
+          />
         </section>
       )}
     </article>

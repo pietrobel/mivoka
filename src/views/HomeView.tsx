@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Award, BookOpen, Compass, Map as MapIcon, Route, Trees } from 'lucide-react';
 import { CITY_BY_ID } from '../data/cities';
 import { PLACES, getPlacesByCity } from '../data/places';
@@ -16,6 +16,8 @@ interface HomeViewProps {
 }
 
 export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
+  const [homeTab, setHomeTab] = useState<'cities' | 'voivodeships' | 'themes'>('cities');
+
   const varsavia = CITY_BY_ID['varsavia'];
   const breslavia = CITY_BY_ID['breslavia'];
   const cracovia = CITY_BY_ID['cracovia'];
@@ -23,328 +25,393 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
   const featuredCities = [varsavia, breslavia, cracovia, danzica].filter(Boolean);
 
   return (
-    <div className="space-y-14">
-      {/* Testata editoriale di apertura */}
-      <section className="border-b border-[#E2DBD0] pb-10 pt-2">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-              Atlante culturale, naturalistico e storico · Polonia
-            </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl font-bold tracking-tight text-[#1C1917] mt-2 leading-[1.12] [text-wrap:balance]">
-              Mivoka, la guida italiana per conoscere e attraversare la Polonia
-            </h1>
-            <p className="text-base sm:text-lg text-[#433E39] mt-4 leading-relaxed max-w-3xl">
-              Sedici voivodati, città reali e borghi di frontiera, monumenti valutati con rigore editoriale, i siti Patrimonio Mondiale UNESCO, grandi parchi naturali dai Tatra al Baltico e uno spazio personale per costruire il proprio itinerario di viaggio, consultabile anche offline.
-            </p>
+    <div className="lg:h-full flex flex-col gap-3 min-h-0">
+      {/* Fascia editoriale compatta + KPI inline */}
+      <section className="shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
+            <span>Atlante culturale, naturalistico e storico · Polonia</span>
+          </div>
+          <h1 className="font-editorial text-xl sm:text-2xl xl:text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight mt-0.5">
+            Mivoka, guida interattiva della Polonia in lingua italiana
+          </h1>
+          <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
+            Sedici voivodati, grandi città storiche, siti UNESCO, parchi nazionali e mappe stradali consultabili anche offline.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 xl:gap-4 shrink-0">
+          <div className="hidden sm:flex items-center gap-4 px-3 py-1.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm text-xs">
+            <div>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">16</span>
+              <span className="text-[11px] text-[#5C554E] ml-1">voivodati</span>
+            </div>
+            <span className="text-[#D8D0C3]" aria-hidden="true">|</span>
+            <div>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">{PLACES.length}</span>
+              <span className="text-[11px] text-[#5C554E] ml-1">schede</span>
+            </div>
+            <span className="text-[#D8D0C3]" aria-hidden="true">|</span>
+            <div>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">{UNESCO_SITES.length}</span>
+              <span className="text-[11px] text-[#5C554E] ml-1">UNESCO</span>
+            </div>
+            <span className="text-[#D8D0C3]" aria-hidden="true">|</span>
+            <div>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">{ITINERARIES.length}</span>
+              <span className="text-[11px] text-[#5C554E] ml-1">itinerari</span>
+            </div>
           </div>
 
-          <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate({ view: 'map' })}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <MapIcon className="w-4 h-4" aria-hidden="true" />
-              <span>Apri mappa interattiva</span>
+              <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Mappe città &amp; Atlante</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ view: 'explore' })}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Compass className="w-4 h-4" aria-hidden="true" />
+              <Compass className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Indice e filtri</span>
             </button>
           </div>
         </div>
-
-        {/* Indicatori essenziali in striscia orizzontale pulita */}
-        <div className="mt-8 pt-6 border-t border-[#E2DBD0] grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
-          <div>
-            <p className="font-editorial text-2xl font-bold tabular-nums text-[#1C1917]">
-              16
-            </p>
-            <p className="text-xs text-[#5C554E] mt-0.5">
-              Voivodati con monografia e confini reali
-            </p>
-          </div>
-          <div>
-            <p className="font-editorial text-2xl font-bold tabular-nums text-[#1C1917]">
-              {PLACES.length}
-            </p>
-            <p className="text-xs text-[#5C554E] mt-0.5">
-              Schede monumentali, sacre e ambientali
-            </p>
-          </div>
-          <div>
-            <p className="font-editorial text-2xl font-bold tabular-nums text-[#1C1917]">
-              {UNESCO_SITES.length}
-            </p>
-            <p className="text-xs text-[#5C554E] mt-0.5">
-              Siti polacchi e transnazionali UNESCO
-            </p>
-          </div>
-          <div>
-            <p className="font-editorial text-2xl font-bold tabular-nums text-[#1C1917]">
-              {ITINERARIES.length}
-            </p>
-            <p className="text-xs text-[#5C554E] mt-0.5">
-              Itinerari tematici pronti e personalizzabili
-            </p>
-          </div>
-        </div>
       </section>
 
-      {/* Quattro destinazioni iniziali di partenza: Varsavia, Breslavia, Cracovia e Danzica */}
-      <section aria-labelledby="featured-cities-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-              Destinazioni di partenza
-            </p>
-            <h2
-              id="featured-cities-heading"
-              className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1"
-            >
-              Varsavia, Breslavia, Cracovia e Danzica: quattro grandi capitali culturali
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'cities' })}
-            className="text-sm font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            Tutte le città e località →
-          </button>
-        </div>
+      {/* Area centrale 16:9 a due pannelli affiancati */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        {/* Pannello sinistro: Destinazioni principali, 16 Voivodati e Percorsi tematici */}
+        <section className="lg:col-span-7 flex flex-col gap-2.5 min-h-0">
+          {/* Barra selezione pannello sinistro */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-white">
+              <button
+                type="button"
+                onClick={() => setHomeTab('cities')}
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  homeTab === 'cities'
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                Destinazioni iniziali (4)
+              </button>
+              <button
+                type="button"
+                onClick={() => setHomeTab('voivodeships')}
+                className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                  homeTab === 'voivodeships'
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                I 16 Voivodati
+              </button>
+              <button
+                type="button"
+                onClick={() => setHomeTab('themes')}
+                className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                  homeTab === 'themes'
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-[#FAF8F4]'
+                }`}
+              >
+                Temi e Itinerari
+              </button>
+            </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
-          {featuredCities.map((city) => {
-            const media = resolveEntityMedia('city', city.id, city);
-            const regionLabel =
-              city.id === 'varsavia'
-                ? 'Masovia'
-                : city.id === 'cracovia'
-                ? 'Piccola Polonia'
-                : city.id === 'danzica'
-                ? 'Pomerania'
-                : 'Bassa Slesia';
-            const cityPlaces = getPlacesByCity(city.id);
-            const mergedIds = new Set([
-              ...city.zones.flatMap((z) => z.placeIds),
-              ...cityPlaces.map((p) => p.id),
-            ]);
-            const mergedZonesCount = new Set([
-              ...city.zones.map((z) => z.title),
-              ...cityPlaces.map((p) => p.zone),
-            ]).size;
-            return (
-              <article
-                key={city.id}
-                className="bg-white border border-[#E2DBD0] rounded-sm p-5 flex flex-col justify-between gap-5"
+            <div className="flex items-center gap-3 text-xs">
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'cities' })}
+                className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+              >
+                Tutte le città (63) →
+              </button>
+            </div>
+          </div>
+
+          {homeTab === 'cities' && (
+            <div className="flex-1 min-h-0 flex flex-col gap-2.5">
+              {/* Griglia 2x2 delle 4 città di partenza: Varsavia, Breslavia, Cracovia, Danzica */}
+              <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {featuredCities.map((city) => {
+                  const media = resolveEntityMedia('city', city.id, city);
+                  const regionLabel =
+                    city.id === 'varsavia'
+                      ? 'Masovia'
+                      : city.id === 'cracovia'
+                      ? 'Piccola Polonia'
+                      : city.id === 'danzica'
+                      ? 'Pomerania'
+                      : 'Bassa Slesia';
+                  const cityPlaces = getPlacesByCity(city.id);
+                  const mergedIds = new Set([
+                    ...city.zones.flatMap((z) => z.placeIds),
+                    ...cityPlaces.map((p) => p.id),
+                  ]);
+                  const mergedZonesCount = new Set([
+                    ...city.zones.map((z) => z.title),
+                    ...cityPlaces.map((p) => p.zone),
+                  ]).size;
+
+                  return (
+                    <article
+                      key={city.id}
+                      className="bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-3 flex gap-3 min-h-0 transition-colors"
+                    >
+                      <div className="w-24 sm:w-28 xl:w-32 shrink-0 flex flex-col">
+                        <PlaceVisual
+                          photo={media.mainPhoto}
+                          titleIt={city.nameIt}
+                          titlePl={city.namePl}
+                          aspectClass="aspect-[4/3] sm:h-full"
+                          showCaption={false}
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+                        <div>
+                          <div className="text-[10px] text-[#5C554E] truncate">
+                            {city.namePl} · {regionLabel}
+                          </div>
+                          <h2 className="font-editorial text-lg xl:text-xl font-bold text-[#1C1917] leading-tight mt-0.5">
+                            {city.nameIt}
+                          </h2>
+                          <p className="text-xs text-[#292524] mt-1 leading-snug line-clamp-3">
+                            {city.overview}
+                          </p>
+                        </div>
+
+                        <div className="pt-1.5 border-t border-[#EFEAE0] flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-[#5C554E] tabular-nums truncate">
+                            {mergedZonesCount} zone · {mergedIds.size} schede
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onNavigate({ view: 'city', cityId: city.id })}
+                            className="px-2.5 py-1 text-[11px] font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors shrink-0 cursor-pointer"
+                          >
+                            Apri {city.nameIt}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Striscia inferiore rapida con i 4 pilastri tematici */}
+              <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'unesco' })}
+                  className="text-left bg-white border border-[#E2DBD0] hover:border-[#1E3A5F] rounded-sm p-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A5F]">
+                    <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>UNESCO (17)</span>
+                  </div>
+                  <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
+                    Beni culturali e naturali
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'nature' })}
+                  className="text-left bg-white border border-[#E2DBD0] hover:border-[#1F4D36] rounded-sm p-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1F4D36]">
+                    <Trees className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Natura e Parchi</span>
+                  </div>
+                  <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
+                    Tatra, Białowieża, Baltico
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'culture' })}
+                  className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#8B1E2B]">
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Storia e Cultura</span>
+                  </div>
+                  <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
+                    Arte, dinastie e Novecento
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'itineraries' })}
+                  className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-2.5 transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#8B1E2B]">
+                    <Route className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Itinerari (11)</span>
+                  </div>
+                  <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
+                    Percorsi e pianificazione
+                  </p>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {homeTab === 'voivodeships' && (
+            <div className="flex-1 min-h-0 flex flex-col gap-2">
+              <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto mivoka-scroll">
+                {VOIVODESHIPS.map((v, idx) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() =>
+                      onNavigate({ view: 'voivodeship', voivodeshipId: v.id })
+                    }
+                    className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm px-3 py-2 flex flex-col justify-between transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="text-[10px] text-[#5C554E] tabular-nums truncate">
+                        {String(idx + 1).padStart(2, '0')} · {v.namePl}
+                      </div>
+                      <div className="font-editorial font-bold text-sm text-[#1C1917] mt-0.5 leading-snug">
+                        {v.nameIt}
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-[#5C554E] mt-1 truncate">
+                      Capoluogo: {v.capital}
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <div className="shrink-0 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'voivodeships' })}
+                  className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  Apri indice comparativo completo dei 16 voivodati →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {homeTab === 'themes' && (
+            <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto mivoka-scroll">
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'unesco' })}
+                className="text-left bg-white border border-[#E2DBD0] rounded-sm p-4 hover:border-[#1E3A5F] transition-colors cursor-pointer flex flex-col justify-between gap-3"
               >
                 <div>
-                  <PlaceVisual
-                    photo={media.mainPhoto}
-                    imageCaption={media.mainPhoto?.caption || city.imageCaption}
-                    titleIt={city.nameIt}
-                    titlePl={city.namePl}
-                    aspectClass="responsive-frame"
-                  />
-                  <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#5C554E]">
-                    <span>{city.namePl}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{regionLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{city.recommendedDuration}</span>
-                  </div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#1C1917] mt-1.5">
-                    {city.nameIt}
+                  <Award className="w-5 h-5 text-[#1E3A5F]" aria-hidden="true" />
+                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-2">
+                    Patrimonio UNESCO
                   </h3>
-                  <p className="text-sm text-[#292524] mt-2.5 leading-relaxed">
-                    {city.overview}
+                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
+                    Tutti i 17 beni iscritti in Polonia, incluse le proprietà transnazionali e le schede critiche sui motivi del riconoscimento.
                   </p>
                 </div>
+                <span className="text-xs font-semibold text-[#1E3A5F]">
+                  Esplora i siti UNESCO →
+                </span>
+              </button>
 
-                <div className="pt-4 border-t border-[#E2DBD0] flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs text-[#5C554E] tabular-nums">
-                    {mergedZonesCount} zone · {mergedIds.size} schede
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ view: 'city', cityId: city.id })}
-                    className="px-3.5 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
-                  >
-                    Apri {city.nameIt}
-                  </button>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'nature' })}
+                className="text-left bg-white border border-[#E2DBD0] rounded-sm p-4 hover:border-[#1F4D36] transition-colors cursor-pointer flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <Trees className="w-5 h-5 text-[#1F4D36]" aria-hidden="true" />
+                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-2">
+                    Turismo Naturalistico
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
+                    Parchi nazionali, Monti Tatra, dune mobili baltiche, Masuria, foreste primarie di Białowieża, Biebrza e Bieszczady.
+                  </p>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+                <span className="text-xs font-semibold text-[#1F4D36]">
+                  Scopri le aree naturali →
+                </span>
+              </button>
 
-      {/* Mappa generale della Polonia immediatamente accessibile */}
-      <section aria-labelledby="home-map-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-5">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-              Cartografia interattiva
-            </p>
-            <h2
-              id="home-map-heading"
-              className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1"
-            >
-              I 16 voivodati e i poli culturali e naturali
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'map' })}
-            className="text-sm font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            Schermo intero mappa →
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'culture' })}
+                className="text-left bg-white border border-[#E2DBD0] rounded-sm p-4 hover:border-[#8B1E2B] transition-colors cursor-pointer flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <BookOpen className="w-5 h-5 text-[#8B1E2B]" aria-hidden="true" />
+                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-2">
+                    Storia e Cultura
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
+                    Dinastie, architettura gotica e rinascimentale, storia ebraica, Novecento, Solidarność, tradizioni e leggende a confronto.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-[#8B1E2B]">
+                  Leggi gli approfondimenti →
+                </span>
+              </button>
 
-        <PolandMap
-          onNavigate={onNavigate}
-          personalTripDays={personalTripDays}
-        />
-      </section>
-
-      {/* Percorsi tematici di approfondimento */}
-      <section aria-labelledby="thematic-pillars-heading">
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
-            Approfondimenti ed esplorazione
-          </p>
-          <h2
-            id="thematic-pillars-heading"
-            className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1"
-          >
-            Comprendere e organizzare il viaggio
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'unesco' })}
-            className="text-left bg-white border border-[#E2DBD0] rounded-sm p-5 hover:border-[#1E3A5F] transition-colors cursor-pointer flex flex-col justify-between gap-4"
-          >
-            <div>
-              <Award className="w-5 h-5 text-[#1E3A5F]" aria-hidden="true" />
-              <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-3">
-                Patrimonio UNESCO
-              </h3>
-              <p className="text-sm text-[#433E39] mt-1.5 leading-relaxed">
-                Tutti i 17 beni iscritti in Polonia, incluse le proprietà transnazionali e le schede critiche sui motivi del riconoscimento.
-              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'itineraries' })}
+                className="text-left bg-white border border-[#E2DBD0] rounded-sm p-4 hover:border-[#8B1E2B] transition-colors cursor-pointer flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <Route className="w-5 h-5 text-[#8B1E2B]" aria-hidden="true" />
+                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-2">
+                    Itinerari e Mio Viaggio
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
+                    Undici percorsi tematici importabili nel pianificatore personale giorno per giorno, pronti per la stampa A4.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-[#8B1E2B]">
+                  Vedi tutti gli itinerari →
+                </span>
+              </button>
             </div>
-            <span className="text-xs font-semibold text-[#1E3A5F]">
-              Esplora i siti UNESCO →
+          )}
+        </section>
+
+        {/* Pannello destro: Mappa interattiva della Polonia visibile immediatamente in 16:9 */}
+        <aside className="lg:col-span-5 min-h-0 flex flex-col">
+          <div className="flex items-center justify-between gap-2 mb-2 shrink-0">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
+              Mappa cliccabile dei 16 voivodati
             </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'nature' })}
-            className="text-left bg-white border border-[#E2DBD0] rounded-sm p-5 hover:border-[#1F4D36] transition-colors cursor-pointer flex flex-col justify-between gap-4"
-          >
-            <div>
-              <Trees className="w-5 h-5 text-[#1F4D36]" aria-hidden="true" />
-              <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-3">
-                Turismo Naturalistico
-              </h3>
-              <p className="text-sm text-[#433E39] mt-1.5 leading-relaxed">
-                Parchi nazionali, Monti Tatra, dune mobili baltiche, Masuria, foreste primarie di Białowieża, Biebrza e Bieszczady.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#1F4D36]">
-              Scopri le aree naturali →
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'culture' })}
-            className="text-left bg-white border border-[#E2DBD0] rounded-sm p-5 hover:border-[#8B1E2B] transition-colors cursor-pointer flex flex-col justify-between gap-4"
-          >
-            <div>
-              <BookOpen className="w-5 h-5 text-[#8B1E2B]" aria-hidden="true" />
-              <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-3">
-                Storia e Cultura
-              </h3>
-              <p className="text-sm text-[#433E39] mt-1.5 leading-relaxed">
-                Dinastie, architettura gotica e rinascimentale, storia ebraica, Novecento, Solidarność, tradizioni e leggende a confronto con i fatti.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#8B1E2B]">
-              Leggi gli approfondimenti →
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'itineraries' })}
-            className="text-left bg-white border border-[#E2DBD0] rounded-sm p-5 hover:border-[#8B1E2B] transition-colors cursor-pointer flex flex-col justify-between gap-4"
-          >
-            <div>
-              <Route className="w-5 h-5 text-[#8B1E2B]" aria-hidden="true" />
-              <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-3">
-                Itinerari e Mio Viaggio
-              </h3>
-              <p className="text-sm text-[#433E39] mt-1.5 leading-relaxed">
-                Undici percorsi tematici importabili nel pianificatore personale giorno per giorno, pronti per la stampa A4.
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-[#8B1E2B]">
-              Vedi tutti gli itinerari →
-            </span>
-          </button>
-        </div>
-      </section>
-
-      {/* Indice rapido dei 16 voivodati */}
-      <section className="border-t border-[#E2DBD0] pt-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-4 mb-5">
-          <h2 className="font-editorial text-2xl font-bold text-[#1C1917]">
-            I 16 Voivodati della Polonia
-          </h2>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'voivodeships' })}
-            className="text-sm font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-          >
-            Scheda comparativa delle regioni →
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          {VOIVODESHIPS.map((v, idx) => (
             <button
-              key={v.id}
               type="button"
-              onClick={() =>
-                onNavigate({ view: 'voivodeship', voivodeshipId: v.id })
-              }
-              className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm px-4 py-3 transition-colors cursor-pointer"
+              onClick={() => onNavigate({ view: 'map' })}
+              className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
             >
-              <div className="text-xs text-[#5C554E] tabular-nums">
-                {String(idx + 1).padStart(2, '0')} · {v.namePl}
-              </div>
-              <div className="font-editorial font-bold text-base text-[#1C1917] mt-0.5">
-                {v.nameIt}
-              </div>
-              <div className="text-xs text-[#5C554E] mt-1">
-                Capoluogo: {v.capital}
-              </div>
+              Apri atlante e piante città →
             </button>
-          ))}
-        </div>
-      </section>
+          </div>
+          <div className="flex-1 min-h-0 flex flex-col">
+            <PolandMap
+              onNavigate={onNavigate}
+              personalTripDays={personalTripDays}
+              compact
+              embedded
+              fitViewport
+            />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
