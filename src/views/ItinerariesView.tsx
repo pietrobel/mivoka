@@ -1,0 +1,299 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Calendar,
+  Check,
+  Compass,
+  Map as MapIcon,
+  Plus,
+  Printer,
+  Route,
+  Train,
+} from 'lucide-react';
+import { ITINERARIES } from '../data/itineraries';
+import { CITY_BY_ID } from '../data/cities';
+import { PLACE_BY_ID } from '../data/places';
+import { VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { Itinerary, ViewRoute } from '../types/guide';
+import { StarBadge, UnescoInsignia } from '../components/EditorialBadges';
+
+interface ItinerariesViewProps {
+  initialItineraryId?: string;
+  onNavigate: (route: ViewRoute) => void;
+  onImportItinerary: (itinerary: Itinerary) => void;
+}
+
+export function ItinerariesView({
+  initialItineraryId,
+  onNavigate,
+  onImportItinerary,
+}: ItinerariesViewProps) {
+  const [selectedId, setSelectedId] = useState<string>(
+    initialItineraryId || ITINERARIES[0].id
+  );
+  const [importedId, setImportedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialItineraryId) {
+      setSelectedId(initialItineraryId);
+    }
+  }, [initialItineraryId]);
+
+  const activeItinerary =
+    ITINERARIES.find((it) => it.id === selectedId) || ITINERARIES[0];
+
+  const handleImport = () => {
+    onImportItinerary(activeItinerary);
+    setImportedId(activeItinerary.id);
+  };
+
+  return (
+    <div className="print-container space-y-8">
+      {/* Intestazione stampa A4 */}
+      <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
+        <div className="flex justify-between text-xs text-[#5C554E]">
+          <span>Mivoka — Itinerario di Viaggio in Polonia</span>
+          <span>
+            {activeItinerary.title} · {activeItinerary.durationDays} giorni
+          </span>
+        </div>
+      </div>
+
+      <header className="no-print border-b border-[#E2DBD0] pb-6">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
+          <Route className="w-4 h-4" aria-hidden="true" />
+          <span>Percorsi tematici curati ({ITINERARIES.length})</span>
+        </div>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] mt-1">
+          Itinerari di Viaggio in Polonia
+        </h1>
+        <p className="text-sm sm:text-base text-[#433E39] mt-2 max-w-3xl leading-relaxed">
+          Undici itinerari strutturati per durata, stagionalità e collegamenti reali su ferrovia o strada. Ogni percorso può essere visualizzato sulla mappa geografica dei 16 voivodati oppure importato direttamente nello spazio <strong>Il mio viaggio</strong> per personalizzare le tappe giorno per giorno.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Elenco degli 11 itinerari (sidebar) */}
+        <nav
+          aria-label="Elenco degli itinerari tematici"
+          className="no-print lg:col-span-4 space-y-2"
+        >
+          {ITINERARIES.map((it, idx) => {
+            const isActive = it.id === activeItinerary.id;
+            return (
+              <button
+                key={it.id}
+                type="button"
+                onClick={() => {
+                  setSelectedId(it.id);
+                  setImportedId(null);
+                }}
+                className={`w-full text-left p-4 rounded-sm border transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-white border-[#8B1E2B]'
+                    : 'bg-[#F7F4EE] border-[#E2DBD0] hover:bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[#8B1E2B]">
+                    {String(idx + 1).padStart(2, '0')} · {it.theme}
+                  </span>
+                  <span className="tabular-nums text-[#5C554E] font-medium shrink-0">
+                    {it.durationDays} giorni
+                  </span>
+                </div>
+                <div className="font-editorial font-bold text-base text-[#1C1917] mt-1">
+                  {it.title}
+                </div>
+                <div className="text-xs text-[#5C554E] mt-1">
+                  {it.stops.length} tappe principali
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Scheda completa dell'itinerario selezionato */}
+        <article className="lg:col-span-8 bg-white border border-[#E2DBD0] rounded-sm p-6 sm:p-8 space-y-7">
+          <div className="border-b border-[#E2DBD0] pb-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
+                {activeItinerary.theme} · {activeItinerary.durationDays} giorni consigliati
+              </span>
+              <div className="no-print flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate({
+                      view: 'map',
+                      highlightItineraryId: activeItinerary.id,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+                >
+                  <MapIcon className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
+                  <span>Visualizza tappe sulla mappa</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Stampa itinerario PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917]">
+              {activeItinerary.title}
+            </h2>
+
+            <p className="text-base text-[#292524] leading-relaxed">
+              {activeItinerary.summary}
+            </p>
+
+            {/* Azione Importa in Il mio viaggio */}
+            <div className="no-print pt-1 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleImport}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
+              >
+                {importedId === activeItinerary.id ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Importato in Il mio viaggio</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Importa in Il mio viaggio</span>
+                  </>
+                )}
+              </button>
+
+              {importedId === activeItinerary.id && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'my-trip' })}
+                  className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  Apri e modifica in Il mio viaggio →
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Note logistiche, stagionalità e varianti */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 text-sm">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
+                <Calendar className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
+                <span>Stagione ideale</span>
+              </p>
+              <p className="text-[#292524] leading-relaxed">
+                {activeItinerary.bestSeason}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
+                <Train className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
+                <span>Collegamenti e trasporti</span>
+              </p>
+              <p className="text-[#292524] leading-relaxed">
+                {activeItinerary.transportNotes}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] flex items-center gap-1.5 mb-1">
+                <Compass className="w-3.5 h-3.5 text-[#8B1E2B]" aria-hidden="true" />
+                <span>Varianti brevi</span>
+              </p>
+              <p className="text-[#292524] leading-relaxed">
+                {activeItinerary.alternatives}
+              </p>
+            </div>
+          </div>
+
+          {/* Sequenza cronologica delle tappe */}
+          <div className="space-y-4">
+            <h3 className="font-editorial text-xl font-bold text-[#1C1917]">
+              Tappe dell’itinerario in ordine geografico
+            </h3>
+
+            <ol className="space-y-4">
+              {activeItinerary.stops.map((stop) => {
+                const city = CITY_BY_ID[stop.cityId];
+                const voiv = city ? VOIVODESHIP_BY_ID[city.voivodeshipId] : null;
+                const stopPlaces = (stop.placeIds || [])
+                  .map((pid) => PLACE_BY_ID[pid])
+                  .filter(Boolean);
+
+                return (
+                  <li
+                    key={`${activeItinerary.id}-stop-${stop.order}`}
+                    className="border border-[#E2DBD0] bg-[#FAF8F4]/60 rounded-sm p-4 sm:p-5 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="font-mono text-sm font-bold text-[#8B1E2B] tabular-nums">
+                          {String(stop.order).padStart(2, '0')}.
+                        </span>
+                        <h4 className="font-editorial text-lg font-bold text-[#1C1917]">
+                          {stop.title}
+                        </h4>
+                      </div>
+                      <span className="text-xs font-semibold text-[#5C554E] tabular-nums">
+                        Tempo indicato: {stop.visitTime}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#5C554E]">
+                      {stop.geographicNote}
+                      {voiv ? ` · Voivodato: ${voiv.nameIt}` : ''}
+                    </p>
+
+                    <p className="text-sm text-[#292524] leading-relaxed">
+                      {stop.description}
+                    </p>
+
+                    <div className="no-print pt-2 border-t border-[#E2DBD0] flex flex-wrap items-center gap-3 text-xs">
+                      {city && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigate({ view: 'city', cityId: city.id })
+                          }
+                          className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                        >
+                          Scheda di {city.nameIt} ({city.namePl}) →
+                        </button>
+                      )}
+                      {stopPlaces.map((pl) => (
+                        <button
+                          key={pl.id}
+                          type="button"
+                          onClick={() =>
+                            onNavigate({ view: 'place', placeId: pl.id })
+                          }
+                          className="inline-flex items-center gap-1.5 text-[#433E39] hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                        >
+                          <span>{pl.nameIt}</span>
+                          {pl.stars > 0 && <StarBadge stars={pl.stars} compact />}
+                          {pl.unesco && <UnescoInsignia compact />}
+                        </button>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </article>
+      </div>
+    </div>
+  );
+}

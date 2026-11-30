@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --mivoka-paper: #FAF8F4;
+    --mivoka-surface: #F2EEE6;
+    --mivoka-ink: #1C1917;
+    --mivoka-muted: #5C554E;
+    --mivoka-border: #E2DBD0;
+    --mivoka-crimson: #8B1E2B;
+    --mivoka-crimson-dark: #6D1520;
+    --mivoka-forest: #1F4D36;
+    --mivoka-ochre: #9A6B16;
+  }
+
+  html {
+    background-color: var(--mivoka-paper);
+    color: var(--mivoka-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--mivoka-paper);
+    color: var(--mivoka-ink);
+    overflow-x: hidden;
+  }
+
+  .font-editorial {
+    font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.drop-cap::first-letter {
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  font-size: 3.1rem;
+  font-weight: 700;
+  line-height: 0.85;
+  float: left;
+  margin-right: 0.55rem;
+  margin-top: 0.25rem;
+  color: #8B1E2B;
+}
+
+/* Formato dispositivo adattivo: 16:9 su desktop, tablet e orizzontale; 9:16 su smartphone verticale */
+.responsive-frame {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 639px) and (orientation: portrait) {
+  .responsive-frame {
+    aspect-ratio: 9 / 16;
+    max-height: 72vh;
+  }
+}
+
+/* Dedicated A4 Print Rules for PDF Export */
+@page {
+  size: A4 portrait;
+  margin: 16mm 14mm 18mm 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.48 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-break-before,
+  .print-city-section + .print-city-section {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  img, svg {
+    max-width: 100% !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .print-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-card {
+    border: 1px solid #d6cec2 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

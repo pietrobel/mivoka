@@ -1,0 +1,392 @@
+import React, { useMemo, useState } from 'react';
+import { Award, BookOpen, Search, Trees } from 'lucide-react';
+import { CITIES } from '../data/cities';
+import { PLACES } from '../data/places';
+import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { CategoryType, StarRating, ViewRoute } from '../types/guide';
+import {
+  CATEGORY_LABELS,
+  CategoryMetadata,
+  PLACE_TYPE_LABELS,
+  StarBadge,
+  UnescoInsignia,
+  VerificationNotice,
+} from '../components/EditorialBadges';
+
+interface ExploreViewProps {
+  onNavigate: (route: ViewRoute) => void;
+}
+
+function normalizeStr(s: string) {
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l');
+}
+
+export function ExploreView({ onNavigate }: ExploreViewProps) {
+  const [query, setQuery] = useState('');
+  const [selectedVoiv, setSelectedVoiv] = useState<string>('');
+  const [selectedCategories, setSelectedCategories] = useState<CategoryType[]>([]);
+  const [selectedStar, setSelectedStar] = useState<StarRating | null>(null);
+  const [onlyUnesco, setOnlyUnesco] = useState(false);
+
+  const toggleCategory = (cat: CategoryType) => {
+    setSelectedCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  };
+
+  const resetFilters = () => {
+    setQuery('');
+    setSelectedVoiv('');
+    setSelectedCategories([]);
+    setSelectedStar(null);
+    setOnlyUnesco(false);
+  };
+
+  const filteredPlaces = useMemo(() => {
+    const q = normalizeStr(query.trim());
+    return PLACES.filter((p) => {
+      if (selectedVoiv && p.voivodeshipId !== selectedVoiv) return false;
+      if (
+        selectedCategories.length > 0 &&
+        !selectedCategories.every((cat) => p.categories.includes(cat))
+      ) {
+        return false;
+      }
+      if (selectedStar !== null && p.stars !== selectedStar) return false;
+      if (onlyUnesco && !p.unesco) return false;
+      if (q) {
+        const hay = normalizeStr(
+          `${p.nameIt} ${p.namePl} ${p.zone} ${p.description.presentation} ${
+            p.unesco?.officialName || ''
+          }`
+        );
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
+  }, [query, selectedVoiv, selectedCategories, selectedStar, onlyUnesco]);
+
+  const filteredCities = useMemo(() => {
+    const q = normalizeStr(query.trim());
+    return CITIES.filter((c) => {
+      if (selectedVoiv && c.voivodeshipId !== selectedVoiv) return false;
+      if (q) {
+        const hay = normalizeStr(`${c.nameIt} ${c.namePl} ${c.overview}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
+  }, [query, selectedVoiv]);
+
+  const alphaPlaces = useMemo(() => {
+    const groups: Record<string, typeof PLACES> = {};
+    const sorted = [...PLACES].sort((a, b) =>
+      a.nameIt.localeCompare(b.nameIt, 'it')
+    );
+    for (const p of sorted) {
+      const letter = p.nameIt.charAt(0).toUpperCase();
+      if (!groups[letter]) groups[letter] = [];
+      groups[letter].push(p);
+    }
+    return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, 'it'));
+  }, []);
+
+  return (
+    <div className="space-y-12">
+      {/* Intestazione */}
+      <header className="border-b border-[#E2DBD0] pb-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#8B1E2B]">
+          Ricerca, filtri combinabili e indice geografico
+        </p>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] mt-1">
+          Esplora la Polonia
+        </h1>
+        <p className="text-sm sm:text-base text-[#433E39] mt-2 max-w-3xl leading-relaxed">
+          Cerca per nome italiano o polacco tra città, borghi, castelli, chiese, musei, parchi nazionali e siti UNESCO, oppure accedi alle sezioni tematiche di approfondimento.
+        </p>
+
+        {/* Link rapidi ai grandi temi */}
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate({ view: 'unesco' })}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-white border border-[#D8D0C3] hover:border-[#1E3A5F] text-[#1E3A5F] rounded-sm transition-colors cursor-pointer"
+          >
+            <Award className="w-4 h-4" aria-hidden="true" />
+            <span>Patrimonio UNESCO (17 siti)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate({ view: 'nature' })}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-white border border-[#D8D0C3] hover:border-[#1F4D36] text-[#1F4D36] rounded-sm transition-colors cursor-pointer"
+          >
+            <Trees className="w-4 h-4" aria-hidden="true" />
+            <span>Turismo Naturalistico e Parchi</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate({ view: 'culture' })}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-white border border-[#D8D0C3] hover:border-[#8B1E2B] text-[#8B1E2B] rounded-sm transition-colors cursor-pointer"
+          >
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            <span>Approfondimenti Storici e Culturali</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Barra ricerca + filtri combinabili */}
+      <section className="bg-white border border-[#E2DBD0] rounded-sm p-5 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="md:col-span-8 relative">
+            <Search
+              className="w-4 h-4 text-[#787067] absolute left-3 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cerca località, monumenti, castelli, parchi (nome italiano o polacco)..."
+              className="w-full pl-9 pr-3 py-2.5 text-sm bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#8B1E2B]"
+            />
+          </div>
+
+          <div className="md:col-span-4">
+            <label htmlFor="explore-voiv-select" className="sr-only">
+              Filtra per voivodato
+            </label>
+            <select
+              id="explore-voiv-select"
+              value={selectedVoiv}
+              onChange={(e) => setSelectedVoiv(e.target.value)}
+              className="w-full py-2.5 px-3 text-sm bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#8B1E2B]"
+            >
+              <option value="">Tutti i 16 voivodati</option>
+              {VOIVODESHIPS.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.nameIt} ({v.namePl})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+          <span className="font-semibold text-[#5C554E] mr-1">Categorie:</span>
+          {(['storico', 'artistico', 'religioso', 'ambientale'] as CategoryType[]).map(
+            (cat) => {
+              const active = selectedCategories.includes(cat);
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => toggleCategory(cat)}
+                  className={`px-3 py-1.5 rounded-sm border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#8B1E2B] text-white border-[#8B1E2B]'
+                      : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
+                  }`}
+                >
+                  {CATEGORY_LABELS[cat]}
+                </button>
+              );
+            }
+          )}
+
+          <span className="text-[#D6CEC2] mx-1" aria-hidden="true">
+            |
+          </span>
+
+          <span className="font-semibold text-[#5C554E] mr-1">Valutazione:</span>
+          {[
+            { val: 2 as StarRating, label: '★★ Da non perdere' },
+            { val: 1 as StarRating, label: '★ Consigliato' },
+            { val: 0 as StarRating, label: 'Senza stelle' },
+          ].map((item) => (
+            <button
+              key={item.val}
+              type="button"
+              onClick={() =>
+                setSelectedStar((prev) =>
+                  prev === item.val ? null : item.val
+                )
+              }
+              className={`px-3 py-1.5 rounded-sm border transition-colors cursor-pointer ${
+                selectedStar === item.val
+                  ? 'bg-[#8B1E2B] text-white border-[#8B1E2B]'
+                  : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <button
+            type="button"
+            onClick={() => setOnlyUnesco((v) => !v)}
+            className={`px-3 py-1.5 rounded-sm border transition-colors cursor-pointer ${
+              onlyUnesco
+                ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
+            }`}
+          >
+            Solo Patrimonio UNESCO
+          </button>
+
+          {(query ||
+            selectedVoiv ||
+            selectedCategories.length > 0 ||
+            selectedStar !== null ||
+            onlyUnesco) && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="ml-auto text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+            >
+              Azzera filtri
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Risultati località e luoghi filtrati */}
+      <section className="space-y-8">
+        {/* Città corrispondenti (quando non ci sono filtri specifici per soli luoghi) */}
+        {selectedCategories.length === 0 &&
+          selectedStar === null &&
+          !onlyUnesco && (
+            <div>
+              <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-3">
+                Città e località ({filteredCities.length})
+              </h2>
+              {filteredCities.length === 0 ? (
+                <p className="text-sm text-[#5C554E]">
+                  Nessuna città corrisponde alla ricerca.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filteredCities.map((city) => (
+                    <button
+                      key={city.id}
+                      type="button"
+                      onClick={() =>
+                        onNavigate({ view: 'city', cityId: city.id })
+                      }
+                      className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-4 transition-colors cursor-pointer"
+                    >
+                      <div className="text-xs text-[#5C554E]">
+                        {city.namePl} ·{' '}
+                        {VOIVODESHIP_BY_ID[city.voivodeshipId]?.nameIt}
+                      </div>
+                      <div className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5">
+                        {city.nameIt}
+                      </div>
+                      <p className="text-xs text-[#433E39] mt-1.5 line-clamp-2 leading-relaxed">
+                        {city.overview}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+        {/* Schede luoghi filtrati */}
+        <div>
+          <h2 className="font-editorial text-xl font-bold text-[#1C1917] mb-3">
+            Schede di monumenti, chiese, castelli e parchi ({filteredPlaces.length})
+          </h2>
+          {filteredPlaces.length === 0 ? (
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-6 text-sm text-[#5C554E]">
+              Nessun luogo soddisfa tutti i filtri combinati selezionati. Prova a rimuovere uno dei filtri.
+            </div>
+          ) : (
+            <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
+              {filteredPlaces.map((place) => (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() =>
+                    onNavigate({ view: 'place', placeId: place.id })
+                  }
+                  className="w-full text-left px-5 py-4 hover:bg-[#FAF8F4] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-editorial text-base sm:text-lg font-bold text-[#1C1917]">
+                        {place.nameIt}
+                      </span>
+                      {place.stars > 0 && (
+                        <span className="text-sm font-bold text-[#8B1E2B]" aria-hidden="true">
+                          {place.stars === 2 ? '★★' : '★'}
+                        </span>
+                      )}
+                      {place.unesco && <UnescoInsignia compact />}
+                      {place.verificationNote && (
+                        <VerificationNotice note={place.verificationNote} compact />
+                      )}
+                    </div>
+                    <div className="text-xs text-[#5C554E] flex flex-wrap items-center gap-2">
+                      <span>{place.namePl}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {VOIVODESHIP_BY_ID[place.voivodeshipId]?.nameIt}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{PLACE_TYPE_LABELS[place.type]}</span>
+                      <span aria-hidden="true">·</span>
+                      <CategoryMetadata categories={place.categories} />
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    <StarBadge stars={place.stars} />
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Indice alfabetico completo A-Z */}
+      <section className="border-t border-[#E2DBD0] pt-10">
+        <h2 className="font-editorial text-2xl font-bold text-[#1C1917] mb-2">
+          Indice alfabetico completo delle schede
+        </h2>
+        <p className="text-sm text-[#5C554E] mb-6">
+          Consultazione rapida di tutti i monumenti, siti storici, chiese e parchi naturali ordinati dalla A alla Z.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {alphaPlaces.map(([letter, items]) => (
+            <div
+              key={letter}
+              className="bg-white border border-[#E2DBD0] rounded-sm p-4"
+            >
+              <h3 className="font-editorial text-lg font-bold text-[#8B1E2B] border-b border-[#E2DBD0] pb-1.5 mb-2.5">
+                {letter}
+              </h3>
+              <ul className="space-y-1.5 text-sm">
+                {items.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'place', placeId: p.id })}
+                      className="text-left text-[#292524] hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                    >
+                      {p.nameIt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

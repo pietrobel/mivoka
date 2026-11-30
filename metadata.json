@@ -1,0 +1,6 @@
+{
+  "name": "Mivoka",
+  "description": "Guida turistica interattiva della Polonia in lingua italiana, con cartografia dei 16 voivodati, schede editoriali approfondite, patrimonio UNESCO, turismo naturalistico, itinerari e consultazione offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
