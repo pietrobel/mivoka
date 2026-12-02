@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Compass, Map as MapIcon, Menu, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Compass, Map as MapIcon, Menu, Printer, X } from 'lucide-react';
 import { VOIVODESHIPS } from '../data/voivodships';
 import { PLACES } from '../data/places';
 import { ViewRoute } from '../types/guide';
@@ -81,6 +81,13 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
           <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Indice, stelle e filtri</span>
         </button>
+        <a
+          href="/mivoka-guida-da-stampare.html"
+          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm transition-colors text-[11px] xl:text-xs text-[#8B1E2B] font-semibold hover:bg-[#F2EEE6]"
+        >
+          <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Guida da stampare (A4)</span>
+        </a>
       </div>
 
       {/* 16 Voivodati */}

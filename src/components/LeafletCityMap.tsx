@@ -4,12 +4,15 @@ import 'leaflet/dist/leaflet.css';
 import {
   BASEMAP_BY_ID,
   BasemapId,
+  CartoConnectionStatus,
   CartoMapError,
   OSM_ATTRIBUTION,
   OSM_STANDARD_TILE_URL,
   getCartoApiKey,
   getCartoProbeTileUrl,
   getCartoRasterTileUrl,
+  hasCartoApiKey,
+  isCartoWatermarkBuffer,
 } from '../config/mapConfig';
 import { CITY_MAP_GEOMETRIES } from '../data/cityMapGeometries';
 import { City, Place } from '../types/guide';
@@ -35,6 +38,7 @@ interface LeafletCityMapProps {
   onOpenPlace: (placeId: string) => void;
   onTilesOffline: () => void;
   onCartoError?: (error: CartoMapError | null) => void;
+  onCartoStatusChange?: (status: CartoConnectionStatus) => void;
   onEffectiveBasemapChange?: (effectiveId: BasemapId) => void;
   onZoomControlsReady?: (controls: {
     zoomIn: () => void;
@@ -94,6 +98,7 @@ export function LeafletCityMap({
   onOpenPlace,
   onTilesOffline,
   onCartoError,
+  onCartoStatusChange,
   onEffectiveBasemapChange,
   onZoomControlsReady,
 }: LeafletCityMapProps) {
@@ -109,6 +114,7 @@ export function LeafletCityMap({
     onOpenPlace,
     onTilesOffline,
     onCartoError,
+    onCartoStatusChange,
     onEffectiveBasemapChange,
   });
 
@@ -117,6 +123,7 @@ export function LeafletCityMap({
     onOpenPlace,
     onTilesOffline,
     onCartoError,
+    onCartoStatusChange,
     onEffectiveBasemapChange,
   };
 
@@ -208,6 +215,11 @@ export function LeafletCityMap({
         }
         tileLayerRef.current = null;
       }
+      map.eachLayer((layer) => {
+        if (layer instanceof L.TileLayer) {
+          map.removeLayer(layer);
+        }
+      });
     };
 
     const attachOsmLayer = () => {
@@ -220,7 +232,6 @@ export function LeafletCityMap({
         maxZoom: 19,
         maxNativeZoom: 19,
         attribution: OSM_ATTRIBUTION,
-        crossOrigin: true,
         updateWhenIdle: true,
         keepBuffer: 2,
       });
@@ -250,22 +261,27 @@ export function LeafletCityMap({
 
     if (selectedOption.provider === 'osm') {
       callbacksRef.current.onCartoError?.(null);
+      callbacksRef.current.onCartoStatusChange?.(
+        hasCartoApiKey() ? 'not-requested' : 'missing-key'
+      );
       attachOsmLayer();
     } else {
       const apiKey = getCartoApiKey();
       const cartoStyle = selectedOption.cartoStyle || 'voyager';
 
       if (!apiKey) {
-        // Nessuna chiave configurata: non genera richieste CARTO fallite e mantiene la mappa usabile con OSM
+        // Nessuna chiave configurata: non genera richieste CARTO fallite e attiva OpenStreetMap Standard
         attachOsmLayer();
+        callbacksRef.current.onCartoStatusChange?.('missing-key');
         callbacksRef.current.onCartoError?.({
           kind: 'missing-key',
           message:
-            'Chiave API CARTO non configurata: la mappa viene mostrata automaticamente con OpenStreetMap Standard.',
+            'Cartografia CARTO non disponibile (chiave API assente). È stato attivato OpenStreetMap Standard.',
         });
       } else {
         clearCurrentTileLayer();
         callbacksRef.current.onCartoError?.(null);
+        callbacksRef.current.onCartoStatusChange?.('checking');
         callbacksRef.current.onEffectiveBasemapChange?.(basemapId);
 
         let tileErrors = 0;
@@ -275,10 +291,22 @@ export function LeafletCityMap({
           maxZoom: 19,
           maxNativeZoom: 19,
           attribution: selectedOption.attribution,
-          crossOrigin: true,
           updateWhenIdle: true,
           keepBuffer: 2,
         });
+
+        const triggerFallback = (
+          status: CartoConnectionStatus,
+          error: CartoMapError
+        ) => {
+          if (cancelled || handledFailure) return;
+          handledFailure = true;
+          probeController.abort();
+          clearCurrentTileLayer();
+          attachOsmLayer();
+          callbacksRef.current.onCartoStatusChange?.(status);
+          callbacksRef.current.onCartoError?.(error);
+        };
 
         cartoLayer.on('tileload', () => {
           tileErrors = 0;
@@ -288,67 +316,73 @@ export function LeafletCityMap({
           if (cancelled || handledFailure) return;
           tileErrors += 1;
           if (tileErrors < 3) return;
-
-          handledFailure = true;
-          if (map.hasLayer(cartoLayer)) {
-            map.removeLayer(cartoLayer);
-          }
-          // Passa subito a OpenStreetMap per non lasciare mai la mappa inutilizzabile
-          attachOsmLayer();
-
-          // Singola verifica diagnostica per distinguere autenticazione, rete o indisponibilità del servizio
-          const probeUrl = getCartoProbeTileUrl(cartoStyle, apiKey);
-          fetch(probeUrl, {
-            method: 'GET',
-            cache: 'no-store',
-            signal: probeController.signal,
-          })
-            .then((res) => {
-              if (cancelled) return;
-              if (res.status === 401 || res.status === 403) {
-                callbacksRef.current.onCartoError?.({
-                  kind: 'auth',
-                  httpStatus: res.status,
-                  message:
-                    'Autenticazione CARTO non riuscita: verifica la chiave VITE_CARTO_API_KEY. Visualizzazione passata a OpenStreetMap Standard.',
-                });
-              } else if (res.status === 429 || res.status >= 500) {
-                callbacksRef.current.onCartoError?.({
-                  kind: 'service',
-                  httpStatus: res.status,
-                  message:
-                    'Servizio cartografico CARTO temporaneamente non disponibile. Visualizzazione passata a OpenStreetMap Standard.',
-                });
-              } else if (!res.ok) {
-                callbacksRef.current.onCartoError?.({
-                  kind: 'service',
-                  httpStatus: res.status,
-                  message:
-                    'Impossibile caricare le tessere CARTO in questo momento. Visualizzazione passata a OpenStreetMap Standard.',
-                });
-              } else {
-                callbacksRef.current.onCartoError?.({
-                  kind: 'service',
-                  message:
-                    'Alcune tessere CARTO non hanno risposto: visualizzazione passata a OpenStreetMap Standard.',
-                });
-              }
-            })
-            .catch(() => {
-              if (cancelled) return;
-              const isOffline =
-                typeof navigator !== 'undefined' && navigator.onLine === false;
-              callbacksRef.current.onCartoError?.({
-                kind: 'network',
-                message: isOffline
-                  ? 'Connessione di rete assente durante il caricamento di CARTO. Tentativo con OpenStreetMap Standard.'
-                  : 'Errore di rete nel caricamento delle tessere CARTO. Visualizzazione passata a OpenStreetMap Standard.',
-              });
-            });
+          const isOffline =
+            typeof navigator !== 'undefined' && navigator.onLine === false;
+          triggerFallback(isOffline ? 'fallback-network' : 'fallback-service', {
+            kind: isOffline ? 'network' : 'service',
+            message: isOffline
+              ? 'Connessione di rete assente durante il caricamento di CARTO. È stato attivato OpenStreetMap Standard.'
+              : 'Cartografia CARTO temporaneamente non disponibile. È stato attivato OpenStreetMap Standard.',
+          });
         });
 
         cartoLayer.addTo(map);
         tileLayerRef.current = cartoLayer;
+
+        // Singola verifica diagnostica: intercetta 401/403/429/5xx, errori rete
+        // e anche l'eventuale tessera segnaposto HTTP 200 "API KEY REQUIRED".
+        const probeUrl = getCartoProbeTileUrl(cartoStyle, apiKey);
+        fetch(probeUrl, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: probeController.signal,
+        })
+          .then(async (res) => {
+            if (cancelled || handledFailure) return;
+            if (res.status === 401 || res.status === 403) {
+              triggerFallback('fallback-auth', {
+                kind: 'auth',
+                httpStatus: res.status,
+                message:
+                  'Cartografia CARTO non autorizzata: verifica la chiave VITE_CARTO_API_KEY. È stato attivato OpenStreetMap Standard.',
+              });
+              return;
+            }
+            if (res.status === 429 || res.status >= 500 || !res.ok) {
+              triggerFallback('fallback-service', {
+                kind: 'service',
+                httpStatus: res.status,
+                message:
+                  'Cartografia CARTO temporaneamente non disponibile. È stato attivato OpenStreetMap Standard.',
+              });
+              return;
+            }
+            const buf = await res.arrayBuffer();
+            if (cancelled || handledFailure) return;
+            const isWatermark = await isCartoWatermarkBuffer(buf);
+            if (cancelled || handledFailure) return;
+            if (isWatermark) {
+              triggerFallback('fallback-auth', {
+                kind: 'auth',
+                httpStatus: res.status,
+                message:
+                  'Cartografia CARTO non autorizzata (chiave non riconosciuta o non abilitata per questo dominio). È stato attivato OpenStreetMap Standard.',
+              });
+              return;
+            }
+            callbacksRef.current.onCartoStatusChange?.('connected');
+          })
+          .catch(() => {
+            if (cancelled || handledFailure || probeController.signal.aborted) return;
+            const isOffline =
+              typeof navigator !== 'undefined' && navigator.onLine === false;
+            triggerFallback(isOffline ? 'fallback-network' : 'fallback-service', {
+              kind: isOffline ? 'network' : 'service',
+              message: isOffline
+                ? 'Connessione di rete assente durante la verifica CARTO. È stato attivato OpenStreetMap Standard.'
+                : 'Cartografia CARTO non raggiungibile. È stato attivato OpenStreetMap Standard.',
+            });
+          });
       }
     }
 

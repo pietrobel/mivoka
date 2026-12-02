@@ -81,13 +81,19 @@ export function Header({
   return (
     <header className="no-print shrink-0 sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-sm border-b border-[#E2DBD0]">
       <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 xl:px-8 h-12 sm:h-13 flex items-center justify-between gap-4 sm:gap-6">
-        {/* Zone 1: Single-line brand wordmark */}
+        {/* Zone 1: Transparent brand logo */}
         <button
           type="button"
           onClick={() => handleNav({ view: 'home' })}
-          className="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-[#8B1E2B] whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center shrink-0 cursor-pointer bg-transparent focus:outline-none"
+          aria-label="Mivoka — Torna alla pagina iniziale"
+          title="Mivoka — Guida turistica online"
         >
-          Mivoka
+          <img
+            src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
+            alt="Mivoka — Guida turistica online"
+            className="h-10 sm:h-11 w-auto object-contain bg-transparent select-none"
+          />
         </button>
 
         {/* Zone 2: Primary navigation links (desktop) */}

@@ -2,6 +2,15 @@ export type BasemapId = 'carto-voyager' | 'carto-positron' | 'osm-standard';
 
 export type CartoErrorKind = 'missing-key' | 'auth' | 'network' | 'service';
 
+export type CartoConnectionStatus =
+  | 'not-requested'
+  | 'missing-key'
+  | 'checking'
+  | 'connected'
+  | 'fallback-auth'
+  | 'fallback-service'
+  | 'fallback-network';
+
 export interface CartoMapError {
   kind: CartoErrorKind;
   message: string;
@@ -20,6 +29,15 @@ export interface BasemapOption {
 
 export const BASEMAP_STORAGE_KEY = 'mivoka_basemap_v1';
 export const DEFAULT_BASEMAP_ID: BasemapId = 'carto-voyager';
+
+/**
+ * Firma SHA-256 (e dimensione in byte) della tessera segnaposto "API KEY REQUIRED"
+ * restituita da basemaps.cartocdn.com con HTTP 200 quando la chiave manca, non è valida
+ * o non è autorizzata sul dominio corrente.
+ */
+export const CARTO_LIGHT_WATERMARK_SHA256 =
+  '69be4aecf9f814ba45d585801a5aa41e79b16fc88eafec5b1954a9f06a69e6be';
+export const CARTO_LIGHT_WATERMARK_BYTES = 2049;
 
 export const OSM_STANDARD_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const OSM_ATTRIBUTION =
@@ -147,4 +165,19 @@ export function writeStoredBasemap(id: BasemapId): void {
   } catch {
     // Ignora errori di scrittura localStorage
   }
+}
+
+export async function isCartoWatermarkBuffer(buffer: ArrayBuffer): Promise<boolean> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', buffer);
+      const hex = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      return hex === CARTO_LIGHT_WATERMARK_SHA256;
+    } catch {
+      // Fallback sotto
+    }
+  }
+  return buffer.byteLength === CARTO_LIGHT_WATERMARK_BYTES;
 }

@@ -7,7 +7,11 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
       {/* Barra compatta 16:9 su desktop */}
       <div className="hidden lg:flex w-full max-w-[1920px] mx-auto px-6 xl:px-8 h-8 items-center justify-between gap-4 text-[11px] text-[#5C554E]">
         <div className="flex items-center gap-3 min-w-0 truncate">
-          <span className="font-editorial font-bold text-[#8B1E2B] text-xs">Mivoka</span>
+          <img
+            src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
+            alt="Mivoka"
+            className="h-6 w-auto shrink-0 object-contain bg-transparent"
+          />
           <span>·</span>
           <span className="truncate">Guida della Polonia offline in lingua italiana</span>
           <span>·</span>
@@ -27,6 +31,9 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
           <button type="button" onClick={() => onNavigate({ view: 'practical' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
             Info pratiche e crediti foto
           </button>
+          <a href="/mivoka-guida-da-stampare.html" className="text-[#8B1E2B] font-semibold hover:underline">
+            Guida da stampare (A4)
+          </a>
         </nav>
       </div>
 
@@ -34,7 +41,11 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
       <div className="lg:hidden">
         <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
           <div className="md:col-span-2">
-            <p className="font-editorial text-xl font-bold text-[#8B1E2B]">Mivoka</p>
+            <img
+              src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
+              alt="Mivoka — Guida turistica online"
+              className="h-14 w-auto object-contain bg-transparent"
+            />
             <p className="text-[#433E39] mt-2 leading-relaxed max-w-md">
               Guida turistica digitale della Polonia in lingua italiana, consultabile offline con stampa A4 dedicata.
             </p>
@@ -85,6 +96,11 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
                 <button type="button" onClick={() => onNavigate({ view: 'practical' })} className="hover:text-[#8B1E2B] hover:underline">
                   Info pratiche e crediti
                 </button>
+              </li>
+              <li>
+                <a href="/mivoka-guida-da-stampare.html" className="text-[#8B1E2B] font-semibold hover:underline">
+                  Guida da stampare (A4)
+                </a>
               </li>
             </ul>
           </div>

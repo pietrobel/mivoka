@@ -28,16 +28,23 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
       {/* Fascia editoriale compatta + KPI inline */}
       <section className="shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
-            <span>Atlante culturale, naturalistico e storico · Polonia</span>
+        <div className="flex items-center gap-3.5 min-w-0">
+          <img
+            src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
+            alt="Logo Mivoka — Guida turistica online"
+            className="h-14 sm:h-16 w-auto shrink-0 object-contain bg-transparent select-none"
+          />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
+              <span>Atlante culturale, naturalistico e storico · Polonia</span>
+            </div>
+            <h1 className="font-editorial text-xl sm:text-2xl xl:text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight mt-0.5">
+              Mivoka, guida interattiva della Polonia in lingua italiana
+            </h1>
+            <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
+              Sedici voivodati, grandi città storiche, siti UNESCO, parchi nazionali e mappe stradali consultabili anche offline.
+            </p>
           </div>
-          <h1 className="font-editorial text-xl sm:text-2xl xl:text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight mt-0.5">
-            Mivoka, guida interattiva della Polonia in lingua italiana
-          </h1>
-          <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-            Sedici voivodati, grandi città storiche, siti UNESCO, parchi nazionali e mappe stradali consultabili anche offline.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 xl:gap-4 shrink-0">

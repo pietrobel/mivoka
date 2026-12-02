@@ -119,14 +119,23 @@ export function PracticalInfoView() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="no-print inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] cursor-pointer"
-        >
-          <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Stampa scheda pratica PDF</span>
-        </button>
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <a
+            href="/mivoka-guida-da-stampare.html"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors"
+          >
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Guida completa da stampare (A4)</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Stampa scheda pratica PDF</span>
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch print:block">

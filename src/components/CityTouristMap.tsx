@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ExternalLink,
   Footprints,
+  Info,
   Layers,
   LocateFixed,
   Map as MapIcon,
@@ -13,6 +14,7 @@ import {
   Route as RouteIcon,
   Tag,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { CITY_MAP_GEOMETRIES } from '../data/cityMapGeometries';
 import { City, Place } from '../types/guide';
@@ -33,7 +35,9 @@ import {
   BASEMAP_BY_ID,
   BASEMAP_OPTIONS,
   BasemapId,
+  CartoConnectionStatus,
   CartoMapError,
+  hasCartoApiKey,
   readStoredBasemap,
   writeStoredBasemap,
 } from '../config/mapConfig';
@@ -54,6 +58,16 @@ interface CityTouristMapProps {
 
 type RouteMode = 'essential' | 'core' | 'all' | 'none';
 type MapEngine = 'street' | 'offline';
+
+const CARTO_STATUS_LABELS: Record<CartoConnectionStatus, string> = {
+  'not-requested': 'Non richiesta (OpenStreetMap attivo)',
+  'missing-key': 'Chiave API assente',
+  checking: 'Verifica connessione in corso…',
+  connected: 'Connessa e attiva',
+  'fallback-auth': 'Errore autorizzazione / chiave non valida',
+  'fallback-service': 'Servizio CARTO temporaneamente non disponibile',
+  'fallback-network': 'Rete non raggiungibile',
+};
 
 const VIEW_W = 860;
 const VIEW_H = 520;
@@ -138,6 +152,10 @@ export function CityTouristMap({
     readStoredBasemap()
   );
   const [cartoError, setCartoError] = useState<CartoMapError | null>(null);
+  const [cartoStatus, setCartoStatus] = useState<CartoConnectionStatus>(() =>
+    hasCartoApiKey() ? 'not-requested' : 'missing-key'
+  );
+  const [showMapInfo, setShowMapInfo] = useState(false);
   const [basemapRetryNonce, setBasemapRetryNonce] = useState(0);
   const [tilesOffline, setTilesOffline] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -669,7 +687,7 @@ export function CityTouristMap({
             </button>
           </div>
 
-          {/* Selettore sfondo cartografico (desktop/tablet + compatto su smartphone) */}
+          {/* Selettore sfondo cartografico (indica sempre la cartografia effettivamente visualizzata) */}
           <div className="flex items-center gap-1.5">
             <label
               htmlFor={`basemap-select-${city.id}`}
@@ -680,15 +698,21 @@ export function CityTouristMap({
             <select
               id={`basemap-select-${city.id}`}
               aria-label="Seleziona sfondo cartografico"
-              value={basemapId}
+              value={mapEngine === 'street' ? effectiveBasemapId : basemapId}
               onChange={(e) => handleSelectBasemap(e.target.value as BasemapId)}
               className="sm:hidden text-xs bg-white border border-[#D8D0C3] rounded-sm px-2 py-1.5 font-medium text-[#1C1917]"
             >
-              {BASEMAP_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
+              {BASEMAP_OPTIONS.map((opt) => {
+                const isFallback =
+                  mapEngine === 'street' &&
+                  effectiveBasemapId !== basemapId &&
+                  basemapId === opt.id;
+                return (
+                  <option key={opt.id} value={opt.id}>
+                    {isFallback ? `${opt.label} (non disp.)` : opt.label}
+                  </option>
+                );
+              })}
             </select>
 
             <div
@@ -697,29 +721,43 @@ export function CityTouristMap({
               className="hidden sm:inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-white"
             >
               {BASEMAP_OPTIONS.map((opt, idx) => {
-                const isSelected = basemapId === opt.id && mapEngine === 'street';
+                const isActive =
+                  mapEngine === 'street' && effectiveBasemapId === opt.id;
+                const isRequestedFallback =
+                  mapEngine === 'street' &&
+                  effectiveBasemapId !== basemapId &&
+                  basemapId === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
-                    aria-pressed={isSelected}
+                    aria-pressed={isActive}
                     onClick={() => handleSelectBasemap(opt.id)}
                     className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       idx > 0 ? 'border-l border-[#D8D0C3]' : ''
                     } ${
-                      isSelected
+                      isActive
                         ? 'bg-[#8B1E2B] text-white font-semibold'
+                        : isRequestedFallback
+                        ? 'bg-[#FDF7E7] text-[#6B4205]'
                         : 'text-[#292524] hover:bg-[#EFEAE0]'
                     }`}
-                    title={`Attiva sfondo ${opt.label}`}
+                    title={
+                      isRequestedFallback
+                        ? `${opt.label} richiesto ma non disponibile: attiva cartografia ${BASEMAP_BY_ID[effectiveBasemapId]?.label}`
+                        : `Attiva sfondo ${opt.label}`
+                    }
                   >
-                    {isSelected && (
+                    {isActive && (
                       <span
                         className="w-1.5 h-1.5 rounded-full bg-white shrink-0"
                         aria-hidden="true"
                       />
                     )}
                     <span>{opt.label}</span>
+                    {isRequestedFallback && (
+                      <span className="text-[10px] opacity-85">(non disp.)</span>
+                    )}
                   </button>
                 );
               })}
@@ -933,6 +971,7 @@ export function CityTouristMap({
                 onOpenPlace={onOpenPlace}
                 onTilesOffline={handleTilesOffline}
                 onCartoError={setCartoError}
+                onCartoStatusChange={setCartoStatus}
                 onEffectiveBasemapChange={setEffectiveBasemapId}
                 onZoomControlsReady={handleZoomControlsReady}
               />
@@ -1424,14 +1463,25 @@ export function CityTouristMap({
                 </span>
               </span>
             )}
-            <span className="no-print text-[11px] text-[#5C554E] ml-auto">
-              Sfondo attivo:{' '}
-              <strong className="text-[#1C1917]">
-                {mapEngine === 'offline'
-                  ? 'Pianta offline'
-                  : BASEMAP_BY_ID[effectiveBasemapId]?.label}
-              </strong>
-            </span>
+            <div className="no-print ml-auto flex items-center gap-2.5">
+              <span className="text-[11px] text-[#5C554E]">
+                Cartografia caricata:{' '}
+                <strong className="text-[#1C1917]">
+                  {mapEngine === 'offline'
+                    ? 'Pianta offline'
+                    : BASEMAP_BY_ID[effectiveBasemapId]?.label}
+                </strong>
+              </span>
+              <button
+                type="button"
+                aria-expanded={showMapInfo}
+                onClick={() => setShowMapInfo((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-white border border-[#D8D0C3] rounded-sm text-[#292524] hover:bg-[#EFEAE0] cursor-pointer"
+              >
+                <Info className="w-3 h-3 text-[#8B1E2B]" aria-hidden="true" />
+                <span>Informazioni cartografia</span>
+              </button>
+            </div>
             {compact && onOpenCityMap && (
               <button
                 type="button"
@@ -1442,6 +1492,66 @@ export function CityTouristMap({
               </button>
             )}
           </div>
+
+          {showMapInfo && (
+            <div
+              role="region"
+              aria-label="Informazioni cartografia"
+              className="no-print border-t border-[#E2DBD0] bg-[#F7F4EE] px-4 py-2.5 text-[11px] text-[#292524] shrink-0"
+            >
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-semibold text-[#1C1917]">
+                  Informazioni cartografia
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowMapInfo(false)}
+                  className="p-0.5 text-[#5C554E] hover:text-[#1C1917] cursor-pointer"
+                  aria-label="Chiudi informazioni cartografia"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                <div className="flex gap-1.5">
+                  <dt className="text-[#5C554E]">Cartografia selezionata:</dt>
+                  <dd className="font-medium text-[#1C1917]">
+                    {BASEMAP_BY_ID[basemapId]?.label}
+                  </dd>
+                </div>
+                <div className="flex gap-1.5">
+                  <dt className="text-[#5C554E]">Cartografia caricata:</dt>
+                  <dd className="font-medium text-[#1C1917]">
+                    {mapEngine === 'offline'
+                      ? 'Pianta vettoriale offline (SVG)'
+                      : BASEMAP_BY_ID[effectiveBasemapId]?.label}
+                  </dd>
+                </div>
+                <div className="flex gap-1.5">
+                  <dt className="text-[#5C554E]">Stato connessione CARTO:</dt>
+                  <dd className="font-medium text-[#1C1917]">
+                    {CARTO_STATUS_LABELS[cartoStatus]}
+                  </dd>
+                </div>
+                <div className="flex gap-1.5">
+                  <dt className="text-[#5C554E]">Variabile VITE_CARTO_API_KEY:</dt>
+                  <dd className="font-medium text-[#1C1917]">
+                    {hasCartoApiKey() ? 'Configurata' : 'Assente'}
+                  </dd>
+                </div>
+                <div className="sm:col-span-2 flex gap-1.5">
+                  <dt className="text-[#5C554E] shrink-0">Motivo del fallback:</dt>
+                  <dd className="font-medium text-[#1C1917]">
+                    {mapEngine === 'offline' && tilesOffline
+                      ? 'Tessere online non raggiungibili (modalità offline attivata).'
+                      : cartoError
+                      ? cartoError.message
+                      : 'Nessun fallback attivo.'}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          )}
         </div>
 
         {/* Pannello laterale: scheda monumento selezionato + Itinerario / Indice */}
