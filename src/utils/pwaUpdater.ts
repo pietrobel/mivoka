@@ -92,6 +92,7 @@ async function warmPrintableGuideCache() {
   try {
     const res = await fetch('/mivoka-guida-da-stampare.html', {
       cache: 'no-cache',
+      credentials: 'same-origin',
     });
     if (res.ok) {
       const cache = await caches.open('mivoka-printable-html');

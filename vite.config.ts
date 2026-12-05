@@ -5,7 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
-import {viteSingleFile} from 'vite-plugin-singlefile';
 
 const rootDir = import.meta.dirname;
 
@@ -17,6 +16,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
+        useCredentials: true,
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
@@ -65,7 +65,7 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 35 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
           globIgnores: ['**/mivoka-guida-da-stampare.html'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
@@ -95,7 +95,7 @@ export default defineConfig(() => {
                     .update(fs.readFileSync(diskPath))
                     .digest('hex');
                 }
-                if (!revision && entry.url === 'index.html') {
+                if (!revision && (entry.url === 'index.html' || entry.url === '/index.html')) {
                   revision = buildFallbackRev;
                 }
                 const prev = deduped.get(entry.url);
@@ -107,6 +107,28 @@ export default defineConfig(() => {
             },
           ],
           runtimeCaching: [
+            {
+              urlPattern: ({sameOrigin, url, request}) =>
+                sameOrigin &&
+                request.method === 'GET' &&
+                request.mode !== 'navigate' &&
+                !url.pathname.endsWith('/sw.js') &&
+                !url.pathname.endsWith('dev-sw.js') &&
+                !url.pathname.startsWith('/@vite-plugin-pwa') &&
+                !/mivoka-guida-da-stampare\.html$/i.test(url.pathname),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mivoka-app-runtime',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 600,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /\/mivoka-guida-da-stampare\.html$/i,
               handler: 'StaleWhileRevalidate',
@@ -153,29 +175,9 @@ export default defineConfig(() => {
         },
         devOptions: {
           enabled: true,
-          type: 'module',
         },
       }),
-      viteSingleFile({removeViteModuleLoader: true}),
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(rootDir, 'dist');
-          const srcAssets = path.resolve(rootDir, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
     ],
-    build: {
-      assetsInlineLimit: 100000000,
-    },
     resolve: {
       alias: {
         '@': path.resolve(rootDir, '.'),

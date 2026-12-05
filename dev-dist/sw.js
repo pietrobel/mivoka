@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-5ccb27be'], (function (workbox) { 'use strict';
+define(['./workbox-13942bd7'], (function (workbox) { 'use strict';
 
   self.addEventListener('message', event => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
@@ -82,13 +82,27 @@ define(['./workbox-5ccb27be'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/index.html",
-    "revision": "0.39d30cbf88"
+    "revision": "0.kd4jc01r808"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
     allowlist: [/^\/$/],
     denylist: [/^\/mivoka-guida-da-stampare\.html$/i, /^\/assets\//, /^\/src\/assets\//]
   }));
+  workbox.registerRoute(({
+    sameOrigin,
+    url,
+    request
+  }) => sameOrigin && request.method === "GET" && request.mode !== "navigate" && !url.pathname.endsWith("/sw.js") && !url.pathname.endsWith("dev-sw.js") && !url.pathname.startsWith("/@vite-plugin-pwa") && !/mivoka-guida-da-stampare\.html$/i.test(url.pathname), new workbox.NetworkFirst({
+    "cacheName": "mivoka-app-runtime",
+    "networkTimeoutSeconds": 4,
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 600,
+      maxAgeSeconds: 2592000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
   workbox.registerRoute(/\/mivoka-guida-da-stampare\.html$/i, new workbox.StaleWhileRevalidate({
     "cacheName": "mivoka-printable-html",
     plugins: [new workbox.ExpirationPlugin({

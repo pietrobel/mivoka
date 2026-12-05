@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   ExternalLink,
   FileDown,
@@ -64,6 +66,7 @@ export function PWAInstallButton({
   );
   const [downloadFeedback, setDownloadFeedback] = useState<string | null>(null);
   const [sharingFile, setSharingFile] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     setActiveTab(defaultTabForPlatform(platform, isFirefox));
@@ -299,20 +302,41 @@ export function PWAInstallButton({
               {isInIframe && !isInstalled && (
                 <div className="bg-[#FFF6E5] border border-[#D6B15C] rounded-sm p-4 space-y-2.5 text-xs sm:text-sm text-[#422D04]">
                   <p className="font-semibold text-[#1C1917]">
-                    Stai aprendo Mivoka dentro una finestra integrata (anteprima): su cellulare il browser non mostra il tasto “Installa app” finché non la apri a schermo intero.
+                    Stai aprendo Mivoka dentro una finestra integrata (anteprima): su Android Chrome il tasto “Installa app” è disattivato finché non la apri in una scheda normale del browser.
                   </p>
                   <p className="text-xs leading-relaxed">
-                    Tocca il pulsante qui sotto per aprire Mivoka direttamente in Chrome o Safari sul telefono e poi installarla o scaricare i file offline:
+                    Tocca <strong>Apri Mivoka in Chrome</strong> qui sotto (oppure copia il link e incollalo in Chrome su Android). Da lì potrai installare l’app vera e propria per usarla sia online che offline.
                   </p>
-                  <a
-                    href={directAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="touch-target inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors"
-                  >
-                    <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Apri Mivoka nel browser del telefono →</span>
-                  </a>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href={directAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="touch-target inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors"
+                    >
+                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>Apri Mivoka in Chrome →</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                          navigator.clipboard.writeText(directAppUrl).then(() => {
+                            setLinkCopied(true);
+                            window.setTimeout(() => setLinkCopied(false), 2500);
+                          }).catch(() => {});
+                        }
+                      }}
+                      className="touch-target inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-sm bg-white border border-[#D6B15C] text-[#1C1917] hover:bg-[#FAF4EC] transition-colors cursor-pointer"
+                    >
+                      {linkCopied ? (
+                        <Check className="w-3.5 h-3.5 text-[#2F5D50]" aria-hidden="true" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>{linkCopied ? 'Link copiato!' : 'Copia link app'}</span>
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -392,30 +416,57 @@ export function PWAInstallButton({
                   {activeTab === 'android' && (
                     <>
                       <p className="font-semibold text-[#1C1917]">
-                        Su Smartphone e Tablet Android (Chrome, Samsung Internet, Edge):
+                        Installare Mivoka su Smartphone e Tablet Android (funziona sia offline sia online):
                       </p>
                       <ol className="list-decimal pl-5 space-y-1.5">
                         <li>
-                          Assicurati di essere su una scheda normale del browser (se sei in un’anteprima, tocca prima <strong>“Apri Mivoka nel browser del telefono”</strong> qui sopra).
+                          Apri questa pagina direttamente in <strong>Google Chrome</strong> (o Samsung Internet / Edge), in una scheda normale — <strong>non</strong> in navigazione in incognito e non dentro l’anteprima di un’altra app.
+                        </li>
+                        <li>
+                          Attendi 2–3 secondi finché in basso compare la spia verde{' '}
+                          <em>“Archivio app salvato e pronto per l’uso offline”</em>.
                         </li>
                         <li>
                           {isSamsungBrowser ? (
                             <>
-                              Su <strong>Samsung Internet</strong>: tocca l’icona di download nella barra degli indirizzi oppure apri il menu (<strong>≡</strong>) → <strong>Aggiungi pagina a → Schermata Home</strong>.
+                              Su <strong>Samsung Internet</strong>: tocca l’icona di installazione nella barra indirizzi oppure apri il menu (<strong>≡</strong>) → <strong>Aggiungi pagina a → Schermata Home</strong>.
                             </>
                           ) : (
                             <>
-                              In <strong>Google Chrome</strong> (o Edge) su cellulare o tablet Android: tocca il menu in alto a destra (<strong>⋮</strong>) → <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.
+                              In <strong>Google Chrome</strong>: tocca il menu in alto a destra (<strong>⋮</strong>) → <strong>Aggiungi a schermata Home</strong> → scegli <strong>Installa</strong> (o <em>Installa app</em> se compare direttamente).
                             </>
                           )}
                         </li>
                         <li>
-                          L’icona <strong>Mivoka</strong> apparirà sul telefono tra le tue app, funzionerà offline in modalità aereo e avrà il tasto <strong>Aggiorna</strong> in alto.
+                          L’icona <strong>Mivoka</strong> apparirà tra le tue app Android: potrai aprirla sia in viaggio <strong>senza internet</strong> (modalità aereo) sia <strong>online</strong> per aggiornare la guida con il tasto <strong>Aggiorna</strong>.
                         </li>
                       </ol>
-                      <p className="text-[11px] text-[#5C554E] bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm px-3 py-2">
-                        Suggerimento Android: se vedi solo <em>“Aggiungi a schermata Home”</em>, attendi 2-3 secondi finché in basso la scritta offline diventa verde, poi riapri il menu <strong>⋮</strong> (su Chrome “Aggiungi a schermata Home” permette comunque di scegliere <strong>Installa</strong>).
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#433E39] bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm px-3 py-2">
+                        <span>
+                          <strong>Nota:</strong> se Chrome propone solo <em>“Crea scorciatoia”</em> (senza <em>“Installa”</em>), controlla di non essere in Incognito o dentro un’anteprima iframe: usa <strong>Copia link app</strong> e aprilo in Chrome.
+                        </span>
+                        {!isInIframe && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                navigator.clipboard.writeText(directAppUrl).then(() => {
+                                  setLinkCopied(true);
+                                  window.setTimeout(() => setLinkCopied(false), 2500);
+                                }).catch(() => {});
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:border-[#8B1E2B] cursor-pointer shrink-0"
+                          >
+                            {linkCopied ? (
+                              <Check className="w-3 h-3 text-[#2F5D50]" aria-hidden="true" />
+                            ) : (
+                              <Copy className="w-3 h-3" aria-hidden="true" />
+                            )}
+                            <span>{linkCopied ? 'Link copiato' : 'Copia link per Chrome'}</span>
+                          </button>
+                        )}
+                      </div>
                     </>
                   )}
 
