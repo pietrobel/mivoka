@@ -18,6 +18,8 @@ function detectEnvironment() {
   if (typeof window === 'undefined') {
     return {
       isStandalone: false,
+      isInIframe: false,
+      supportsShareApi: false,
       isIOS: false,
       isAndroid: false,
       isWindows: false,
@@ -35,6 +37,17 @@ function detectEnvironment() {
   const ua = window.navigator.userAgent.toLowerCase();
   const navPlatform = (window.navigator.platform || '').toLowerCase();
   const maxTouchPoints = window.navigator.maxTouchPoints || 0;
+
+  let isInIframe = false;
+  try {
+    isInIframe = window.self !== window.top;
+  } catch {
+    isInIframe = true;
+  }
+
+  const supportsShareApi =
+    typeof window.navigator.share === 'function' &&
+    typeof window.navigator.canShare === 'function';
 
   const isStandalone =
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -72,6 +85,8 @@ function detectEnvironment() {
 
   return {
     isStandalone,
+    isInIframe,
+    supportsShareApi,
     isIOS,
     isAndroid,
     isWindows,
@@ -162,6 +177,8 @@ export function usePWAInstall() {
   return {
     isInstallable: !!deferredPrompt,
     isInstalled,
+    isInIframe: env.isInIframe,
+    supportsShareApi: env.supportsShareApi,
     offlineReady: swOfflineReady || localOfflineReady,
     isIOS: env.isIOS,
     isAndroid: env.isAndroid,

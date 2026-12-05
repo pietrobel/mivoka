@@ -33,6 +33,12 @@ import { CityTouristMap } from '../components/CityTouristMap';
 import { CityGuideReader } from '../components/CityGuideReader';
 import { resolveEntityMedia } from '../data/photos';
 import { PolishNameInline } from '../components/PolishNameBadge';
+import { matchesSearchQuery } from '../utils/searchMatch';
+
+const LEGACY_PLACE_ALIASES: Record<string, string> = {
+  'krk-castello-wawel': 'krk-wawel',
+  'wro-rynek-municipio': 'wro-rynek',
+};
 
 export function CitiesIndexView({
   initialVoivodeshipId,
@@ -247,12 +253,7 @@ export function CityDetailView({
   );
 
   const filteredZones = useMemo(() => {
-    const q = cityQuery
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/ł/g, 'l');
+    const trimmedQuery = cityQuery.trim();
 
     return mergedZones
       .map((z) => {
@@ -265,20 +266,23 @@ export function CityDetailView({
           }
           if (selectedStar !== null && p.stars !== selectedStar) return false;
           if (onlyUnesco && !p.unesco) return false;
-          if (q) {
-            const hay = `${p.nameIt} ${p.namePl} ${p.zone} ${p.description.presentation}`
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .replace(/ł/g, 'l');
-            if (!hay.includes(q)) return false;
+          if (trimmedQuery) {
+            const matched = matchesSearchQuery(trimmedQuery, [
+              p.nameIt,
+              p.namePl,
+              p.zone,
+              city?.nameIt,
+              city?.namePl,
+              p.description.presentation,
+            ]);
+            if (!matched) return false;
           }
           return true;
         });
         return { ...z, places };
       })
       .filter((z) => z.places.length > 0);
-  }, [mergedZones, cityQuery, selectedCategories, selectedStar, onlyUnesco]);
+  }, [mergedZones, city, cityQuery, selectedCategories, selectedStar, onlyUnesco]);
 
   const orderedCityPlaces = useMemo(
     () => mergedZones.flatMap((z) => z.places),
@@ -380,6 +384,12 @@ export function CityDetailView({
               <Clock className="w-3 h-3" aria-hidden="true" />
               <span>{city.recommendedDuration}</span>
             </span>
+            {city.isMajorHub && (
+              <>
+                <span className="text-[#D6CEC2] mx-1" aria-hidden="true">·</span>
+                <span className="font-semibold text-[#8B1E2B]">Grande città</span>
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -456,7 +466,7 @@ export function CityDetailView({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-[0.5rem]">
+          <div className="flex flex-wrap items-center gap-[0.5rem] w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setCityTab('reader')}
@@ -470,37 +480,37 @@ export function CityDetailView({
               <button
                 type="button"
                 onClick={() => setCityTab('overview')}
-                className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold transition-colors cursor-pointer ${
+                className={`touch-target lg:min-h-[2.25rem] px-[0.625rem] sm:px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold transition-colors cursor-pointer ${
                   cityTab === 'overview'
                     ? 'bg-[#8B1E2B] text-white'
                     : 'text-[#292524] hover:bg-white'
                 }`}
               >
-                Panoramica &amp; Storia
+                Panoramica
               </button>
               {orderedCityPlaces.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setCityTab('map')}
-                  className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                  className={`touch-target lg:min-h-[2.25rem] px-[0.625rem] sm:px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
                     cityTab === 'map'
                       ? 'bg-[#8B1E2B] text-white'
                       : 'text-[#292524] hover:bg-white'
                   }`}
                 >
-                  Mappa turistica ({orderedCityPlaces.length})
+                  Mappa ({orderedCityPlaces.length})
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setCityTab('places')}
-                className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                className={`touch-target lg:min-h-[2.25rem] px-[0.625rem] sm:px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
                   cityTab === 'places'
                     ? 'bg-[#8B1E2B] text-white'
                     : 'text-[#292524] hover:bg-white'
                 }`}
               >
-                Luoghi per zone ({totalCityPlaces})
+                Schede luoghi ({totalCityPlaces})
               </button>
             </div>
           </div>
@@ -548,6 +558,15 @@ export function CityDetailView({
             <p className="font-editorial text-[0.8125rem] leading-relaxed">
               <strong className="font-sans">Posizione geografica:</strong> {city.geography}
             </p>
+            {city.practicalCity && (
+              <div className="border-t border-[#D6CEC2] pt-[0.375rem] mt-[0.375rem] space-y-[0.2rem] text-[0.75rem] leading-snug font-editorial">
+                <p><strong className="font-sans">Come arrivare:</strong> {city.practicalCity.gettingThere}</p>
+                <p><strong className="font-sans">Trasporti urbani:</strong> {city.practicalCity.localTransport}</p>
+                <p><strong className="font-sans">Quartieri principali:</strong> {city.practicalCity.neighborhoods}</p>
+                <p><strong className="font-sans">Gastronomia locale:</strong> {city.practicalCity.gastronomy}</p>
+                <p><strong className="font-sans">Pass e consigli pratici:</strong> {city.practicalCity.cityCardOrTips}</p>
+              </div>
+            )}
           </div>
 
           {mergedZones.map((zone, zIdx) => (
@@ -643,6 +662,49 @@ export function CityDetailView({
             </p>
           </div>
 
+          {orderedCityPlaces.length > 0 && (
+            <div className="bg-[#FAF4EC] border border-[#D8D0C3] rounded-sm p-4 space-y-2.5 print-break-avoid">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-editorial text-base font-bold text-[#1C1917]">
+                  Monumenti e luoghi di {city.nameIt} ({totalCityPlaces} schede)
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setCityTab('places')}
+                  className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  Apri tutte le {totalCityPlaces} schede →
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {orderedCityPlaces.slice(0, 8).map((p) => (
+                  <button
+                    key={`quick-${p.id}`}
+                    type="button"
+                    onClick={() => onNavigate({ view: 'place', placeId: p.id })}
+                    className="text-left px-2.5 py-1.5 text-xs bg-white border border-[#D8D0C3] hover:border-[#8B1E2B] hover:text-[#8B1E2B] rounded-sm transition-colors cursor-pointer"
+                  >
+                    <span className="font-medium">{p.nameIt}</span>
+                    {p.stars > 0 && (
+                      <span className="ml-1 text-[#8B1E2B] font-bold" aria-hidden="true">
+                        {p.stars === 2 ? '★★' : '★'}
+                      </span>
+                    )}
+                  </button>
+                ))}
+                {orderedCityPlaces.length > 8 && (
+                  <button
+                    type="button"
+                    onClick={() => setCityTab('places')}
+                    className="px-2.5 py-1.5 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer"
+                  >
+                    + altre {orderedCityPlaces.length - 8} schede →
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 space-y-2.5">
             <h2 className="font-editorial text-lg font-bold text-[#1C1917]">
               Profilo storico
@@ -688,6 +750,39 @@ export function CityDetailView({
               ))}
             </ul>
           </div>
+
+          {city.practicalCity && (
+            <section className="bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm p-4 space-y-2.5 print-break-avoid">
+              <div className="flex items-center gap-2 border-b border-[#E2DBD0] pb-2">
+                <Train className="w-4 h-4 text-[#8B1E2B] shrink-0" aria-hidden="true" />
+                <h2 className="font-editorial text-base font-bold text-[#1C1917]">
+                  Guida pratica alla grande città — {city.nameIt}
+                </h2>
+              </div>
+              <dl className="space-y-2 text-xs sm:text-sm text-[#292524] leading-relaxed">
+                <div>
+                  <dt className="font-semibold text-[#1C1917]">Come arrivare (treni e aeroporti)</dt>
+                  <dd className="text-[#433E39]">{city.practicalCity.gettingThere}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#1C1917]">Muoversi in città</dt>
+                  <dd className="text-[#433E39]">{city.practicalCity.localTransport}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#1C1917]">Quartieri e orientamento</dt>
+                  <dd className="text-[#433E39]">{city.practicalCity.neighborhoods}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#1C1917]">Specialità gastronomiche locali</dt>
+                  <dd className="text-[#433E39]">{city.practicalCity.gastronomy}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#1C1917]">Biglietti cumulativi e consigli</dt>
+                  <dd className="text-[#433E39]">{city.practicalCity.cityCardOrTips}</dd>
+                </div>
+              </dl>
+            </section>
+          )}
 
           {nearbyCities.length > 0 && (
             <div className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 print-break-avoid">
@@ -1004,7 +1099,8 @@ export function PlaceDetailView({
   tripDays,
   onAddToTrip,
 }: PlaceDetailViewProps) {
-  const place = PLACE_BY_ID[placeId];
+  const resolvedPlaceId = LEGACY_PLACE_ALIASES[placeId] || placeId;
+  const place = PLACE_BY_ID[resolvedPlaceId];
   const [placeTab, setPlaceTab] = useState<'story' | 'highlights' | 'practical' | 'map'>('story');
   const [selectedDayId, setSelectedDayId] = useState(tripDays[0]?.id || '');
   const [addedConfirm, setAddedConfirm] = useState(false);

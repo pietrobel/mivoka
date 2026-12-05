@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Award, BookOpen, Search, Trees } from 'lucide-react';
-import { CITIES } from '../data/cities';
+import { CITIES, CITY_BY_ID } from '../data/cities';
 import { PLACES } from '../data/places';
 import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
 import { CategoryType, StarRating, ViewRoute } from '../types/guide';
+import { matchesSearchQuery } from '../utils/searchMatch';
 import {
   CATEGORY_LABELS,
   CategoryMetadata,
@@ -16,14 +17,6 @@ import { PolishNameInline } from '../components/PolishNameBadge';
 
 interface ExploreViewProps {
   onNavigate: (route: ViewRoute) => void;
-}
-
-function normalizeStr(s: string) {
-  return s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/ł/g, 'l');
 }
 
 export function ExploreView({ onNavigate }: ExploreViewProps) {
@@ -50,7 +43,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
   };
 
   const filteredPlaces = useMemo(() => {
-    const q = normalizeStr(query.trim());
+    const trimmedQuery = query.trim();
     return PLACES.filter((p) => {
       if (selectedVoiv && p.voivodeshipId !== selectedVoiv) return false;
       if (
@@ -61,25 +54,40 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
       }
       if (selectedStar !== null && p.stars !== selectedStar) return false;
       if (onlyUnesco && !p.unesco) return false;
-      if (q) {
-        const hay = normalizeStr(
-          `${p.nameIt} ${p.namePl} ${p.zone} ${p.description.presentation} ${
-            p.unesco?.officialName || ''
-          }`
-        );
-        if (!hay.includes(q)) return false;
+      if (trimmedQuery) {
+        const city = CITY_BY_ID[p.cityId];
+        const voiv = VOIVODESHIP_BY_ID[p.voivodeshipId];
+        const matched = matchesSearchQuery(trimmedQuery, [
+          p.nameIt,
+          p.namePl,
+          p.zone,
+          city?.nameIt,
+          city?.namePl,
+          voiv?.nameIt,
+          voiv?.namePl,
+          p.description.presentation,
+          p.unesco?.officialName,
+        ]);
+        if (!matched) return false;
       }
       return true;
     }).sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
   }, [query, selectedVoiv, selectedCategories, selectedStar, onlyUnesco]);
 
   const filteredCities = useMemo(() => {
-    const q = normalizeStr(query.trim());
+    const trimmedQuery = query.trim();
     return CITIES.filter((c) => {
       if (selectedVoiv && c.voivodeshipId !== selectedVoiv) return false;
-      if (q) {
-        const hay = normalizeStr(`${c.nameIt} ${c.namePl} ${c.overview}`);
-        if (!hay.includes(q)) return false;
+      if (trimmedQuery) {
+        const voiv = VOIVODESHIP_BY_ID[c.voivodeshipId];
+        const matched = matchesSearchQuery(trimmedQuery, [
+          c.nameIt,
+          c.namePl,
+          voiv?.nameIt,
+          voiv?.namePl,
+          c.overview,
+        ]);
+        if (!matched) return false;
       }
       return true;
     }).sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
@@ -384,6 +392,14 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                           )}
                         </div>
                         <div className="text-xs text-[#5C554E] flex flex-wrap items-center gap-1.5">
+                          {CITY_BY_ID[place.cityId] && (
+                            <>
+                              <span className="font-medium text-[#292524]">
+                                {CITY_BY_ID[place.cityId]?.nameIt}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
                           <span>
                             {VOIVODESHIP_BY_ID[place.voivodeshipId]?.nameIt}
                           </span>

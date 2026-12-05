@@ -69,12 +69,12 @@ export const PLACES_V02A: Place[] = [
     id: 'krk-wawel',
     cityId: 'cracovia',
     voivodeshipId: 'piccola-polonia',
-    nameIt: 'Castello e Cattedrale del Wawel',
-    namePl: 'Zamek i Katedra Wawelska',
-    zone: 'Cracovia (Kraków)',
+    nameIt: 'Castello Reale del Wawel',
+    namePl: 'Zamek Królewski na Wawelu',
+    zone: 'Collina del Wawel',
     type: 'castello',
     stars: 2,
-    categories: ['storico', 'religioso'],
+    categories: ['storico', 'artistico'],
     unesco: {
       officialName: 'Centro storico di Cracovia',
       year: 1978,
@@ -84,47 +84,110 @@ export const PLACES_V02A: Place[] = [
     lon: 19.9354,
     description: {
       presentation:
-        'Eretto su un promontorio calcareo alto ventidue metri sulla sponda sinistra della Vistola, il complesso del Wawel rappresenta il simbolo supremo della statualità e dell’identità spirituale della Polonia. Accanto al magnifico cortile porticato del Castello Reale, capolavoro rinascimentale voluto da Sigismondo I il Vecchio e disegnato da Francesco Fiorentino e Bartolomeo Berrecci, sorge la Cattedrale gotica dei Santi Stanislao e Venceslao, luogo di incoronazione e sepoltura dei sovrani polacchi. Nelle Sale di Rappresentanza del palazzo si ammirano la celebre serie degli arazzi fiamminghi di Bruxelles, soffitti intagliati come quello delle "Teste" nella Sala dei Deputati e il tesoro reale custode della spada dell’incoronazione Szczerbiec. Nella Cattedrale spiccano il mausoleo argenteo di San Stanislao, le tombe scolpite da Veit Stoss e da artisti italiani, la rinascimentale Cappella di Sigismondo dalla cupola dorata e la monumentale Campana di Sigismondo del 1520. Nelle cripte sottostanti riposano re, poeti romantici ed eroi nazionali.',
+        'Eretto su un promontorio calcareo alto ventidue metri sulla sponda sinistra della Vistola, il Castello Reale del Wawel rappresenta il simbolo supremo della statualità polacca e uno dei più alti capolavori del Rinascimento europeo a nord delle Alpi. Cuore della reggia è il magnifico cortile porticato a tre ordini di logge, voluto da Sigismondo I il Vecchio e disegnato da Francesco Fiorentino e Bartolomeo Berrecci. Nelle Sale di Rappresentanza e negli Appartamenti Reali del palazzo si ammirano la celebre serie degli arazzi fiamminghi di Bruxelles intrecciati in filo d’oro e argento, soffitti intagliati come quello delle "Teste" nella Sala dei Deputati, dipinti rinascimentali italiani e l’armeria con il tesoro della Corona custode della spada dell’incoronazione Szczerbiec. Sul versante occidentale della rupe si visitano inoltre i resti della rotonda preromanica dei Santi Felice e Adautto ("Wawel perduto") e la cavità carsica della Grotta del Drago (Smocza Jama).',
       historicalContext:
-        'Abitata fin dal Paleolitico e fortificata già nel IX-X secolo come sede dei principi dei Vislani e poi dei primi Piast, la collina del Wawel divenne nel 1038 capitale stabile del Regno di Polonia con Casimiro I il Restauratore. Nel Trecento Ladislao I il Breve e Casimiro III il Grande eressero la cattedrale gotica e ampliarono la fortezza. Dopo l’incendio del 1499, Sigismondo I chiamò maestranze toscane trasformando la reggia nella prima grande residenza rinascimentale a nord delle Alpi. Anche dopo il trasferimento della corte a Varsavia tra il 1596 e il 1609, i re continuarono a essere incoronati e sepolti al Wawel fino al XVIII secolo. Trasformato in caserma austriaca nell’Ottocento e occupato durante la guerra da Hans Frank, il complesso fu oggetto di un lungo restauro civico e statale avviato nel 1905.',
+        'Abitata fin dal Paleolitico e fortificata già nel IX-X secolo come sede dei principi dei Vislani e poi dei primi Piast, la collina del Wawel divenne nel 1038 capitale stabile del Regno di Polonia con Casimiro I il Restauratore. Nel Trecento Ladislao I il Breve e Casimiro III il Grande ampliarono il castello gotico. Dopo l’incendio del 1499, Sigismondo I chiamò maestranze toscane trasformando la reggia medievale in un grandioso palazzo rinascimentale all’italiana. Anche dopo il trasferimento della corte a Varsavia tra il 1596 e il 1609, il Wawel restò sede di cerimonie regali. Trasformato in caserma austriaca nell’Ottocento e occupato durante la guerra da Hans Frank, fu restituito al ruolo di grande museo nazionale grazie al restauro civico avviato nel 1905.',
       artAndArchitecture:
-        'Stratificazione unica di rotonda preromanica dei Santi Felice e Adautto, cattedrale gotica, logge rinascimentali toscano-lombarde e cappelle sepolcrali manieriste e barocche.',
+        'Stratificazione unica di rotonda preromanica dei Santi Felice e Adautto, torre gotica "Kurza Stopka", logge rinascimentali toscano-lombarde e appartamenti barocchi.',
       visitExperience:
-        'Visita articolata su più percorsi indipendenti a biglietto separato tra appartamenti reali, armeria, esposizione "Wawel perduto", Cattedrale, campana e grotta del drago.'
+        'Visita articolata su più percorsi indipendenti a biglietto separato tra Sale di Rappresentanza, Appartamenti Reali privati, Tesoro e Armeria, "Wawel perduto", giardini reali e Grotta del Drago.'
     },
     highlights: [
       {
-        title: 'Cortile porticato e Sale di Rappresentanza',
+        title: 'Cortile Porticato Rinascimentale e Sale di Rappresentanza',
         detail:
-          'Il cortile a tre ordini di logge ad arco ribassato e colonnine slanciate introduce agli interni reali del secondo piano. Nella Sala dei Deputati trenta teste lignee scolpite tra il 1531 e il 1535 osservano i visitatori dai cassettoni del soffitto accanto ai celebri arazzi jagellonici.'
+          'Il cortile a tre ordini di logge ad arco ribassato e colonnine slanciate introduce agli interni reali del secondo piano. Nella Sala dei Deputati trenta teste lignee scolpite tra il 1531 e il 1535 osservano i visitatori dai cassettoni del soffitto accanto agli straordinari arazzi jagellonici.'
       },
       {
-        title: 'Cattedrale del Wawel e Cappella di Sigismondo',
+        title: 'Tesoro della Corona, Armeria e Spada Szczerbiec',
         detail:
-          'All’interno della basilica gotica sfila un pantheon artistico straordinario, culminante nella Cappella di Sigismondo (1519–1533), definita la perla del Rinascimento italiano fuori d’Italia. Lungo le navate si susseguono i sarcofagi di Casimiro III il Grande, Ladislao Jagellone e della regina Edvige.'
+          'Le sale voltate gotiche e rinascimentali al piano terra ospitano la celebre spada dentellata usata per l’incoronazione dei re polacchi dal 1320, armi da parata, trofei ottomani e oreficerie di corte.'
       },
       {
-        title: 'Campana di Sigismondo e Grotta del Drago',
+        title: 'Wawel Perduto e Grotta del Drago (Smocza Jama)',
         detail:
-          'Salendo sulla torre nord si giunge alla Campana di Sigismondo (Dzwon Zygmunta), fusa nel 1520 e azionata ancora oggi a mano da otto-dodici campanari nelle solennità. Sul versante occidentale della rupe si apre invece la cavità carsica della Smocza Jama, legata alla leggenda del drago del Wawel.'
+          'Il percorso archeologico sotterraneo restituisce la rotonda preromanica del X-XI secolo; sotto le mura meridionali la grotta naturale scende fino ai viali lungo la Vistola accanto alla statua bronzea del drago.'
       }
     ],
     practical: {
-      recommendedTime: '3–4 ore per Castello, Cattedrale, cripte e torri',
+      recommendedTime: '2–3 ore per i percorsi del Castello (3,5–4 ore abbinando la Cattedrale)',
       locationAndAccess: 'All’estremità meridionale dello Stare Miasto (Wawel 5), raggiungibile a piedi lungo via Grodzka e via Kanonicza o dai viali lungo la Vistola.',
       publicTransport: 'Fermate tranviarie Wawel (linee 6, 8, 10, 13, 18) e Stradom sul lato sud-orientale della collina.',
-      openingHoursNote: 'La collina e il cortile esterno aprono al mattino presto; mostre del Castello e Cattedrale hanno orari distinti e turni d’ingresso limitati. Verificare sul sito ufficiale.',
-      ticketsNote: 'L’ingresso al colle e al cortile porticato è gratuito; ogni percorso museale del Castello e l’accesso a tombe reali, campana e museo cattedrale prevedono biglietti separati. Verificare sul sito ufficiale.',
+      openingHoursNote: 'La collina e il cortile esterno aprono al mattino presto; ogni sezione espositiva del Castello segue orari e turni contingentati secondo la stagione. Verificare sul sito ufficiale.',
+      ticketsNote: 'L’ingresso al colle e al cortile porticato è gratuito; ogni percorso museale del Castello prevede un biglietto orario dedicato. Verificare tariffe e aperture sul sito ufficiale.',
       officialSite: 'https://wawel.krakow.pl',
-      accessibility: 'Il colle è raggiungibile tramite rampe pedonali e gli edifici principali del Castello dispongono di ascensori; la torre della Campana, le cripte e la Grotta del Drago hanno scale ripide e strette.',
-      tips: 'Acquistare con largo anticipo online i biglietti orari per gli Appartamenti Reali e il Tesoro, poiché la capienza giornaliera si esaurisce rapidamente.',
+      accessibility: 'Il colle è raggiungibile tramite rampe pedonali e gli edifici principali del Castello dispongono di ascensori; alcune torri storiche e la Grotta del Drago presentano scale ripide e strette.',
+      tips: 'Acquistare con largo anticipo online i biglietti orari per gli Appartamenti Reali e il Tesoro della Corona, poiché la capienza giornaliera si esaurisce rapidamente.',
       practicalSummary:
-        'Il complesso del Wawel separa la gestione del Castello Reale (Zamek Królewski) da quella della Cattedrale, ciascuno con biglietteria e orari dedicati secondo la stagione. L’accesso alle gallerie coperte avviene per fasce orarie contingentate e con controlli di sicurezza per zaini voluminosi. Orari, giorni di chiusura e tariffe aggiornate sono da verificare sul sito ufficiale.'
+        'Il Castello Reale del Wawel ha biglietteria e orari distinti rispetto all’adiacente Cattedrale. L’accesso alle gallerie coperte avviene per fasce orarie contingentate e con deposito obbligatorio di zaini voluminosi. Orari, giorni di chiusura e tariffe aggiornate sono da verificare sul sito ufficiale.'
     },
     curiosities: [
-      'Una leggenda esoterica diffusa tra gli appassionati attribuisce alla collina del Wawel la presenza di uno dei sette "chakra" energetici della Terra, nonostante la Chiesa e gli storici smentiscano qualunque base documentaria.',
-      'Per salvaguardare i preziosi arazzi reali del XVI secolo durante la Seconda guerra mondiale, essi furono imbarcati segretamente su una chiatta lungo la Vistola e custoditi in Canada fino al 1961.'
-    ]
+      'Per salvaguardare i preziosi arazzi reali del XVI secolo durante la Seconda guerra mondiale, essi furono imbarcati segretamente su una chiatta lungo la Vistola nel settembre 1939 e custoditi in Canada fino al 1961.',
+      'Una leggenda moderna diffusa tra gli appassionati attribuisce alla collina del Wawel la presenza di uno dei sette "chakra" energetici della Terra, benché storici e autorità della Cattedrale ne smentiscano ogni fondamento.'
+    ],
+    nearbyPlaceIds: ['krk-cattedrale-wawel', 'krk-rynek-glowny', 'krk-pietro-paolo-kanonicza']
+  },
+  {
+    id: 'krk-cattedrale-wawel',
+    cityId: 'cracovia',
+    voivodeshipId: 'piccola-polonia',
+    nameIt: 'Cattedrale Reale di San Stanislao e San Venceslao (Wawel)',
+    namePl: 'Bazylika Archikatedralna na Wawelu',
+    zone: 'Collina del Wawel',
+    type: 'chiesa',
+    stars: 2,
+    categories: ['religioso', 'storico', 'artistico'],
+    unesco: {
+      officialName: 'Centro storico di Cracovia',
+      year: 1978,
+      criterion: 'Criterio (iv) — santuario nazionale della Polonia, cattedrale delle incoronazioni e pantheon dei re polacchi sulla collina del Wawel.',
+    },
+    lat: 50.0546,
+    lon: 19.9355,
+    description: {
+      presentation:
+        'Santuario nazionale della Polonia per quasi un millennio e cuore spirituale della Collina del Wawel, la Cattedrale dei Santi Stanislao e Venceslao fu dal 1320 al 1734 il luogo ufficiale delle incoronazioni dei re polacchi e ne custodisce ancora oggi i grandiosi monumenti funebri. Attorno all’austera navata gotica in pietra calcarea e mattoni si innestano diciotto cappelle laterali che compongono un vero compendio dell’architettura europea dal Romanico al Neoclassicismo. Spiccano al centro della chiesa l’altare-mausoleo barocco con la cassa argentea di San Stanislao, i sarcofagi scolpiti da Veit Stoss e da maestri toscani, e soprattutto la celebre Cappella di Sigismondo dalla cupola a squame d’oro, capolavoro assoluto del Rinascimento italiano fuori d’Italia. Sotto il pavimento si visita la suggestiva Cripta di San Leonardo dell’XI-XII secolo con le tombe dei sovrani, dei poeti romantici Adam Mickiewicz e Juliusz Słowacki e degli eroi nazionali, mentre nella torre nord è custodita la monumentale Campana di Sigismondo del 1520.',
+      historicalContext:
+        'Consacrata nel 1364 sotto re Casimiro III il Grande dopo l’impulso di Ladislao I il Breve, l’attuale basilica è la terza cattedrale eretta sullo stesso sperone roccioso dopo due precedenti edifici romanici dei secoli XI e XII (di cui sopravvive l’intatta Cripta di San Leonardo). Al centro del transetto sorge la confessione con le spoglie di San Stanislao, vescovo di Cracovia martirizzato nel 1079 per ordine di re Boleslao II e canonizzato nel 1253 come patrono del Paese. Tra il 1519 e il 1533 il fiorentino Bartolomeo Berrecci eresse per Sigismondo I il Vecchio la Cappella di Sigismondo, trasformando il Wawel nel faro del Rinascimento centro-europeo. In età moderna la Cattedrale accolse anche le spoglie dei grandi poeti romantici in esilio, di Tadeusz Kościuszko e di Józef Piłsudski, e vide qui celebrata la prima messa di Karol Wojtyła nel novembre 1946.',
+      artAndArchitecture:
+        'Basilica gotica trecentesca circondata da diciotto cappelle di epoche diverse: spiccano la Cripta romanica di San Leonardo, il monumento gotico in marmo rosso di Casimiro IV scolpito da Veit Stoss e la Cappella rinascimentale di Sigismondo di Bartolomeo Berrecci.',
+      visitExperience:
+        'Percorso sacro e artistico in tre tappe collegate dal biglietto unico: navata centrale con le cappelle e il mausoleo di San Stanislao, discesa alle Cripte Reali sotterranee e salita lungo la scala lignea fino alla Campana di Sigismondo (più l’adiacente Museo Cattedrale).'
+    },
+    highlights: [
+      {
+        title: 'Cappella di Sigismondo (Kaplica Zygmuntowska)',
+        detail:
+          'Progettata tra il 1519 e il 1533 dal fiorentino Bartolomeo Berrecci e sormontata da un’inconfondibile cupola a squame dorate, racchiude sotto un perfetto impianto a pianta centrale i monumenti sepolcrali in marmo rosso di Sigismondo I e Sigismondo II Augusto.'
+      },
+      {
+        title: 'Mausoleo di San Stanislao, Sarcofagi Reali e Cripta di San Leonardo',
+        detail:
+          'Al centro della crociera il baldacchino barocco in marmo nero e bronzo dorato protegge la cassa seicentesca d’argento con le reliquie del patrono di Polonia; sotto il pavimento la cripta romanica conserva i sepolcri reali, tra cui quello di Giovanni III Sobieski.'
+      },
+      {
+        title: 'Torre della Campana di Sigismondo e Museo Cattedrale',
+        detail:
+          'Salendo le antiche scale in legno della torre nord si raggiunge la Campana di Sigismondo (Dzwon Zygmunta), fusa nel 1520 con circa 12,6 tonnellate complessive e suonata ancora oggi a mano da otto-dodici campanari nelle maggiori solennità nazionali e religiose.'
+      }
+    ],
+    practical: {
+      recommendedTime: '1–1,5 ore (navata, Cripte Reali, Torre della Campana e Museo Cattedrale)',
+      locationAndAccess: 'Sul lato settentrionale della piazza centrale della Collina del Wawel, subito a fianco del Castello Reale.',
+      publicTransport: 'Fermate tranviarie Wawel (linee 6, 8, 10, 13, 18) e Stradom sul versante sud-orientale del colle.',
+      openingHoursNote: 'Aperta per la visita turistica dal lunedì al sabato e la domenica pomeriggio dopo le funzioni liturgiche; chiusa alle visite durante le celebrazioni solenni. Verificare sul sito ufficiale.',
+      ticketsNote: 'L’ingresso alla navata centrale per la preghiera è libero; il percorso turistico completo con Tombe Reali, Campana di Sigismondo e Museo della Cattedrale richiede biglietto acquistabile di fronte al sagrato. Verificare sul sito ufficiale.',
+      officialSite: 'https://katedra-wawelska.pl',
+      accessibility: 'La navata principale è raggiungibile tramite rampa senza scalini, mentre le Cripte Reali e la salita nella Torre di Sigismondo comportano passaggi stretti e ripide scale storiche in pietra e legno.',
+      tips: 'È richiesto un abbigliamento decoroso e il rispetto del silenzio all’interno della basilica (nelle aree sacre vigono limitazioni fotografiche); per la Campana di Sigismondo seguire l’ingresso dedicato accanto alla sacrestia.',
+      practicalSummary:
+        'La Cattedrale del Wawel adotta biglietteria e orari propri, separati da quelli del Castello Reale. È aperta alle visite tutti i giorni (la domenica soltanto nel pomeriggio), con accesso libero alla sola zona di preghiera e biglietto unico per Cripte Reali, Campana di Sigismondo e Museo. Verificare orari liturgici e tariffe sul sito ufficiale.'
+    },
+    curiosities: [
+      'Una tradizione cracoviana assicura che toccare con la mano sinistra il battaglio in ferro della Campana di Sigismondo porti fortuna e garantisca il ritorno a Cracovia (o un matrimonio felice).',
+      'Sulla catena appesa vicino all’ingresso occidentale pendono tre grandi ossa fossili — in realtà resti preistorici di mammut e balena — che secondo una leggenda medievale proteggerebbero la cattedrale finché rimarranno intatte.'
+    ],
+    nearbyPlaceIds: ['krk-wawel', 'krk-rynek-glowny', 'krk-pietro-paolo-kanonicza']
   },
   {
     id: 'krk-kazimierz-sinagoga',

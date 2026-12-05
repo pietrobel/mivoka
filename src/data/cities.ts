@@ -1,6 +1,7 @@
 import { City } from '../types/guide';
+import { MAJOR_CITY_PRACTICAL } from './cityPracticalInfo';
 
-export const CITIES: City[] = [
+const RAW_CITIES: City[] = [
   // ============================================================================
   // DUE CITTÀ MODELLO: CRACOVIA & BRESLAVIA
   // ============================================================================
@@ -37,16 +38,25 @@ export const CITIES: City[] = [
         title: 'Centro Storico (Stare Miasto) e Strada Reale',
         subtitle: 'Il cuore medievale cinto dai giardini dei Planty',
         description:
-          'Dalla Porta di San Floriano al Rynek Główny lungo la Ulica Floriańska e la Ulica Grodzka: è l’asse solenne percorso dai cortei regali verso il Wawel.',
-        placeIds: ['krk-rynek-glowny', 'krk-basilica-santa-maria', 'krk-collegium-maius']
+          'Dalla Porta di San Floriano al Rynek Główny lungo la Ulica Floriańska e la Ulica Grodzka, toccando le grandi basiliche dei Francescani e dei Domenicani.',
+        placeIds: [
+          'krk-rynek-glowny',
+          'krk-basilica-santa-maria',
+          'krk-collegium-maius',
+          'krk-francescani-wyspianski',
+          'krk-domenicani-trinita',
+          'krk-pietro-paolo-kanonicza',
+          'krk-barbakan-florianska',
+          'krk-sukiennice-galleria',
+        ]
       },
       {
         id: 'krk-wawel',
         title: 'Collina del Wawel',
         subtitle: 'Sede della monarchia e pantheon nazionale sulla Vistola',
         description:
-          'Lo sperone calcareo che domina la Vistola racchiude il Castello Reale, la Cattedrale delle incoronazioni e le testimonianze archeologiche dei primi Piast.',
-        placeIds: ['krk-wawel']
+          'Lo sperone calcareo che domina la Vistola racchiude il Castello Reale, la Cattedrale delle incoronazioni e ai suoi piedi il complesso bernardino di Stradom.',
+        placeIds: ['krk-wawel', 'krk-cattedrale-wawel', 'krk-bernardini-wawel']
       },
       {
         id: 'krk-kazimierz',
@@ -106,18 +116,23 @@ export const CITIES: City[] = [
       {
         id: 'wro-rynek',
         title: 'Centro Storico e Piazza del Mercato (Rynek)',
-        subtitle: 'La piazza mercantile tardomedievale e i vicoli delle macellerie',
+        subtitle: 'La piazza mercantile tardomedievale, le chiese gotiche e il Convento di San Bernardino',
         description:
-          'Attorno al grande isolato centrale occupato dal Municipio Vecchio e dalle case dei mercanti, il Rynek e l’adiacente Plac Solny formano un salotto urbano animato giorno e notte.',
-        placeIds: ['wro-rynek', 'wro-ratusz', 'wro-panorama-raclawice']
+          'Attorno al grande isolato centrale occupato dal Municipio Vecchio e dalle case dei mercanti, il Rynek e le vie limitrofe custodiscono le chiese gotiche e l’ex complesso bernardino oggi sede del Museo dell’Architettura.',
+        placeIds: [
+          'wro-rynek',
+          'wro-ratusz',
+          'wro-panorama-raclawice',
+          'wro-chiesa-san-bernardino-museo-architettura',
+        ]
       },
       {
         id: 'wro-ostrow-tumski',
         title: 'Ostrów Tumski e le Isole dell’Oder',
         subtitle: 'L’antica isola della cattedrale illuminata ancora dai lampioni a gas',
         description:
-          'Nucleo primigenio della città, raggiungibile attraverso il ponte ferroviario-pedonale Tumski, conserva atmosfere raccolte tra chiese gotiche in mattoni rossi e palazzi vescovili.',
-        placeIds: ['wro-ostrow-tumski']
+          'Nucleo primigenio della città, raggiungibile attraverso il ponte pedonale Tumski, conserva atmosfere raccolte tra chiese gotiche in mattoni rossi e palazzi vescovili.',
+        placeIds: ['wro-ostrow-tumski', 'wro-chiesa-santi-giacomo-vincenzo']
       },
       {
         id: 'wro-universita-templi',
@@ -380,19 +395,30 @@ export const CITIES: City[] = [
     zones: [
       {
         id: 'waw-stare-miasto',
-        title: 'Città Vecchia (Stare Miasto) e Castello Reale',
-        subtitle: 'Il cuore ricostruito sul crinale della Vistola',
+        title: 'Città Vecchia (Stare Miasto), Città Nuova e Castello Reale',
+        subtitle: 'Il cuore ricostruito sul crinale della Vistola con i conventi storici',
         description:
-          'Piazza del Castello, Colonna di Sigismondo, piazza del Mercato della Città Vecchia e le fortificazioni del Barbacane.',
-        placeIds: ['waw-stare-miasto', 'waw-castello-reale']
+          'Piazza del Castello, Colonna di Sigismondo, piazza del Mercato della Città Vecchia, fortificazioni del Barbacane e chiesa francescana della Città Nuova.',
+        placeIds: [
+          'waw-stare-miasto',
+          'waw-castello-reale',
+          'waw-cattedrale-san-giovanni',
+          'waw-chiesa-francescani',
+        ]
       },
       {
         id: 'waw-strada-reale',
-        title: 'Strada Reale, Łazienki e Wilanów',
-        subtitle: 'Le residenze dei sovrani polacchi verso sud',
+        title: 'Strada Reale, Piazza Piłsudski, Łazienki e Wilanów',
+        subtitle: 'I grandi palazzi, le chiese monumentali e i parchi dei sovrani verso sud',
         description:
-          'Lungo Krakowskie Przedmieście e Aleje Ujazdowskie fino ai giardini classici sul lago di Łazienki e al palazzo barocco di Giovanni III Sobieski.',
-        placeIds: ['waw-lazienki', 'waw-wilanow']
+          'Da Krakowskie Przedmieście con la Chiesa di Sant’Anna fino alla Tomba del Milite Ignoto nel Giardino Sassone, ai giardini classici sul lago di Łazienki e al palazzo barocco di Wilanów.',
+        placeIds: [
+          'waw-krakowskie-przedmiescie',
+          'waw-chiesa-sant-anna',
+          'waw-tomba-milite-giardino-sassone',
+          'waw-lazienki',
+          'waw-wilanow',
+        ]
       },
       {
         id: 'waw-memoria',
@@ -493,19 +519,25 @@ export const CITIES: City[] = [
     zones: [
       {
         id: 'gdn-principale',
-        title: 'Città Principale (Główne Miasto) e Lungofiume Motława',
-        subtitle: 'La Via Reale anseatica e gli antichi attracchi portuali',
+        title: 'Città Principale (Główne Miasto), Conventi Gotici e Motława',
+        subtitle: 'La Via Reale anseatica, i conventi francescani e domenicani e gli attracchi sul fiume',
         description:
-          'Dalla Porta d’Oro alla Porta Verde lungo Ulica Długa e Długi Targ, fino alla celebre Gru portuale sul fiume e alla monumentale Basilica di Santa Maria.',
-        placeIds: ['gdn-dlugi-targ', 'gdn-zuraw', 'gdn-santa-maria']
+          'Dalla Porta d’Oro alla Porta Verde lungo Ulica Długa e Długi Targ, fino alla Gru portuale sulla Motława, alla Basilica di Santa Maria, ai Domenicani di San Nicola e all’ex convento dei Francescani alla Santissima Trinità.',
+        placeIds: [
+          'gdn-dlugi-targ',
+          'gdn-zuraw',
+          'gdn-santa-maria',
+          'gdn-chiesa-san-nicola-domenicani',
+          'gdn-chiesa-ss-trinita-francescani',
+        ]
       },
       {
         id: 'gdn-cantieri',
-        title: 'Cantieri Navali e Memoria del Novecento',
-        subtitle: 'Dalla penisola di Westerplatte alle gru storiche di Solidarność',
+        title: 'Città Vecchia, Cantieri Navali e Memoria del Novecento',
+        subtitle: 'Da Santa Brigida e Westerplatte alle gru storiche di Solidarność',
         description:
-          'Il Monumento ai Caduti del Cantiere 1970, la storica Sala BHP e l’edificio in acciaio corten del Centro Europeo Solidarność.',
-        placeIds: ['gdn-solidarnosc', 'gdn-westerplatte']
+          'La Basilica di Santa Brigida con l’Altare d’Ambra, il Monumento ai Caduti del Cantiere 1970, l’edificio del Centro Europeo Solidarność e la penisola di Westerplatte.',
+        placeIds: ['gdn-santa-brigida', 'gdn-solidarnosc', 'gdn-westerplatte']
       },
       {
         id: 'gdn-oliwa',
@@ -621,27 +653,33 @@ export const CITIES: City[] = [
       'Metropoli storica sulle rive della Warta e culla del cristianesimo e della monarchia polacca, celebra con fierezza la sua vocazione commerciale, il municipio rinascimentale con i celebri capretti meccanici e il quartiere della Cattedrale su Ostrów Tumski.',
     geography: 'Nella pianura della Grande Polonia lungo il fiume Warta, a metà strada tra Varsavia e Berlino.',
     historyIntro: [
-      'Insieme a Gniezno fu il centro di potere dei primi principi Piast nel X secolo: qui nel 968 fu fondato il primo vescovado missionario della Polonia.',
-      'Nel XVI secolo conobbe un’età d’oro rinascimentale guidata dall’architetto italiano Giovanni Battista di Quadro, autore dell’attuale loggiato del Municipio sullo Stary Rynek.'
+      'Insieme a Gniezno fu il centro di potere dei primi principi Piast nel X secolo: qui nel 968 fu fondato il primo vescovado missionario della Polonia sull’isola fortificata di Ostrów Tumski.',
+      'Nel 1253 ottenne il diritto cittadino sulla riva sinistra della Warta, sviluppandosi come uno dei più ricchi crocevia fieristici tra Germania e Lituania; nel XVI secolo conobbe un’età d’oro rinascimentale guidata dall’architetto italiano Giovanni Battista di Quadro, autore dell’attuale loggiato del Municipio sullo Stary Rynek.',
+      'Annessa alla Prussia nel 1793, visse una lunga stagione di trasformazione ottocentesca culminata nella costruzione del Castello Imperiale e dei grandi viali, prima dell’insurrezione della Grande Polonia del 1918–1919 e della fioritura fieristica della Seconda Repubblica.'
     ],
     distinctiveTraits: [
-      'Stary Rynek con le colorate case dei pescivendoli e il Municipio rinascimentale.',
+      'Stary Rynek con le colorate case dei pescivendoli, il Municipio rinascimentale e i celebri capretti meccanici di mezzogiorno.',
       'Ostrów Tumski con la Cattedrale dove riposano i primi sovrani Mieszko I e Boleslao il Coraggioso.',
-      'Centro culturale del Castello Imperiale e Museo interattivo Brama Poznania.'
+      'Santuari barocchi e gotici monumentali tra la Fara Poznańska, la Chiesa dei Francescani e il Castello Reale ricostruito.'
     ],
-    recommendedDuration: '2 giorni',
+    recommendedDuration: '2–3 giorni',
     zones: [
       {
         id: 'poz-ostrow',
         title: 'Ostrów Tumski (Isola della Cattedrale)',
-        description: 'Sito millenario delle origini dello Stato polacco sul braccio della Warta.',
+        description: 'Sito millenario delle origini dello Stato polacco sul braccio della Warta con il centro Brama Poznania.',
         placeIds: ['poznan-ostrow-tumski']
       },
       {
         id: 'poz-rynek',
-        title: 'Città Vecchia e Stary Rynek',
-        description: 'La piazza mercantile con il Municipio di Giovanni Battista di Quadro e la Parrocchiale barocca (Fara).',
-        placeIds: ['poznan-stary-rynek']
+        title: 'Città Vecchia, Fara, Francescani e Collina di Przemysł',
+        description: 'Lo Stary Rynek con il Municipio di Giovanni Battista di Quadro, la Parrocchiale barocca (Fara), la Chiesa dei Francescani Conventuali e il Castello Reale.',
+        placeIds: [
+          'poznan-stary-rynek',
+          'poznan-fara',
+          'poznan-chiesa-francescani',
+          'poznan-castello-reale-przemysl',
+        ]
       }
     ],
     nearbyIds: ['gniezno', 'biskupin', 'torun', 'breslavia']
@@ -686,20 +724,21 @@ export const CITIES: City[] = [
       'Tra le pochissime grandi città polacche uscite pressoché intatte dalla Seconda guerra mondiale, Toruń custodisce un insieme gotico in mattoni rossi straordinariamente autentico affacciato sulla Vistola, iscritto nel Patrimonio UNESCO e legato al nome di Niccolò Copernico.',
     geography: 'Sulla riva destra della Vistola alla confluenza con la Drwęca, nella Cuiavia-Pomerania.',
     historyIntro: [
-      'Fondata dai Cavalieri Teutonici nel 1233, divenne presto uno dei porti più ricchi della Lega Anseatica. Qui nacque nel 1473 Niccolò Copernico, figlio di un mercante di Cracovia stabilitosi in città.',
-      'Il complesso medievale riunisce la Città Vecchia, la Città Nuova e le rovine del castello teutonico distrutto dagli stessi abitanti nel 1454.'
+      'Fondata dai Cavalieri Teutonici nel 1233 lungo il guado strategico della Vistola, Toruń divenne presto uno dei porti più prosperi della Lega Anseatica. Qui nacque nel 1473 Niccolò Copernico, figlio di un mercante di Cracovia stabilitosi in città.',
+      'Nel 1454 la borghesia cittadina insorse contro l’Ordine Teutonico aprendo le porte alla Corona polacca e distruggendo il castello dell’Ordine; sotto i re polacchi visse una stagione di tolleranza religiosa tra cattolici, luterani e fratelli boemi, testimoniata dalle vicissitudini della chiesa francescana della Vergine Maria.',
+      'Risparmiata dai bombardamenti della Seconda guerra mondiale, conserva pressoché intatto il dualismo medievale fra Città Vecchia mercantile e Città Nuova artigianale.'
     ],
     distinctiveTraits: [
-      'Gotico baltico autentico (Municipio Vecchio, Cattedrale dei Santi Giovanni, Chiesa della Vergine Maria, porte fluviali e Torre Pendente).',
-      'Tradizione secolare del pan di zenzero speziato (Toruńskie pierniki).'
+      'Gotico baltico autentico (Municipio Vecchio, Cattedrale dei Santi Giovanni, Chiesa ex francescana della Vergine Maria, porte fluviali e Torre Pendente).',
+      'Tradizione secolare del pan di zenzero speziato (Toruńskie pierniki) e grande vita universitaria.'
     ],
     recommendedDuration: '1,5–2 giorni',
     zones: [
       {
         id: 'tor-medievale',
-        title: 'Complesso Medievale UNESCO e Casa di Copernico',
-        description: 'La Città Vecchia mercantile, il Municipio con torre panoramica e i bastioni sulla Vistola.',
-        placeIds: ['torun-citta-medievale']
+        title: 'Complesso Medievale UNESCO, Chiese Gotiche e Casa di Copernico',
+        description: 'La Città Vecchia mercantile, il Municipio con torre panoramica, la monumentale Chiesa della Beata Vergine Maria dei Francescani e i bastioni sulla Vistola.',
+        placeIds: ['torun-citta-medievale', 'torun-chiesa-vergine-maria-francescani', 'torun-ratusz-museo']
       }
     ],
     nearbyIds: ['bydgoszcz', 'biskupin', 'gniezno', 'malbork']
@@ -711,22 +750,24 @@ export const CITIES: City[] = [
     voivodeshipId: 'cuiavia-pomerania',
     lat: 53.1235,
     lon: 18.0084,
+    isMajorHub: true,
     overview:
       'Città d’acqua e di architettura ottocentesca tra il fiume Brda e il Canale di Bydgoszcz, caratterizzata dagli antichi granai a graticcio, dall’Isola dei Mulini e dall’originale Museo del Sapone.',
     geography: 'Sull’asse fluviale Brda-Vistola-Noteć, circa 45 km a nord-ovest di Toruń.',
     historyIntro: [
-      'Sviluppatasi nel XIX secolo attorno al nodo idraulico che collega i bacini della Vistola e dell’Oder, Bydgoszcz conserva un vivace centro fluviale ottocentesco in stile Liberty e neoclassico.'
+      'Ottenuto lo statuto regio nel 1346 da Casimiro il Grande per presidiare la frontiera con lo Stato Teutonico, Bydgoszcz crebbe come snodo fluviale per il commercio del grano e del sale lungo la Brda verso Danzica.',
+      'Dopo la costruzione del Canale di Bydgoszcz nel 1773–1774 che collegò i bacini della Vistola e dell’Oder, l’intera città conobbe nell’Ottocento una straordinaria fioritura industriale e urbanistica in stile Liberty, oggi valorizzata lungo l’Isola dei Mulini e i boulevard sull’acqua.'
     ],
     distinctiveTraits: [
       'Isola dei Mulini (Wyspa Młyńska) nel cuore cittadino e scultura sospesa "Attraversando il fiume".',
-      'Exploseum, museo industriale in una ex fabbrica boschiva della Seconda guerra mondiale.'
+      'Quartiere musicale e architettonico della Filarmonica di Pomerania ed Exploseum.'
     ],
-    recommendedDuration: '1 giornata',
+    recommendedDuration: '1–1,5 giorni',
     zones: [
       {
         id: 'byd-isola',
         title: 'Isola dei Mulini e Granai sul Brda',
-        description: 'Il distretto fluviale restaurato con il lungofiume e i musei regionali.',
+        description: 'Il distretto fluviale restaurato con il lungofiume, la Cattedrale e i musei regionali.',
         placeIds: ['bydgoszcz-isola-mulini']
       }
     ],
@@ -771,22 +812,24 @@ export const CITIES: City[] = [
     voivodeshipId: 'varmia-masuria',
     lat: 53.7784,
     lon: 20.4801,
+    isMajorHub: true,
     overview:
       'Capoluogo della Varmia-Masuria circondato da undici laghi urbani e foreste, dominato dal trecentesco Castello del Capitolo di Varmia dove Niccolò Copernico visse come amministratore e difensore della fortezza.',
     geography: 'Nella Varmia storica lungo il fiume Łyna, immersa tra boschi e laghi glaciali.',
     historyIntro: [
-      'Fondata nel 1353 dal Capitolo della Cattedrale di Varmia, Olsztyn fu amministrata tra il 1516 e il 1521 da Niccolò Copernico, che nel 1521 organizzò con successo la difesa della città contro i Cavalieri Teutonici.'
+      'Fondata nel 1353 dal Capitolo della Cattedrale di Varmia (parte autonoma della Prussia Reale polacca dal 1466), Olsztyn fu amministrata tra il 1516 e il 1521 da Niccolò Copernico, che nel 1521 organizzò con successo la difesa della città contro i Cavalieri Teutonici.',
+      'Collegata alla rete ferroviaria prussiana nel 1872 e divenuta sede della regione dopo il 1945, combina il tessuto gotico compatto della Città Vecchia con spiagge lacustri attrezzate e grandi boschi urbani.'
     ],
     distinctiveTraits: [
       'Tavola astronomica murale originale disegnata da Copernico nel chiostro del castello.',
-      'Centro storico raccolto con l’Alta Porta (Wysoka Brama) e Cattedrale di San Giacomo.'
+      'Centro storico raccolto con l’Alta Porta (Wysoka Brama), Cattedrale di San Giacomo e undici laghi balneabili.'
     ],
-    recommendedDuration: '1 giornata',
+    recommendedDuration: '1–1,5 giorni',
     zones: [
       {
         id: 'ols-castello',
-        title: 'Castello del Capitolo e Città Vecchia',
-        description: 'Il castello gotico sul fiume Łyna e le memorie copernicane.',
+        title: 'Castello del Capitolo, Città Vecchia e Lago Ukiel',
+        description: 'Il castello gotico sul fiume Łyna, le memorie copernicane e le passeggiate lacustri.',
         placeIds: ['olsztyn-castello']
       }
     ],
@@ -860,13 +903,14 @@ export const CITIES: City[] = [
       'Capoluogo della Podlachia, città di tradizioni multiconfessionali nota per il fastoso Palazzo barocco dei Branicki e per aver dato i natali a Ludwik Zamenhof, creatore dell’Esperanto.',
     geography: 'Lungo il fiume Biała nella Podlachia centrale, a ridosso della Foresta di Knyszyn.',
     historyIntro: [
-      'Sviluppata nel XVIII secolo dall’etmano Jan Klemens Branicki come raffinata residenza barocca ("Versailles della Podlachia"), nel XIX secolo divenne un grande polo tessile con maggioranza ebraica prima delle distruzioni della Seconda guerra mondiale.'
+      'Sviluppata nel XVIII secolo dall’etmano Jan Klemens Branicki come raffinata residenza barocca ("Versailles della Podlachia"), Białystok divenne nell’Ottocento un grande polo tessile dell’Impero russo noto come "Manchester del Nord".',
+      'Prima del 1939 oltre metà della popolazione era ebraica e la convivenza fra polacchi, ebrei, bielorussi e tatari ispirò qui il giovane Ludwik Zamenhof alla creazione della lingua internazionale Esperanto nel 1887.'
     ],
     distinctiveTraits: [
       'Palazzo Branicki con giardini all’italiana e alla francese perfettamente restaurati.',
       'Base strategica per raggiungere Białowieża, Tykocin, Supraśl e le paludi della Biebrza.'
     ],
-    recommendedDuration: '1 giornata',
+    recommendedDuration: '1–1,5 giorni',
     zones: [
       {
         id: 'bia-branicki',
@@ -977,19 +1021,24 @@ export const CITIES: City[] = [
       'Capitale culturale della Polonia orientale, città universitaria dove nel 1569 fu siglata l’Unione polacco-lituana, celebre per il centro storico intatto e per gli straordinari affreschi bizantino-ruteni della Cappella della Santissima Trinità nel Castello.',
     geography: 'Sull’altopiano omonimo solcato dal fiume Bystrzyca, 170 km a sud-est di Varsavia.',
     historyIntro: [
-      'Sorta lungo la rotta tra Cracovia e la Lituania, Lublino visse la propria età d’oro nei secoli XV-XVII come sede del Tribunale della Corona e centro rinascimentale autonomo. Fino al 1942 ospitò uno dei maggiori centri di studi talmudici d’Europa (la Yeshiva dei Saggi di Lublino).'
+      'Sorta lungo la rotta tra Cracovia e la Lituania, Lublino visse la propria età d’oro nei secoli XV–XVII quando il re Casimiro III e poi Ladislao Jagellone ne fecero una tappa regia e vi fu siglata nel 1569 la celebre Unione di Lublino che diede vita alla Confederazione polacco-lituana.',
+      'Sede del Tribunale della Corona e di antichi conventi mendicanti — tra cui la monumentale Basilica dei Domenicani con la reliquia della Santa Croce e il santuario dei Bernardini — ospitò fino al 1942 anche la celebre Yeshiva dei Saggi di Lublino. Oggi è una vivace città universitaria e crocevia culturale verso l’Ucraina e il Roztocze.'
     ],
     distinctiveTraits: [
       'Unione unica tra gotico polacco e ciclo completo di affreschi ortodossi del 1418 nella Cappella del Castello.',
-      'Stare Miasto autentico risparmiato dalle ricostruzioni forzate del dopoguerra.'
+      'Stare Miasto autentico risparmiato dalle ricostruzioni forzate del dopoguerra, affiancato dalla Basilica dei Domenicani e dal santuario bernardino lungo Krakowskie Przedmieście.'
     ],
-    recommendedDuration: '1,5–2 giorni',
+    recommendedDuration: '2 giorni',
     zones: [
       {
         id: 'lub-centro',
-        title: 'Castello Reale e Città Vecchia',
-        description: 'La Cappella della Santissima Trinità, la Porta di Cracovia e il Rynek rinascimentale.',
-        placeIds: ['lublino-castello-trinita']
+        title: 'Castello Reale, Città Vecchia e Conventi Mendicanti',
+        description: 'La Cappella della Santissima Trinità, la Porta di Cracovia, la Basilica dei Domenicani, la chiesa bernardina di San Paolo e il Rynek rinascimentale.',
+        placeIds: [
+          'lublino-castello-trinita',
+          'lublino-basilica-domenicani',
+          'lublino-chiesa-bernardini',
+        ]
       },
       {
         id: 'lub-majdanek',
@@ -1015,15 +1064,15 @@ export const CITIES: City[] = [
     ],
     distinctiveTraits: [
       'Piazza del Mercato Grande (Rynek Wielki) quadrata di 100x100 metri con portici e scala monumentale del Municipio.',
-      'Case armene dai ricchissimi rilievi policromi in stucco.'
+      'Case armene dai ricchissimi rilievi policromi in stucco e la maestosa Chiesa barocca dell’Annunciazione dei Francescani.'
     ],
     recommendedDuration: '1 giornata',
     zones: [
       {
         id: 'zam-citta',
         title: 'Città Ideale Rinascimentale UNESCO',
-        description: 'Rynek Wielki, Cattedrale, Sinagoga rinascimentale e bastioni della fortezza.',
-        placeIds: ['zamosc-citta-ideale']
+        description: 'Rynek Wielki, Cattedrale, Chiesa dei Francescani, Sinagoga rinascimentale e bastioni della fortezza.',
+        placeIds: ['zamosc-citta-ideale', 'zamosc-chiesa-francescani']
       }
     ],
     nearbyIds: ['lublino', 'rzeszow', 'lancut']
@@ -1063,17 +1112,19 @@ export const CITIES: City[] = [
     voivodeshipId: 'precarpazia',
     lat: 50.0412,
     lon: 21.9991,
+    isMajorHub: true,
     overview:
       'Dinamico capoluogo della Precarpazia lungo il fiume Wisłok, noto per la rete di cantine mercantili sotterranee sotto il Rynek e punto di partenza ideale per Łańcut e i Carpazi.',
     geography: 'Nella depressione subcarpatica tra Sandomierz e Przemyśl.',
     historyIntro: [
-      'Sviluppatasi dal XVII secolo sotto la famiglia Lubomirski, conserva il castello su bastioni, due antiche sinagoghe e un percorso ipogeo di 369 metri sotto la piazza centrale.'
+      'Fondata nel 1354 da re Casimiro il Grande e sviluppata nel Seicento dai magnati Ligęza e Lubomirski, Rzeszów crebbe come cittadella fortificata e centro fieristico della Rutenia Rossa, dotata di cantine ipogee su più piani sotto il Rynek.',
+      'Divenuta nel Novecento polo dell’industria aeronautica ("Valle dell’Aviazione") e sede universitaria moderna, conserva chiese conventuali dei Bernardini e Piaristi insieme al castello bastionatato.'
     ],
     distinctiveTraits: [
       'Percorso Turistico Sotterraneo sotto la Piazza del Mercato.',
       'Vicinanza immediata alle grandi residenze magnatizie e ai sentieri precarpatici.'
     ],
-    recommendedDuration: 'Mezza giornata – 1 giornata',
+    recommendedDuration: '1 giorno',
     zones: [
       {
         id: 'rze-centro',
@@ -1152,19 +1203,20 @@ export const CITIES: City[] = [
       'Capitale dell’Alta Slesia protagonista di una sorprendente rinascita culturale post-industriale: sopra i pozzi di un’antica miniera di carbone sorgono oggi l’avveniristico Museo della Slesia, la sala filarmonica NOSPR e il celebre complesso di Nikiszowiec.',
     geography: 'Al centro dell’altopiano dell’Alta Slesia, circa 75 km a nord-ovest di Cracovia.',
     historyIntro: [
-      'Ottenne i diritti cittadini solo nel 1865 nel pieno boom carbonifero e siderurgico. Tra il 1922 e il 1939 fu capitale del Voivodato autonomo della Slesia nella Seconda Repubblica Polacca, arricchendosi di straordinari edifici modernisti.'
+      'Nata come modesto villaggio rurale slesiano e trasformatasi bruscamente nell’Ottocento per effetto delle miniere di carbone, della metallurgia e dell’arrivo della ferrovia, Katowice ottenne i diritti cittadini nel 1865.',
+      'Dal 1922 al 1939 fu capitale del Voivodato autonomo della Slesia nella Seconda Repubblica Polacca, arricchendosi di un eccezionale distretto modernista tra i due conflitti; negli ultimi vent’anni ha riconvertito le grandi aree minerarie dismesse nella Zona della Cultura di fama europea.'
     ],
     distinctiveTraits: [
-      'Zona della Cultura (Strefa Kultury) accanto all’iconico palazzetto Spodek.',
-      'Quartiere operaio in mattoni rossi di Nikiszowiec (1908-1918), gioiello urbanistico della Slesia.'
+      'Zona della Cultura (Strefa Kultury) con il Museo della Slesia ipogeo e la sala concerti NOSPR accanto allo Spodek.',
+      'Quartiere operaio in mattoni rossi di Nikiszowiec (1908–1918), gioiello urbanistico della Slesia.'
     ],
-    recommendedDuration: '1–1,5 giorni',
+    recommendedDuration: '1,5–2 giorni',
     zones: [
       {
         id: 'kat-cultura',
         title: 'Zona della Cultura e Nikiszowiec',
-        description: 'Il Museo della Slesia nei sotterranei minerari e l’insediamento storico operaio.',
-        placeIds: ['katowice-strefa-kultury']
+        description: 'Il Museo della Slesia nei sotterranei minerari, lo Spodek e l’insediamento storico operaio.',
+        placeIds: ['katowice-strefa-kultury', 'katowice-nikiszowiec']
       }
     ],
     nearbyIds: ['pszczyna-tarnowskie', 'oswiecim', 'czestochowa', 'cracovia']
@@ -1232,17 +1284,19 @@ export const CITIES: City[] = [
     voivodeshipId: 'santacroce',
     lat: 50.8661,
     lon: 20.6286,
+    isMajorHub: true,
     overview:
       'Capoluogo della regione di Santacroce incastonato in un’antica area geologica devoniana, con lo splendido Palazzo seicentesco dei Vescovi di Cracovia, riserve paleontologiche urbane e l’abbazia benedettina di Święty Krzyż.',
     geography: 'Nel cuore dei Monti Świętokrzyskie a metà strada tra Cracovia e Varsavia.',
     historyIntro: [
-      'Proprietà dei vescovi di Cracovia per sette secoli, Kielce ospita uno dei palazzi manieristi-barocchi meglio conservati del Seicento polacco.'
+      'Proprietà dei vescovi di Cracovia per sette secoli dall’XI al XVIII secolo, Kielce ospita uno dei palazzi manieristi-barocchi meglio conservati dell’età degli Vasa e un centro raccolto sviluppato attorno al viale pedonale Sienkiewicza.',
+      'Nell’Ottocento fu centro minerario ed educativo legato a Stanisław Staszic e tra il 1914 e gli anni della Seconda Repubblica accolse le Legioni di Piłsudski e il turismo geologico verso Kadzielnia e il Parco Nazionale di Santacroce.'
     ],
     distinctiveTraits: [
       'Quattro riserve geologiche direttamente all’interno del perimetro cittadino (Kadzielnia).',
       'Parco Nazionale di Santacroce con i caratteristici campi di pietra quarzitica (gołoborza).'
     ],
-    recommendedDuration: '1–2 giorni',
+    recommendedDuration: '1,5–2 giorni',
     zones: [
       {
         id: 'kie-citta',
@@ -1325,19 +1379,25 @@ export const CITIES: City[] = [
       'Unica grande città polacca senza origini medievali significative, sorta nell’Ottocento come metropoli tessile multiculturale e oggi trasformata in un laboratorio di rigenerazione post-industriale, arti visive d’avanguardia e scuola cinematografica.',
     geography: 'Nell’altopiano centrale della Polonia, circa 130 km a sud-ovest di Varsavia.',
     historyIntro: [
-      'Designata nel 1820 centro tessile del Regno del Congresso, Łódź passò da meno di mille abitanti a oltre mezzo milione nel 1914 grazie al capitale e al lavoro di polacchi, ebrei e tedeschi. L’antico impero tessile di Izrael Poznański rivive oggi nel complesso di Manufaktura.'
+      'Designata nel 1820 centro tessile del Regno del Congresso, Łódź passò da meno di mille abitanti a oltre mezzo milione nel 1914 grazie al capitale e al lavoro di polacchi, ebrei, tedeschi e russi ("la Terra Promessa" raccontata da Władysław Reymont).',
+      'Le grandi famiglie industriali di Izrael Poznański e Karol Scheibler eressero interi quartieri-fabbrica autosufficienti in mattoni rossi a Manufaktura e Księży Młyn, affiancati dall’asse monumentale di Ulica Piotrkowska e dalla neogotica Arcicattedrale di San Stanislao Kostka.',
+      'Dopo la crisi tessile degli anni Novanta, l’ex centrale elettrica EC1, le fabbriche storiche e la celebre Scuola di Cinema hanno trasformato Łódź in uno dei laboratori più originali di rigenerazione culturale e arte contemporanea dell’Europa centrale.'
     ],
     distinctiveTraits: [
-      'Ulica Piotrkowska, lunga oltre 4 km, costeggiata da palazzi eclettici e liberty.',
-      'Città del cinema (Scuola di Cinema di Łódź frequentata da Wajda, Polański, Kieślowski) e di grandi murales contemporanei.'
+      'Ulica Piotrkowska, lunga oltre 4 km, costeggiata da palazzi eclettici, cortili d’arte e l’Arcicattedrale neogotica.',
+      'Grandi cittadelle post-industriali rigenerate (Manufaktura, Księży Młyn ed EC1 Città della Cultura) oltre al Museo d’Arte Moderna ms2.'
     ],
-    recommendedDuration: '1,5–2 giorni',
+    recommendedDuration: '2 giorni',
     zones: [
       {
         id: 'lod-piotrkowska',
-        title: 'Ulica Piotrkowska e Manufaktura',
-        description: 'L’asse ottocentesco liberty e l’ex fabbrica tessile di Poznański con il Museo ms2.',
-        placeIds: ['lodz-manufaktura-piotrkowska']
+        title: 'Ulica Piotrkowska, Manufaktura ed EC1',
+        description: 'L’asse ottocentesco liberty, l’Arcicattedrale di San Stanislao Kostka, l’ex fabbrica tessile di Poznański con il Museo ms2 e il polo scientifico-culturale EC1.',
+        placeIds: [
+          'lodz-manufaktura-piotrkowska',
+          'lodz-ec1-scienza-cultura',
+          'lodz-cattedrale-stanislao',
+        ]
       }
     ],
     nearbyIds: ['lowicz-nieborow', 'varsavia', 'czestochowa']
@@ -1377,17 +1437,19 @@ export const CITIES: City[] = [
     voivodeshipId: 'opole',
     lat: 50.6751,
     lon: 17.9213,
+    isMajorHub: true,
     overview:
       'Capitale storica dell’Alta Slesia occidentale adagiata sulle rive dell’Oder e attraversata dal canale Młynówka ("Venezia di Opole"), celebre per la trecentesca Torre Piasta e per la tradizione musicale nazionale.',
     geography: 'Lungo il medio corso dell’Oder a metà strada tra Breslavia e Katowice.',
     historyIntro: [
-      'Fondata nel X secolo sull’isola fluviale di Pasieka e capitale dell’antico Ducato di Opole sotto i Piast fino al 1532, conserva i resti dell’antica roccaforte medievale e una raccolta piazza cittadina.'
+      'Fondata nel X secolo sull’isola fluviale di Pasieka come gród dei Piast e capitale dell’antico Ducato di Opole fino al 1532, la città custodisce nella Cattedrale della Santa Croce e nella vicina chiesa francescana delle sepolture ducali tra le testimonianze medievali più antiche dell’Alta Slesia.',
+      'Entrata nell’orbita prussiana nel 1742 e tornata polacca nel 1945, ha affiancato alla memoria ducale il ruolo di capitale della canzone polacca con il celebre Anfiteatro del Millennio sull’isola di Pasieka.'
     ],
     distinctiveTraits: [
-      'Torre Piasta del 1300 circa, leggermente inclinata e simbolo della città.',
+      'Torre Piasta del 1300 circa, leggermente inclinata e simbolo della città, accanto alla Młynówka ("Venezia di Opole").',
       'Anfiteatro del Millennio e Museo della Canzone Polacca.'
     ],
-    recommendedDuration: '1 giornata',
+    recommendedDuration: '1–1,5 giorni',
     zones: [
       {
         id: 'opo-pasieka',
@@ -1433,17 +1495,19 @@ export const CITIES: City[] = [
     voivodeshipId: 'lubusz',
     lat: 51.9356,
     lon: 15.5062,
+    isMajorHub: true,
     overview:
       'Capitale della viticoltura polacca immersa nei boschi della regione di Lubusz, nota per la Casa delle Palme sulla collina dei vigneti e per le vie pedonali storiche risparmiate dai conflitti.',
     geography: 'Sui rilievi morenici tra il medio Oder e il fiume Bóbr.',
     historyIntro: [
-      'Documentata per la produzione vinicola fin dal 1314, conobbe nell’Ottocento una vivace produzione di spumanti (Sekt) e celebra ogni settembre la più grande Festa della Vendemmia del Paese.'
+      'Documentata per la produzione vinicola fin dal 1314 (una delle regioni viticole più settentrionali d’Europa), conobbe nell’Ottocento un’intensa stagione industriale tessile e di spumanti (Sekt) della casa Grempler.',
+      'Uscita pressoché intatta dal 1945, ha rilanciato nel XXI secolo i vigneti attorno alla città e l’identità enoturistica culminante nel Winobranie di settembre.'
     ],
     distinctiveTraits: [
-      'Collina delle Vigne (Wzgórze Winne) con terrazze vitate nel cuore urbano.',
+      'Collina delle Vigne (Wzgórze Winne) con terrazze vitate nel cuore urbano e Palmiarnia.',
       'Itinerario cittadino delle piccole statue di Bacchus (Bachusiki).'
     ],
-    recommendedDuration: '1 giornata',
+    recommendedDuration: '1–1,5 giorni',
     zones: [
       {
         id: 'zie-vigne',
@@ -1522,11 +1586,12 @@ export const CITIES: City[] = [
       'Grande città portuale sul delta dell’Oder dall’impianto ottocentesco a piazze circolari raggiate ("Parigi del Nord"), dominata dal Castello dei Duchi di Pomerania, dai Terrazzi di Chrobry e dall’acclamata Filarmonica contemporanea.',
     geography: 'Allo sbocco dell’Oder nella Laguna di Stettino, a breve distanza dal confine tedesco.',
     historyIntro: [
-      'Capitale dell’antico Ducato slavo-tedesco di Pomerania sotto i Greifen dal XII al XVII secolo, passò poi alla Svezia e alla Prussia prima di entrare in Polonia nel 1945. Qui nel dicembre 1970 e nell’agosto 1980 si svolsero decisivi scioperi operai.'
+      'Capitale dell’antico Ducato slavo-tedesco di Pomerania sotto la dinastia dei Greifen dal XII al 1637, Stettino passò poi alla Svezia e alla Prussia, diventando nell’Ottocento il principale sbocco marittimo di Berlino sul Baltico.',
+      'Ridisegnata a fine Ottocento secondo viali e piazze stellari su ispirazione parigina ("Parigi del Nord"), entrò in Polonia nel 1945 e fu teatro di storici scioperi operai nel dicembre 1970 e nell’agosto 1980.'
     ],
     distinctiveTraits: [
       'Filarmonica di Stettino (Barozzi Veiga, Premio Mies van der Rohe 2015) con facciata traslucida.',
-      'Wały Chrobrego: monumentale terrazza panoramica sul porto.'
+      'Wały Chrobrego (monumentale terrazza sul porto) e piazze circolari a raggiera.'
     ],
     recommendedDuration: '1,5–2 giorni',
     zones: [
@@ -1869,6 +1934,11 @@ export const CITIES: City[] = [
     nearbyIds: ['lodz', 'lowicz-nieborow', 'czestochowa']
   }
 ];
+
+export const CITIES: City[] = RAW_CITIES.map((city) => ({
+  ...city,
+  practicalCity: city.practicalCity || MAJOR_CITY_PRACTICAL[city.id],
+}));
 
 export const CITY_BY_ID: Record<string, City> = Object.fromEntries(
   CITIES.map((c) => [c.id, c])

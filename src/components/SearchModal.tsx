@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { CITIES } from '../data/cities';
+import { CITIES, CITY_BY_ID } from '../data/cities';
 import { PLACES } from '../data/places';
 import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
 import { CategoryType, StarRating, ViewRoute } from '../types/guide';
+import { matchesSearchQuery } from '../utils/searchMatch';
 import {
   CATEGORY_LABELS,
   CategoryMetadata,
@@ -19,14 +20,6 @@ interface SearchModalProps {
   onNavigate: (route: ViewRoute) => void;
 }
 
-function normalizeText(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/ł/g, 'l');
-}
-
 export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<CategoryType[]>([]);
@@ -40,40 +33,49 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
   };
 
   const results = useMemo(() => {
-    const q = normalizeText(query.trim());
+    const trimmedQuery = query.trim();
     const hasFilter =
       selectedCategories.length > 0 || selectedStar !== null || onlyUnesco;
 
     const matchedVoiv = hasFilter
       ? []
       : VOIVODESHIPS.filter((v) => {
-          if (!q) return false;
-          return (
-            normalizeText(v.nameIt).includes(q) ||
-            normalizeText(v.namePl).includes(q) ||
-            normalizeText(v.capital).includes(q)
-          );
+          if (!trimmedQuery) return false;
+          return matchesSearchQuery(trimmedQuery, [
+            v.nameIt,
+            v.namePl,
+            v.capital,
+          ]);
         });
 
     const matchedCities = hasFilter
       ? []
       : CITIES.filter((c) => {
-          if (!q) return false;
-          return (
-            normalizeText(c.nameIt).includes(q) ||
-            normalizeText(c.namePl).includes(q) ||
-            normalizeText(c.overview).includes(q)
-          );
+          if (!trimmedQuery) return false;
+          const voiv = VOIVODESHIP_BY_ID[c.voivodeshipId];
+          return matchesSearchQuery(trimmedQuery, [
+            c.nameIt,
+            c.namePl,
+            voiv?.nameIt,
+            voiv?.namePl,
+            c.overview,
+          ]);
         });
 
     const matchedPlaces = PLACES.filter((p) => {
-      if (q) {
-        const textMatch =
-          normalizeText(p.nameIt).includes(q) ||
-          normalizeText(p.namePl).includes(q) ||
-          normalizeText(p.zone).includes(q) ||
-          (p.unesco &&
-            normalizeText(p.unesco.officialName).includes(q));
+      if (trimmedQuery) {
+        const city = CITY_BY_ID[p.cityId];
+        const voiv = VOIVODESHIP_BY_ID[p.voivodeshipId];
+        const textMatch = matchesSearchQuery(trimmedQuery, [
+          p.nameIt,
+          p.namePl,
+          p.zone,
+          city?.nameIt,
+          city?.namePl,
+          voiv?.nameIt,
+          voiv?.namePl,
+          p.unesco?.officialName,
+        ]);
         if (!textMatch) return false;
       } else if (!hasFilter) {
         return false;
@@ -335,6 +337,14 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                             )}
                           </div>
                           <div className="text-xs text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-2">
+                            {CITY_BY_ID[p.cityId] && (
+                              <>
+                                <span className="font-medium text-[#292524]">
+                                  {CITY_BY_ID[p.cityId]?.nameIt}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                              </>
+                            )}
                             <span>{VOIVODESHIP_BY_ID[p.voivodeshipId]?.nameIt}</span>
                             <span aria-hidden="true">·</span>
                             <CategoryMetadata categories={p.categories} />

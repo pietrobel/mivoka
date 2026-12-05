@@ -15,7 +15,10 @@ export const UNESCO_SITES: UnescoSite[] = [
       'krk-sukiennice-galleria',
       'krk-collegium-maius',
       'krk-wawel',
+      'krk-cattedrale-wawel',
       'krk-francescani-wyspianski',
+      'krk-domenicani-trinita',
+      'krk-bernardini-wawel',
       'krk-barbakan-florianska',
       'krk-pietro-paolo-kanonicza',
       'krk-kazimierz-sinagoga',
@@ -77,7 +80,12 @@ export const UNESCO_SITES: UnescoSite[] = [
     year: 1980,
     kind: 'culturale',
     voivodeshipIds: ['masovia'],
-    linkedPlaceIds: ['waw-stare-miasto', 'waw-castello-reale', 'waw-cattedrale-san-giovanni'],
+    linkedPlaceIds: [
+      'waw-stare-miasto',
+      'waw-castello-reale',
+      'waw-cattedrale-san-giovanni',
+      'waw-chiesa-sant-anna',
+    ],
     reason:
       'Riconoscimento eccezionale a un caso unico di ricostruzione pressoché totale (1945–1966) di una città storica distrutta oltre l’85% durante la Seconda guerra mondiale.',
     description:
@@ -91,7 +99,7 @@ export const UNESCO_SITES: UnescoSite[] = [
     year: 1992,
     kind: 'culturale',
     voivodeshipIds: ['lublino'],
-    linkedPlaceIds: ['zamosc-citta-ideale'],
+    linkedPlaceIds: ['zamosc-citta-ideale', 'zamosc-chiesa-francescani'],
     reason:
       'Modello esemplare di "città ideale" del tardo Rinascimento concepito nel 1580 dall’architetto padovano Bernardo Morando su committenza di Jan Zamoyski.',
     description:
@@ -119,7 +127,11 @@ export const UNESCO_SITES: UnescoSite[] = [
     year: 1997,
     kind: 'culturale',
     voivodeshipIds: ['cuiavia-pomerania'],
-    linkedPlaceIds: ['torun-citta-medievale', 'torun-ratusz-museo'],
+    linkedPlaceIds: [
+      'torun-citta-medievale',
+      'torun-ratusz-museo',
+      'torun-chiesa-vergine-maria-francescani',
+    ],
     reason:
       'Insieme urbano anseatico dei secoli XIII-XV risparmiato dalle distruzioni belliche del Novecento, con tessuto originale in gotico baltico in mattoni.',
     description:

@@ -953,6 +953,50 @@ export function CityGuideReader({
                       {city.geography}
                     </p>
 
+                    {city.historyIntro.map((para, hIdx) => (
+                      <p
+                        key={`hist-${hIdx}`}
+                        data-anchor-id={`city-hist-${city.id}-${hIdx}`}
+                        className="reader-paragraph font-editorial text-[0.84375rem] leading-[1.42] text-[#292524] mb-[0.375rem]"
+                      >
+                        {hIdx === 0 && (
+                          <strong className="font-sans text-[#1C1917]">Profilo storico: </strong>
+                        )}
+                        {para}
+                      </p>
+                    ))}
+
+                    {city.practicalCity && (
+                      <aside
+                        data-anchor-id={`city-practical-${city.id}`}
+                        className="reader-media-block bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm p-[0.5rem] mb-[0.5rem] space-y-[0.25rem]"
+                      >
+                        <p className="font-sans text-[0.6875rem] font-bold uppercase tracking-wider text-[#8B1E2B] border-b border-[#E2DBD0] pb-[0.1875rem]">
+                          Guida pratica alla città — {city.nameIt}
+                        </p>
+                        <p className="font-editorial text-[0.78125rem] leading-[1.38] text-[#292524]">
+                          <strong className="font-sans text-[#1C1917]">Come arrivare:</strong>{' '}
+                          {city.practicalCity.gettingThere}
+                        </p>
+                        <p className="font-editorial text-[0.78125rem] leading-[1.38] text-[#292524]">
+                          <strong className="font-sans text-[#1C1917]">Trasporti urbani:</strong>{' '}
+                          {city.practicalCity.localTransport}
+                        </p>
+                        <p className="font-editorial text-[0.78125rem] leading-[1.38] text-[#292524]">
+                          <strong className="font-sans text-[#1C1917]">Quartieri:</strong>{' '}
+                          {city.practicalCity.neighborhoods}
+                        </p>
+                        <p className="font-editorial text-[0.78125rem] leading-[1.38] text-[#292524]">
+                          <strong className="font-sans text-[#1C1917]">Gastronomia:</strong>{' '}
+                          {city.practicalCity.gastronomy}
+                        </p>
+                        <p className="font-editorial text-[0.78125rem] leading-[1.38] text-[#292524]">
+                          <strong className="font-sans text-[#1C1917]">Pass e consigli:</strong>{' '}
+                          {city.practicalCity.cityCardOrTips}
+                        </p>
+                      </aside>
+                    )}
+
                     {/* Foto della località se presente e non duplicata */}
                     {cityLeadPhoto && (
                       <figure

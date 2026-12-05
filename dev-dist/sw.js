@@ -82,11 +82,12 @@ define(['./workbox-5ccb27be'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/index.html",
-    "revision": "0.3p4nbujv3"
+    "revision": "0.39d30cbf88"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
-    allowlist: [/^\/$/]
+    allowlist: [/^\/$/],
+    denylist: [/^\/mivoka-guida-da-stampare\.html$/i, /^\/assets\//, /^\/src\/assets\//]
   }));
   workbox.registerRoute(/\/mivoka-guida-da-stampare\.html$/i, new workbox.StaleWhileRevalidate({
     "cacheName": "mivoka-printable-html",

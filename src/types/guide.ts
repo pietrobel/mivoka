@@ -69,6 +69,14 @@ export interface CityZone {
   placeIds: string[];
 }
 
+export interface CityPracticalInfo {
+  gettingThere: string;
+  localTransport: string;
+  neighborhoods: string;
+  gastronomy: string;
+  cityCardOrTips: string;
+}
+
 export interface City {
   id: string;
   nameIt: string;
@@ -87,6 +95,7 @@ export interface City {
   recommendedDuration: string;
   zones: CityZone[];
   nearbyIds: string[];
+  practicalCity?: CityPracticalInfo;
   mainPhotoId?: string;
   galleryPhotoIds?: string[];
   instagramUrl?: string;

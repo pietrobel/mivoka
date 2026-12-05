@@ -35,6 +35,7 @@ import { PLACES_V16A } from './catalog/v16a_slaskie';
 import { PLACES_V16B } from './catalog/v16b_slaskie';
 import { PLACES_V17A } from './catalog/v17a_cracovia_varsavia_espansione';
 import { PLACES_V17B } from './catalog/v17b_danzica_breslavia_altre_espansione';
+import { PLACES_V18_FRANCESCANI_MONUMENTI } from './catalog/v18_chiese_francescani_monumenti';
 
 export const PLACES: Place[] = [
   ...PLACES_V01A,
@@ -73,6 +74,7 @@ export const PLACES: Place[] = [
   ...PLACES_V16B,
   ...PLACES_V17A,
   ...PLACES_V17B,
+  ...PLACES_V18_FRANCESCANI_MONUMENTI,
 ];
 
 export const PLACE_BY_ID: Record<string, Place> = Object.fromEntries(

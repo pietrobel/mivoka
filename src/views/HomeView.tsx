@@ -10,6 +10,7 @@ import { PlaceVisual } from '../components/EditorialBadges';
 import { resolveEntityMedia } from '../data/photos';
 import { TripDay, ViewRoute } from '../types/guide';
 import { PolishNameInline } from '../components/PolishNameBadge';
+import { PWAInstallButton } from '../components/PWAInstallButton';
 
 interface HomeViewProps {
   onNavigate: (route: ViewRoute) => void;
@@ -71,7 +72,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onNavigate({ view: 'map' })}
@@ -88,6 +89,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Indice e filtri</span>
             </button>
+            <PWAInstallButton variant="action" hideWhenInstalled />
           </div>
         </div>
       </section>

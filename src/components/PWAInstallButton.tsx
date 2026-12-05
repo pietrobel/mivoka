@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   CheckCircle2,
   Download,
+  ExternalLink,
   FileDown,
   Globe,
   Laptop,
@@ -32,16 +33,20 @@ function defaultTabForPlatform(
 
 interface PWAInstallButtonProps {
   variant?: 'header' | 'mobile-menu' | 'action' | 'sidebar';
+  hideWhenInstalled?: boolean;
   onActionTaken?: () => void;
 }
 
 export function PWAInstallButton({
   variant = 'header',
+  hideWhenInstalled = false,
   onActionTaken,
 }: PWAInstallButtonProps) {
   const {
     isInstallable,
     isInstalled,
+    isInIframe,
+    supportsShareApi,
     offlineReady,
     isTablet,
     isSamsungBrowser,
@@ -57,13 +62,18 @@ export function PWAInstallButton({
   const [activeTab, setActiveTab] = useState<GuideTab>(() =>
     defaultTabForPlatform(platform, isFirefox)
   );
+  const [downloadFeedback, setDownloadFeedback] = useState<string | null>(null);
+  const [sharingFile, setSharingFile] = useState(false);
 
   useEffect(() => {
     setActiveTab(defaultTabForPlatform(platform, isFirefox));
   }, [platform, isFirefox]);
 
   useEffect(() => {
-    if (!modalOpen) return;
+    if (!modalOpen) {
+      setDownloadFeedback(null);
+      return;
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setModalOpen(false);
@@ -74,7 +84,10 @@ export function PWAInstallButton({
   }, [modalOpen]);
 
   // Nasconde il controllo primario di installazione quando l'app gira già in modalità standalone
-  if (isInstalled && (variant === 'header' || variant === 'mobile-menu')) {
+  if (
+    isInstalled &&
+    (hideWhenInstalled || variant === 'header' || variant === 'mobile-menu')
+  ) {
     return null;
   }
 
@@ -90,11 +103,54 @@ export function PWAInstallButton({
     setModalOpen(true);
   };
 
+  const handleSharePortableHtml = async () => {
+    if (sharingFile) return;
+    setSharingFile(true);
+    setDownloadFeedback(null);
+    try {
+      const res = await fetch('/mivoka-guida-da-stampare.html');
+      if (!res.ok) throw new Error('fetch-failed');
+      const blob = await res.blob();
+      const file = new File([blob], 'Mivoka-Guida-Polonia-Completa.html', {
+        type: 'text/html',
+      });
+
+      if (
+        typeof navigator !== 'undefined' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        await navigator.share({
+          title: 'Mivoka — Guida Polonia Offline',
+          text: 'Guida turistica della Polonia consultabile offline.',
+          files: [file],
+        });
+        setDownloadFeedback(
+          'File condiviso / pronto per il salvataggio nella memoria del dispositivo.'
+        );
+      } else {
+        setDownloadFeedback(
+          'Condivisione diretta non supportata da questo browser: usa "Scarica Guida (.html)".'
+        );
+      }
+    } catch (err) {
+      const aborted =
+        err instanceof Error && err.name === 'AbortError';
+      if (!aborted) {
+        setDownloadFeedback(
+          'Impossibile salvare tramite Condividi in questo browser: usa il pulsante "Scarica Guida (.html)".'
+        );
+      }
+    } finally {
+      setSharingFile(false);
+    }
+  };
+
   const label = isInstallable
     ? 'Installa App'
     : variant === 'action'
-      ? 'Installa su Tablet / Scarica Offline'
-      : 'Installa / Tablet';
+      ? 'App / Scarica Offline'
+      : 'Installa / App';
 
   const renderTrigger = () => {
     if (variant === 'mobile-menu') {
@@ -108,8 +164,8 @@ export function PWAInstallButton({
             <Download className="w-[1rem] h-[1rem]" aria-hidden="true" />
             <span>
               {isInstallable
-                ? 'Installa App su tablet / telefono'
-                : 'Installa su tablet o scarica offline'}
+                ? 'Installa App su telefono / tablet'
+                : 'Installa App o scarica guida offline'}
             </span>
           </span>
         </button>
@@ -140,7 +196,7 @@ export function PWAInstallButton({
             onActionTaken?.();
             setModalOpen(true);
           }}
-          className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#2F5D50] text-white rounded-sm hover:bg-[#23483E] transition-colors cursor-pointer"
+          className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#2F5D50] text-white rounded-sm hover:bg-[#23483E] transition-colors cursor-pointer whitespace-nowrap"
         >
           <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{label}</span>
@@ -148,24 +204,27 @@ export function PWAInstallButton({
       );
     }
 
-    // Default: 'header'
+    // Default: 'header' — visibile con etichetta chiara anche su smartphone
     return (
       <button
         type="button"
         onClick={handlePrimaryClick}
-        className="touch-target lg:min-h-[2.25rem] inline-flex items-center justify-center px-[0.625rem] text-[0.75rem] font-semibold rounded-sm border border-[#8B1E2B]/35 bg-[#FAF4EC] text-[#8B1E2B] hover:bg-[#8B1E2B] hover:text-white transition-colors cursor-pointer shrink-0"
+        className="touch-target lg:min-h-[2.25rem] inline-flex items-center justify-center px-[0.5rem] sm:px-[0.625rem] text-[0.75rem] font-semibold rounded-sm border border-[#8B1E2B]/35 bg-[#FAF4EC] text-[#8B1E2B] hover:bg-[#8B1E2B] hover:text-white transition-colors cursor-pointer shrink-0"
         aria-label={
           isInstallable
-            ? 'Installa Mivoka come app sul tablet o PC'
-            : 'Installa su tablet o scarica Mivoka offline'
+            ? 'Installa Mivoka come app sul cellulare, tablet o PC'
+            : 'Installa su cellulare / tablet o scarica Mivoka offline'
         }
         title={
           isInstallable
             ? 'Installa Mivoka come app offline'
-            : 'Installa su tablet / PC o scarica offline'
+            : 'Installa su cellulare / tablet / PC o scarica offline'
         }
       >
-        <Download className="w-[1rem] h-[1rem] shrink-0" aria-hidden="true" />
+        <Download className="w-[0.95rem] h-[0.95rem] shrink-0" aria-hidden="true" />
+        <span className="ml-[0.3125rem] whitespace-nowrap md:hidden">
+          {isInstallable ? 'Installa' : 'App'}
+        </span>
         <span className="hidden md:inline ml-[0.375rem] whitespace-nowrap">
           {isInstallable ? 'Installa App' : 'Installa / Scarica'}
         </span>
@@ -173,7 +232,7 @@ export function PWAInstallButton({
     );
   };
 
-  // Priorità esplicita: 1. Android (Tablet & Smartphone) -> 2. Windows -> 3. iPad/iPhone -> 4. Altri OS
+  // Priorità esplicita: 1. Android -> 2. Windows -> 3. iPhone/iPad -> 4. Altri OS
   const tabs: {
     id: GuideTab;
     label: string;
@@ -182,10 +241,10 @@ export function PWAInstallButton({
     {
       id: 'android',
       label: isTablet && platform === 'android' ? 'Android Tablet' : 'Android',
-      icon: Tablet,
+      icon: platform === 'android' && !isTablet ? Smartphone : Tablet,
     },
     { id: 'windows', label: 'Windows', icon: Laptop },
-    { id: 'ios', label: 'iPad / iPhone', icon: Smartphone },
+    { id: 'ios', label: 'iPhone / iPad', icon: Smartphone },
     { id: 'other', label: 'Mac / Linux / Altri', icon: Globe },
   ];
 
@@ -195,6 +254,9 @@ export function PWAInstallButton({
         minute: '2-digit',
       })
     : null;
+
+  const directAppUrl =
+    typeof window !== 'undefined' ? window.location.href : '/';
 
   const modalContent = modalOpen
     ? createPortal(
@@ -213,7 +275,7 @@ export function PWAInstallButton({
             <div className="sticky top-0 z-10 bg-[#FAF8F4] border-b border-[#E2DBD0] px-4 sm:px-6 py-3.5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
-                  Mivoka · App Offline per Tablet &amp; Desktop
+                  Mivoka · App Offline per Cellulare, Tablet &amp; Desktop
                 </p>
                 <h2
                   id="mivoka-install-title"
@@ -233,6 +295,27 @@ export function PWAInstallButton({
             </div>
 
             <div className="p-4 sm:p-6 space-y-5">
+              {/* Avviso fondamentale su cellulare/tablet se l'app è aperta dentro un riquadro/anteprima (iframe) */}
+              {isInIframe && !isInstalled && (
+                <div className="bg-[#FFF6E5] border border-[#D6B15C] rounded-sm p-4 space-y-2.5 text-xs sm:text-sm text-[#422D04]">
+                  <p className="font-semibold text-[#1C1917]">
+                    Stai aprendo Mivoka dentro una finestra integrata (anteprima): su cellulare il browser non mostra il tasto “Installa app” finché non la apri a schermo intero.
+                  </p>
+                  <p className="text-xs leading-relaxed">
+                    Tocca il pulsante qui sotto per aprire Mivoka direttamente in Chrome o Safari sul telefono e poi installarla o scaricare i file offline:
+                  </p>
+                  <a
+                    href={directAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="touch-target inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Apri Mivoka nel browser del telefono →</span>
+                  </a>
+                </div>
+              )}
+
               {/* Stato installazione / Azione diretta */}
               {isInstalled ? (
                 <div className="bg-[#EAF3EF] border border-[#2F5D50]/30 rounded-sm p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-[#1C3D34]">
@@ -258,7 +341,7 @@ export function PWAInstallButton({
                       Installazione diretta disponibile
                     </p>
                     <p className="text-xs text-[#433E39] mt-0.5">
-                      Installa Mivoka sul tablet o PC come app offline con icona dedicata e tasto <strong>Aggiorna</strong> integrato.
+                      Installa Mivoka sul cellulare, tablet o PC come app offline con icona dedicata e tasto <strong>Aggiorna</strong> integrato.
                     </p>
                   </div>
                   <button
@@ -275,11 +358,11 @@ export function PWAInstallButton({
                 </div>
               ) : null}
 
-              {/* Sezione 1: Istruzioni per piattaforma (Priorità Android -> Windows -> Altri OS) */}
+              {/* Sezione 1: Istruzioni per piattaforma */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C554E]">
-                    1. Installa su Tablet o Computer (Android, Windows e altri OS)
+                    1. Installa su Cellulare, Tablet o Computer (Android, Windows e altri OS)
                   </h3>
                 </div>
 
@@ -309,11 +392,11 @@ export function PWAInstallButton({
                   {activeTab === 'android' && (
                     <>
                       <p className="font-semibold text-[#1C1917]">
-                        Su Tablet e Smartphone Android (Chrome, Samsung Internet, Edge):
+                        Su Smartphone e Tablet Android (Chrome, Samsung Internet, Edge):
                       </p>
                       <ol className="list-decimal pl-5 space-y-1.5">
                         <li>
-                          Se vedi il pulsante <strong>Installa ora</strong> qui sopra, toccalo per salvare l’app sul tablet in un solo passaggio.
+                          Assicurati di essere su una scheda normale del browser (se sei in un’anteprima, tocca prima <strong>“Apri Mivoka nel browser del telefono”</strong> qui sopra).
                         </li>
                         <li>
                           {isSamsungBrowser ? (
@@ -322,16 +405,16 @@ export function PWAInstallButton({
                             </>
                           ) : (
                             <>
-                              In <strong>Google Chrome</strong> (o Edge) su tablet Android: tocca l’icona di installazione nella barra indirizzi in alto a destra oppure apri il menu (<strong>⋮</strong>) → <strong>Installa app</strong> / <strong>Aggiungi a schermata Home</strong>.
+                              In <strong>Google Chrome</strong> (o Edge) su cellulare o tablet Android: tocca il menu in alto a destra (<strong>⋮</strong>) → <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.
                             </>
                           )}
                         </li>
                         <li>
-                          L’icona <strong>Mivoka</strong> apparirà tra le tue app Android, si aprirà a schermo intero anche in modalità aereo e conserverà il tasto <strong>Aggiorna</strong> in alto per aggiornare la guida quando torni sotto Wi-Fi.
+                          L’icona <strong>Mivoka</strong> apparirà sul telefono tra le tue app, funzionerà offline in modalità aereo e avrà il tasto <strong>Aggiorna</strong> in alto.
                         </li>
                       </ol>
                       <p className="text-[11px] text-[#5C554E] bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm px-3 py-2">
-                        Suggerimento tablet Android: se su Chrome vedi <em>“Aggiungi a schermata Home”</em> invece di <em>“Installa app”</em>, attendi qualche secondo che la barra offline diventi verde e riprova, oppure disattiva temporaneamente l’opzione “Sito desktop”.
+                        Suggerimento Android: se vedi solo <em>“Aggiungi a schermata Home”</em>, attendi 2-3 secondi finché in basso la scritta offline diventa verde, poi riapri il menu <strong>⋮</strong> (su Chrome “Aggiungi a schermata Home” permette comunque di scegliere <strong>Installa</strong>).
                       </p>
                     </>
                   )}
@@ -366,11 +449,11 @@ export function PWAInstallButton({
                   {activeTab === 'ios' && (
                     <>
                       <p className="font-semibold text-[#1C1917]">
-                        Su iPad (iPadOS) e iPhone (iOS) con Safari:
+                        Su iPhone (iOS) e iPad (iPadOS) con Safari:
                       </p>
                       <ol className="list-decimal pl-5 space-y-1.5">
                         <li>
-                          Apri questa pagina con <strong>Safari</strong>.
+                          Apri questa pagina in <strong>Safari</strong> (non da un browser interno ad altre app).
                         </li>
                         <li className="flex flex-wrap items-center gap-1">
                           <span>Tocca il pulsante</span>
@@ -378,10 +461,10 @@ export function PWAInstallButton({
                             <Share className="w-3 h-3" aria-hidden="true" />
                             Condividi
                           </span>
-                          <span>in alto a destra su iPad (o nella barra in basso su iPhone).</span>
+                          <span>nella barra in basso su iPhone (o in alto a destra su iPad).</span>
                         </li>
                         <li>
-                          Scegli <strong>Aggiungi alla schermata Home</strong> e conferma con <strong>Aggiungi</strong>.
+                          Scorri l’elenco e scegli <strong>Aggiungi alla schermata Home</strong>, poi conferma con <strong>Aggiungi</strong>.
                         </li>
                       </ol>
                     </>
@@ -415,38 +498,43 @@ export function PWAInstallButton({
               {/* Sezione 2: Scarica file offline universale */}
               <div className="border-t border-[#E2DBD0] pt-4 space-y-2.5">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C554E]">
-                  2. Scarica guida portatile offline per qualsiasi dispositivo
+                  2. Scarica copia portatile offline nella memoria del telefono / PC
                 </h3>
                 <p className="text-xs text-[#433E39] leading-relaxed">
-                  Puoi anche salvare una copia HTML autonoma nella memoria del tablet o su chiavetta USB, apribile offline in qualsiasi browser, oppure esportare in PDF.
+                  Puoi salvare l’intera guida in un unico file <code>.html</code> autonomo nella cartella Download o su iCloud/File, apribile senza internet in qualsiasi browser, oppure esportare in PDF.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        const res = await fetch('/mivoka-guida-da-stampare.html');
-                        if (!res.ok) throw new Error('download-failed');
-                        const blob = await res.blob();
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = 'Mivoka-Guida-Polonia-Completa.html';
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
-                        setModalOpen(false);
-                      } catch {
-                        window.location.assign('/mivoka-guida-da-stampare.html');
-                      }
+                  <a
+                    href="/mivoka-guida-da-stampare.html"
+                    download="Mivoka-Guida-Polonia-Completa.html"
+                    target={isInIframe ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      setDownloadFeedback(
+                        isInIframe
+                          ? 'Guida aperta in una nuova scheda: dal menu del browser tocca l’icona Scarica / Salva per salvarla sul telefono.'
+                          : 'Download avviato: controlla la notifica del browser o la cartella Download.'
+                      );
                     }}
                     className="touch-target flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#1C1917] text-white hover:bg-[#3A3530] transition-colors cursor-pointer"
                   >
                     <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Scarica Guida Completa (.html)</span>
-                  </button>
+                    <span>Scarica Guida (.html)</span>
+                  </a>
+
+                  {supportsShareApi && (
+                    <button
+                      type="button"
+                      disabled={sharingFile}
+                      onClick={handleSharePortableHtml}
+                      className="touch-target inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#2F5D50] text-white hover:bg-[#23483E] transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      <Share className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{sharingFile ? 'Preparazione…' : 'Salva su File'}</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -456,9 +544,18 @@ export function PWAInstallButton({
                     className="touch-target inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-white border border-[#D8D0C3] text-[#1C1917] hover:bg-[#F2EEE6] transition-colors cursor-pointer"
                   >
                     <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Stampa / Salva PDF</span>
+                    <span>Stampa / PDF</span>
                   </button>
                 </div>
+
+                {downloadFeedback && (
+                  <p
+                    role="status"
+                    className="text-xs text-[#1C3D34] bg-[#EAF3EF] border border-[#2F5D50]/30 rounded-sm px-3 py-2"
+                  >
+                    {downloadFeedback}
+                  </p>
+                )}
               </div>
 
               {/* Stato cache Service Worker + Tasto Aggiorna */}

@@ -452,7 +452,20 @@ function generate(): void {
                 </div>
                 <p class="city-overview">${esc(city.overview)}</p>
                 <p class="city-geography"><strong>Geografia e contesto:</strong> ${esc(city.geography)}</p>
+                ${city.historyIntro.length > 0 ? `<div class="city-history">${city.historyIntro.map((p, idx) => `<p>${idx === 0 ? '<strong>Profilo storico:</strong> ' : ''}${esc(p)}</p>`).join('')}</div>` : ''}
+                ${city.distinctiveTraits.length > 0 ? `<ul class="city-traits">${city.distinctiveTraits.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
               </header>
+              ${city.practicalCity ? `
+              <div class="city-practical-box">
+                <div class="city-practical-title">Informazioni pratiche sulla città — ${esc(city.nameIt)}</div>
+                <div class="city-practical-grid">
+                  <div class="city-practical-item"><strong>Come arrivare:</strong> ${esc(city.practicalCity.gettingThere)}</div>
+                  <div class="city-practical-item"><strong>Trasporti urbani:</strong> ${esc(city.practicalCity.localTransport)}</div>
+                  <div class="city-practical-item"><strong>Quartieri:</strong> ${esc(city.practicalCity.neighborhoods)}</div>
+                  <div class="city-practical-item"><strong>Gastronomia locale:</strong> ${esc(city.practicalCity.gastronomy)}</div>
+                  <div class="city-practical-item city-practical-wide"><strong>Biglietti e consigli:</strong> ${esc(city.practicalCity.cityCardOrTips)}</div>
+                </div>
+              </div>` : ''}
               ${zonesHtml}
             </section>`;
         })
@@ -1088,6 +1101,64 @@ function generate(): void {
     }
     .city-geography:last-child {
       margin-bottom: 0;
+    }
+
+    .city-history {
+      font-size: 9.3pt;
+      color: var(--ink);
+      margin-top: 5pt;
+    }
+    .city-history p {
+      margin-bottom: 4pt;
+    }
+    .city-history p:last-child {
+      margin-bottom: 0;
+    }
+
+    .city-traits {
+      margin: 5pt 0 0 0;
+      padding-left: 14pt;
+      font-size: 9pt;
+      color: var(--ink-muted);
+    }
+    .city-traits li {
+      margin-bottom: 2pt;
+    }
+
+    .city-practical-box {
+      background: var(--surface-box);
+      border: 1px solid var(--border-strong);
+      border-left: 3.5px solid var(--navy);
+      padding: 8pt 10pt;
+      margin-bottom: 12pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .city-practical-title {
+      font-family: var(--sans);
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 3pt;
+      margin-bottom: 5pt;
+    }
+    .city-practical-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4pt 10pt;
+      font-size: 8.8pt;
+      line-height: 1.42;
+    }
+    .city-practical-wide {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 640px) {
+      .city-practical-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .zone-block {

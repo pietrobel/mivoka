@@ -17,7 +17,7 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'cracovia',
-        placeIds: ['krk-rynek-glowny', 'krk-wawel', 'krk-czartoryski', 'krk-kazimierz-sinagoga'],
+        placeIds: ['krk-rynek-glowny', 'krk-wawel', 'krk-cattedrale-wawel', 'krk-czartoryski', 'krk-kazimierz-sinagoga'],
         title: 'Cracovia — Capitale reale e Kazimierz',
         visitTime: '3 giorni',
         description:
@@ -37,31 +37,31 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 3,
         cityId: 'poznan',
-        placeIds: ['poznan-stary-rynek', 'poznan-ostrow-tumski'],
+        placeIds: ['poznan-stary-rynek', 'poznan-ostrow-tumski', 'poznan-fara', 'poznan-castello-reale-przemysl'],
         title: 'Poznań — Le origini dei Piast e il Rinascimento',
         visitTime: '1 giorno',
         description:
-          'Ostrów Tumski con le tombe dei primi sovrani e lo Stary Rynek con il Municipio rinascimentale.',
+          'Ostrów Tumski con le tombe dei primi sovrani, Stary Rynek con il Municipio rinascimentale, Fara barocca e Castello Reale sulla collina di Przemysł.',
         geographicNote: 'Grande Polonia — sosta intermedia lungo la direttrice verso nord.'
       },
       {
         order: 4,
         cityId: 'varsavia',
-        placeIds: ['waw-stare-miasto', 'waw-castello-reale', 'waw-lazienki', 'waw-polin'],
+        placeIds: ['waw-stare-miasto', 'waw-castello-reale', 'waw-chiesa-sant-anna', 'waw-tomba-milite-giardino-sassone', 'waw-lazienki', 'waw-polin'],
         title: 'Varsavia — La capitale ricostruita',
         visitTime: '2 giorni',
         description:
-          'Città Vecchia UNESCO, Castello Reale, Parco Łazienki Królewskie e Museo POLIN.',
+          'Città Vecchia UNESCO, Castello Reale, Chiesa di Sant’Anna, Tomba del Milite Ignoto, Parco Łazienki Królewskie e Museo POLIN.',
         geographicNote: 'Masovia — cuore centrale del Paese.'
       },
       {
         order: 5,
         cityId: 'danzica',
-        placeIds: ['gdn-dlugi-targ', 'gdn-zuraw', 'gdn-solidarnosc'],
+        placeIds: ['gdn-dlugi-targ', 'gdn-zuraw', 'gdn-chiesa-san-nicola-domenicani', 'gdn-santa-brigida', 'gdn-solidarnosc'],
         title: 'Danzica — La porta sul Mar Baltico',
         visitTime: '2 giorni',
         description:
-          'Via Reale, lungofiume Motława con la Gru medievale, Basilica di Santa Maria e Centro Europeo Solidarność.',
+          'Via Reale, lungofiume Motława con la Gru medievale, Basilica di San Nicola, Santa Brigida e Centro Europeo Solidarność.',
         geographicNote: 'Pomerania — capolinea marittimo settentrionale.'
       }
     ]
@@ -160,10 +160,17 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 2,
         cityId: 'cracovia',
-        placeIds: ['krk-wawel', 'krk-basilica-santa-maria'],
-        title: 'Cattedrale del Wawel e Basilica Mariacka',
+        placeIds: [
+          'krk-cattedrale-wawel',
+          'krk-wawel',
+          'krk-basilica-santa-maria',
+          'krk-francescani-wyspianski',
+          'krk-domenicani-trinita',
+          'krk-bernardini-wawel',
+        ],
+        title: 'Cattedrale del Wawel, Basilica Mariacka e Chiese Mendicanti di Cracovia',
         visitTime: '1,5 giorni',
-        description: 'Le grandi chiese reali e borghesi di Cracovia con l’altare di Veit Stoss.',
+        description: 'Le grandi chiese reali e borghesi di Cracovia con l’altare di Veit Stoss e i grandi complessi dei Francescani, Domenicani e Bernardini.',
         geographicNote: 'Piccola Polonia.'
       },
       {
@@ -280,7 +287,7 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'cracovia',
-        placeIds: ['krk-rynek-glowny', 'krk-wawel'],
+        placeIds: ['krk-rynek-glowny', 'krk-wawel', 'krk-cattedrale-wawel'],
         title: 'Centro Storico di Cracovia (1978)',
         visitTime: '2 giorni',
         description: 'Tra i primi dodici siti iscritti nella Lista del Patrimonio Mondiale.',
