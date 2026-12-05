@@ -1,6 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Heart, Maximize2, Menu, Minimize2, Search, X } from 'lucide-react';
 import { ViewRoute } from '../types/guide';
+import { IOS_FULLSCREEN_HINT, useFullscreen } from '../hooks/useFullscreen';
+import { PWAInstallButton } from './PWAInstallButton';
+import { PWAUpdateButton } from './PWAUpdateButton';
 
 interface HeaderProps {
   currentRoute: ViewRoute;
@@ -18,27 +21,12 @@ export function Header({
   onOpenSearch,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    const syncFullscreen = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', syncFullscreen);
-    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
-  }, []);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // Ignora silenziosamente se l'iframe o il browser blocca la richiesta Fullscreen
-    }
-  };
+  const {
+    isFullscreen,
+    fallbackHintVisible,
+    toggleFullscreen,
+    dismissHint,
+  } = useFullscreen();
 
   const navItems: { label: string; route: ViewRoute; activeViews: string[] }[] = [
     {
@@ -79,8 +67,8 @@ export function Header({
   };
 
   return (
-    <header className="no-print shrink-0 sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-sm border-b border-[#E2DBD0]">
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 xl:px-8 h-12 sm:h-13 flex items-center justify-between gap-4 sm:gap-6">
+    <header className="no-print shrink-0 sticky top-0 z-40 safe-area-top bg-[#FAF8F4]/95 backdrop-blur-sm border-b border-[#E2DBD0]">
+      <div className="w-full max-w-[120rem] mx-auto px-[0.75rem] sm:px-[1.5rem] xl:px-[2rem] min-h-[3.25rem] py-[0.25rem] flex items-center justify-between gap-[0.5rem] sm:gap-[1.5rem]">
         {/* Zone 1: Transparent brand logo */}
         <button
           type="button"
@@ -92,14 +80,14 @@ export function Header({
           <img
             src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
             alt="Mivoka — Guida turistica online"
-            className="h-10 sm:h-11 w-auto object-contain bg-transparent select-none"
+            className="h-[2.375rem] sm:h-[2.75rem] w-auto object-contain bg-transparent select-none"
           />
         </button>
 
         {/* Zone 2: Primary navigation links (desktop) */}
         <nav
           aria-label="Menu principale"
-          className="hidden xl:flex items-center gap-5 text-xs xl:text-sm font-medium text-[#433E39]"
+          className="hidden xl:flex items-center gap-[1.25rem] text-[0.875rem] font-medium text-[#433E39]"
         >
           {navItems.map((item) => {
             const isActive = item.activeViews.includes(currentRoute.view);
@@ -108,7 +96,7 @@ export function Header({
                 key={item.label}
                 type="button"
                 onClick={() => handleNav(item.route)}
-                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
+                className={`whitespace-nowrap shrink-0 py-[0.25rem] border-b-2 transition-colors cursor-pointer ${
                   isActive
                     ? 'border-[#8B1E2B] text-[#8B1E2B] font-semibold'
                     : 'border-transparent hover:text-[#1C1917] hover:border-[#D6CEC2]'
@@ -121,16 +109,16 @@ export function Header({
         </nav>
 
         {/* Zone 3: Search, Fullscreen, Preferiti & Il mio viaggio */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-[0.375rem] sm:gap-[0.5rem] shrink-0">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] px-2.5 text-sm text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+            className="touch-target lg:min-h-[2.25rem] lg:min-w-[2.25rem] inline-flex items-center justify-center px-[0.625rem] text-[0.875rem] text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
             aria-label="Cerca città, monumenti o parchi"
             title="Cerca (nome italiano o polacco)"
           >
-            <Search className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden md:inline ml-1.5 text-xs font-medium whitespace-nowrap">
+            <Search className="w-[1rem] h-[1rem]" aria-hidden="true" />
+            <span className="hidden md:inline ml-[0.375rem] text-[0.75rem] font-medium whitespace-nowrap">
               Cerca
             </span>
           </button>
@@ -138,30 +126,33 @@ export function Header({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] px-2.5 text-xs font-medium text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
+            className="touch-target lg:min-h-[2.25rem] lg:min-w-[2.25rem] inline-flex items-center justify-center px-[0.625rem] text-[0.75rem] font-medium text-[#433E39] hover:text-[#1C1917] rounded-sm border border-[#E2DBD0] bg-white hover:bg-[#F2EEE6] transition-colors cursor-pointer"
             aria-label={isFullscreen ? 'Esci da schermo intero' : 'Attiva schermo intero'}
             title={isFullscreen ? 'Esci da schermo intero' : 'Schermo intero'}
           >
             {isFullscreen ? (
-              <Minimize2 className="w-4 h-4" aria-hidden="true" />
+              <Minimize2 className="w-[1rem] h-[1rem]" aria-hidden="true" />
             ) : (
-              <Maximize2 className="w-4 h-4" aria-hidden="true" />
+              <Maximize2 className="w-[1rem] h-[1rem]" aria-hidden="true" />
             )}
-            <span className="hidden 2xl:inline ml-1.5 whitespace-nowrap">
+            <span className="hidden lg:inline ml-[0.375rem] whitespace-nowrap">
               {isFullscreen ? 'Riduci' : 'Schermo intero'}
             </span>
           </button>
 
+          <PWAUpdateButton variant="header" />
+          <PWAInstallButton variant="header" />
+
           <button
             type="button"
             onClick={() => handleNav({ view: 'favorites' })}
-            className={`hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
+            className={`hidden sm:inline-flex items-center gap-[0.375rem] min-h-[2.75rem] lg:min-h-[2.25rem] px-[0.75rem] text-[0.75rem] font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
               currentRoute.view === 'favorites'
                 ? 'bg-[#F2EEE6] border-[#8B1E2B] text-[#8B1E2B]'
                 : 'bg-white border-[#E2DBD0] text-[#433E39] hover:bg-[#F2EEE6]'
             }`}
           >
-            <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+            <Heart className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
             <span>Preferiti</span>
             {favoritesCount > 0 && (
               <span className="tabular-nums font-semibold text-[#8B1E2B]">
@@ -173,7 +164,7 @@ export function Header({
           <button
             type="button"
             onClick={() => handleNav({ view: 'my-trip' })}
-            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-[0.375rem] min-h-[2.75rem] lg:min-h-[2.25rem] px-[0.75rem] text-[0.75rem] font-semibold rounded-sm bg-[#8B1E2B] text-white hover:bg-[#6D1520] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>Il mio viaggio</span>
             {tripCount > 0 && (
@@ -184,22 +175,39 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="xl:hidden inline-flex items-center justify-center min-h-[40px] min-w-[40px] text-[#1C1917] border border-[#E2DBD0] bg-white rounded-sm cursor-pointer"
+            className="xl:hidden touch-target inline-flex items-center justify-center text-[#1C1917] border border-[#E2DBD0] bg-white rounded-sm cursor-pointer"
             aria-label="Apri menu di navigazione"
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-[1.25rem] h-[1.25rem]" aria-hidden="true" />
             ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
+              <Menu className="w-[1.25rem] h-[1.25rem]" aria-hidden="true" />
             )}
           </button>
         </div>
       </div>
 
+      {fallbackHintVisible && (
+        <div
+          role="status"
+          className="bg-[#1C1917] text-[#FAF8F4] border-t border-[#3D3631] px-[1rem] py-[0.5rem] text-[0.75rem] flex items-center justify-between gap-[0.75rem]"
+        >
+          <span>{IOS_FULLSCREEN_HINT}</span>
+          <button
+            type="button"
+            onClick={dismissHint}
+            className="touch-target inline-flex items-center justify-center px-[0.5rem] text-[#FAF8F4] hover:bg-[#2D2723] rounded-sm cursor-pointer shrink-0"
+            aria-label="Chiudi avviso schermo intero"
+          >
+            <X className="w-[1rem] h-[1rem]" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {/* Compact mobile/tablet navigation drawer */}
       {mobileMenuOpen && (
-        <div className="xl:hidden border-t border-[#E2DBD0] bg-[#FAF8F4] px-4 py-3 space-y-1">
+        <div className="xl:hidden border-t border-[#E2DBD0] bg-[#FAF8F4] px-[1rem] py-[0.75rem] space-y-[0.25rem]">
           {navItems.map((item) => {
             const isActive = item.activeViews.includes(currentRoute.view);
             return (
@@ -207,7 +215,7 @@ export function Header({
                 key={item.label}
                 type="button"
                 onClick={() => handleNav(item.route)}
-                className={`w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-sm transition-colors flex items-center justify-between ${
+                className={`touch-target w-full text-left px-[0.75rem] py-[0.625rem] text-[0.875rem] rounded-sm transition-colors flex items-center justify-between ${
                   isActive
                     ? 'bg-[#EFE7DF] text-[#8B1E2B] font-semibold'
                     : 'text-[#292524] hover:bg-[#F2EEE6]'
@@ -220,13 +228,23 @@ export function Header({
           <button
             type="button"
             onClick={() => handleNav({ view: 'favorites' })}
-            className="w-full text-left px-3 py-2.5 min-h-[44px] text-sm rounded-sm text-[#292524] hover:bg-[#F2EEE6] flex items-center justify-between"
+            className="touch-target w-full text-left px-[0.75rem] py-[0.625rem] text-[0.875rem] rounded-sm text-[#292524] hover:bg-[#F2EEE6] flex items-center justify-between"
           >
             <span>Preferiti</span>
-            <span className="tabular-nums text-xs text-[#5C554E]">
+            <span className="tabular-nums text-[0.75rem] text-[#5C554E]">
               {favoritesCount}
             </span>
           </button>
+          <div className="pt-[0.25rem] space-y-[0.375rem]">
+            <PWAUpdateButton
+              variant="mobile-menu"
+              onActionTaken={() => setMobileMenuOpen(false)}
+            />
+            <PWAInstallButton
+              variant="mobile-menu"
+              onActionTaken={() => setMobileMenuOpen(false)}
+            />
+          </div>
         </div>
       )}
     </header>

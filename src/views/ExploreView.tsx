@@ -12,6 +12,7 @@ import {
   UnescoInsignia,
   VerificationNotice,
 } from '../components/EditorialBadges';
+import { PolishNameInline } from '../components/PolishNameBadge';
 
 interface ExploreViewProps {
   onNavigate: (route: ViewRoute) => void;
@@ -304,22 +305,33 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {filteredCities.map((city) => (
-                      <button
+                      <div
                         key={city.id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() =>
                           onNavigate({ view: 'city', cityId: city.id })
                         }
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onNavigate({ view: 'city', cityId: city.id });
+                          }
+                        }}
                         className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-3 transition-colors cursor-pointer"
                       >
                         <div className="text-[11px] text-[#5C554E] truncate">
-                          {city.namePl} ·{' '}
                           {VOIVODESHIP_BY_ID[city.voivodeshipId]?.nameIt}
                         </div>
-                        <div className="font-editorial text-base font-bold text-[#1C1917] mt-0.5">
-                          {city.nameIt}
+                        <div className="font-editorial text-base font-bold text-[#1C1917] mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                          <span>{city.nameIt}</span>
+                          <PolishNameInline
+                            namePl={city.namePl}
+                            nameIt={city.nameIt}
+                            size="xs"
+                          />
                         </div>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -336,16 +348,23 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
               ) : (
                 <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
                   {filteredPlaces.map((place) => (
-                    <button
+                    <div
                       key={place.id}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
                       onClick={() =>
                         onNavigate({ view: 'place', placeId: place.id })
                       }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onNavigate({ view: 'place', placeId: place.id });
+                        }
+                      }}
                       className="w-full text-left px-4 py-3 hover:bg-[#FAF8F4] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer"
                     >
                       <div className="space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-baseline gap-2">
                           <span className="font-editorial text-base font-bold text-[#1C1917]">
                             {place.nameIt}
                           </span>
@@ -354,14 +373,17 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                               {place.stars === 2 ? '★★' : '★'}
                             </span>
                           )}
+                          <PolishNameInline
+                            namePl={place.namePl}
+                            nameIt={place.nameIt}
+                            size="xs"
+                          />
                           {place.unesco && <UnescoInsignia compact />}
                           {place.verificationNote && (
                             <VerificationNotice note={place.verificationNote} compact />
                           )}
                         </div>
                         <div className="text-xs text-[#5C554E] flex flex-wrap items-center gap-1.5">
-                          <span>{place.namePl}</span>
-                          <span aria-hidden="true">·</span>
                           <span>
                             {VOIVODESHIP_BY_ID[place.voivodeshipId]?.nameIt}
                           </span>
@@ -374,7 +396,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                       <div className="shrink-0">
                         <StarBadge stars={place.stars} compact />
                       </div>
-                    </button>
+                    </div>
                   ))}
                 </div>
               )}
@@ -392,7 +414,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                 </h3>
                 <ul className="space-y-1 text-xs">
                   {items.map((p) => (
-                    <li key={p.id}>
+                    <li key={p.id} className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => onNavigate({ view: 'place', placeId: p.id })}
@@ -400,6 +422,11 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                       >
                         {p.nameIt}
                       </button>
+                      <PolishNameInline
+                        namePl={p.namePl}
+                        nameIt={p.nameIt}
+                        size="xs"
+                      />
                     </li>
                   ))}
                 </ul>

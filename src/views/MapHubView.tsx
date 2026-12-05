@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Globe2, Map as MapIcon, Printer } from 'lucide-react';
 import { PolandMap } from '../components/PolandMap';
 import { CityTouristMap } from '../components/CityTouristMap';
@@ -6,6 +6,7 @@ import { CITIES, CITY_BY_ID } from '../data/cities';
 import { getPlacesByCity } from '../data/places';
 import { VOIVODESHIP_BY_ID } from '../data/voivodships';
 import { Place, TripDay, ViewRoute } from '../types/guide';
+import { PolishNameInline } from '../components/PolishNameBadge';
 
 interface MapHubViewProps {
   onNavigate: (route: ViewRoute) => void;
@@ -37,10 +38,14 @@ export function MapHubView({
   personalTripDays,
   onAddToTrip,
 }: MapHubViewProps) {
-  const [mapMode, setMapMode] = useState<'poland' | 'city'>(
-    highlightVoivodeshipId || highlightItineraryId ? 'poland' : 'poland'
-  );
+  const [mapMode, setMapMode] = useState<'poland' | 'city'>('poland');
   const [selectedCityId, setSelectedCityId] = useState<string>('cracovia');
+
+  useEffect(() => {
+    if (highlightVoivodeshipId || highlightItineraryId) {
+      setMapMode('poland');
+    }
+  }, [highlightVoivodeshipId, highlightItineraryId]);
 
   const highlightedVoiv = highlightVoivodeshipId
     ? VOIVODESHIP_BY_ID[highlightVoivodeshipId]
@@ -88,39 +93,55 @@ export function MapHubView({
           <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
             Cartografia geografica della Polonia
           </p>
-          <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] truncate">
-            {mapMode === 'city' && selectedCity
-              ? `Mappa turistica · ${selectedCity.nameIt} (${selectedCity.namePl})`
-              : highlightedVoiv
-              ? `Mappa interattiva · ${highlightedVoiv.nameIt}`
-              : 'Mappe interattive della Polonia e delle città'}
+          <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            {mapMode === 'city' && selectedCity ? (
+              <>
+                <span>Mappa turistica · {selectedCity.nameIt}</span>
+                <PolishNameInline
+                  namePl={selectedCity.namePl}
+                  nameIt={selectedCity.nameIt}
+                  size="sm"
+                />
+              </>
+            ) : highlightedVoiv ? (
+              <>
+                <span>Mappa interattiva · {highlightedVoiv.nameIt}</span>
+                <PolishNameInline
+                  namePl={highlightedVoiv.namePl}
+                  nameIt={highlightedVoiv.nameIt}
+                  size="sm"
+                />
+              </>
+            ) : (
+              <span>Mappe interattive della Polonia e delle città</span>
+            )}
           </h1>
         </div>
 
-        <div className="no-print flex flex-wrap items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-[0.5rem]">
           <div className="inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-white">
             <button
               type="button"
               onClick={() => setMapMode('poland')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`touch-target lg:min-h-[2.25rem] inline-flex items-center gap-[0.375rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 mapMode === 'poland'
                   ? 'bg-[#8B1E2B] text-white'
                   : 'text-[#292524] hover:bg-[#FAF8F4]'
               }`}
             >
-              <Globe2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <Globe2 className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
               <span>Atlante Polonia (16 Voivodati)</span>
             </button>
             <button
               type="button"
               onClick={() => setMapMode('city')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer whitespace-nowrap ${
+              className={`touch-target lg:min-h-[2.25rem] inline-flex items-center gap-[0.375rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer whitespace-nowrap ${
                 mapMode === 'city'
                   ? 'bg-[#8B1E2B] text-white'
                   : 'text-[#292524] hover:bg-[#FAF8F4]'
               }`}
             >
-              <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              <MapIcon className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
               <span>Mappe turistiche delle città</span>
             </button>
           </div>
@@ -134,7 +155,7 @@ export function MapHubView({
                   voivodeshipId: highlightedVoiv.id,
                 })
               }
-              className="px-3 py-1.5 text-xs font-semibold bg-[#1C1917] text-white rounded-sm hover:bg-[#3A3532] cursor-pointer"
+              className="touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold bg-[#1C1917] text-white rounded-sm hover:bg-[#3A3532] cursor-pointer"
             >
               Guida di {highlightedVoiv.nameIt} →
             </button>
@@ -144,9 +165,9 @@ export function MapHubView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] rounded-sm text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
+              className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-[0.375rem] px-[0.625rem] py-[0.375rem] text-[0.75rem] font-medium bg-white border border-[#D8D0C3] rounded-sm text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              <Printer className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
               <span>Stampa A4</span>
             </button>
           )}
@@ -164,10 +185,10 @@ export function MapHubView({
           />
         </div>
       ) : (
-        <div className="flex-1 min-h-0 flex flex-col gap-2.5">
-          {/* Selettore rapido città compatto */}
-          <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1">
+        <div className="flex-1 min-h-0 flex flex-col gap-[0.625rem]">
+          {/* Selettore rapido città compatto (dropdown su smartphone verticale, pillole su schermi più ampi) */}
+          <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-[0.75rem] py-[0.5rem] flex flex-wrap items-center justify-between gap-[0.5rem]">
+            <div className="hidden sm:flex flex-wrap items-center gap-[0.25rem]">
               {FEATURED_MAP_CITY_IDS.map((cid) => {
                 const c = CITY_BY_ID[cid];
                 if (!c) return null;
@@ -177,7 +198,7 @@ export function MapHubView({
                     key={c.id}
                     type="button"
                     onClick={() => setSelectedCityId(c.id)}
-                    className={`px-2 py-1 text-[11px] font-medium rounded-sm border transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-[0.5rem] py-[0.25rem] text-[0.6875rem] font-medium rounded-sm border transition-colors cursor-pointer whitespace-nowrap ${
                       active
                         ? 'bg-[#8B1E2B] text-white border-[#8B1E2B]'
                         : 'bg-[#FAF8F4] text-[#292524] border-[#D8D0C3] hover:bg-[#EFEAE0]'
@@ -189,15 +210,15 @@ export function MapHubView({
               })}
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <label htmlFor="city-map-select" className="text-[11px] font-medium text-[#5C554E] hidden sm:inline">
-                Località:
+            <div className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-[0.5rem] shrink-0">
+              <label htmlFor="city-map-select" className="text-[0.75rem] font-medium text-[#5C554E]">
+                Città:
               </label>
               <select
                 id="city-map-select"
                 value={selectedCity?.id || ''}
                 onChange={(e) => setSelectedCityId(e.target.value)}
-                className="text-xs bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm px-2 py-1 text-[#1C1917]"
+                className="touch-target lg:min-h-[2rem] flex-1 sm:flex-initial text-[0.8125rem] bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm px-[0.625rem] py-[0.25rem] text-[#1C1917]"
               >
                 {sortedAllCities.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -209,7 +230,7 @@ export function MapHubView({
                 <button
                   type="button"
                   onClick={() => onNavigate({ view: 'city', cityId: selectedCity.id })}
-                  className="text-xs font-semibold text-[#8B1E2B] hover:underline whitespace-nowrap cursor-pointer"
+                  className="touch-target lg:min-h-[2rem] px-[0.5rem] text-[0.75rem] font-semibold text-[#8B1E2B] hover:underline whitespace-nowrap cursor-pointer"
                 >
                   Guida →
                 </button>

@@ -11,6 +11,7 @@ import {
   UnescoInsignia,
   VerificationNotice,
 } from './EditorialBadges';
+import { PolishNameInline } from './PolishNameBadge';
 
 interface SearchModalProps {
   open: boolean;
@@ -128,7 +129,7 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5C554E] hover:text-[#1C1917]"
+            className="touch-target flex items-center justify-center text-[#5C554E] hover:text-[#1C1917]"
             aria-label="Chiudi ricerca"
           >
             <X className="w-5 h-5" />
@@ -192,7 +193,7 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
         </div>
 
         {/* Risultati */}
-        <div className="max-h-[60vh] overflow-y-auto p-4 space-y-5">
+        <div className="max-h-[60dvh] overflow-y-auto p-4 space-y-5">
           {!query.trim() &&
           selectedCategories.length === 0 &&
           selectedStar === null &&
@@ -216,24 +217,36 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                   </p>
                   <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
                     {results.matchedVoiv.map((v) => (
-                      <button
+                      <div
                         key={v.id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => go({ view: 'voivodeship', voivodeshipId: v.id })}
-                        className="w-full text-left px-4 py-2.5 hover:bg-[#F7F4EE] flex items-center justify-between gap-4"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            go({ view: 'voivodeship', voivodeshipId: v.id });
+                          }
+                        }}
+                        className="w-full text-left px-4 py-2.5 hover:bg-[#F7F4EE] flex items-center justify-between gap-4 cursor-pointer"
                       >
-                        <div>
+                        <div className="flex flex-wrap items-baseline gap-2 min-w-0">
                           <span className="font-semibold text-sm text-[#1C1917]">
                             {v.nameIt}
                           </span>
-                          <span className="text-xs text-[#5C554E] ml-2">
-                            {v.namePl} · Capoluogo: {v.capital}
+                          <PolishNameInline
+                            namePl={v.namePl}
+                            nameIt={v.nameIt}
+                            size="xs"
+                          />
+                          <span className="text-xs text-[#5C554E]">
+                            · Capoluogo: {v.capital}
                           </span>
                         </div>
                         <span className="text-xs text-[#8B1E2B] font-medium shrink-0">
                           Regione →
                         </span>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -246,24 +259,36 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                   </p>
                   <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
                     {results.matchedCities.map((c) => (
-                      <button
+                      <div
                         key={c.id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => go({ view: 'city', cityId: c.id })}
-                        className="w-full text-left px-4 py-2.5 hover:bg-[#F7F4EE] flex items-center justify-between gap-4"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            go({ view: 'city', cityId: c.id });
+                          }
+                        }}
+                        className="w-full text-left px-4 py-2.5 hover:bg-[#F7F4EE] flex items-center justify-between gap-4 cursor-pointer"
                       >
-                        <div>
+                        <div className="flex flex-wrap items-baseline gap-2 min-w-0">
                           <span className="font-semibold text-sm text-[#1C1917]">
                             {c.nameIt}
                           </span>
-                          <span className="text-xs text-[#5C554E] ml-2">
-                            {c.namePl} · {VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}
+                          <PolishNameInline
+                            namePl={c.namePl}
+                            nameIt={c.nameIt}
+                            size="xs"
+                          />
+                          <span className="text-xs text-[#5C554E]">
+                            · {VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}
                           </span>
                         </div>
                         <span className="text-xs text-[#8B1E2B] font-medium shrink-0">
                           Città →
                         </span>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -276,14 +301,21 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                   </p>
                   <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
                     {results.matchedPlaces.map((p) => (
-                      <button
+                      <div
                         key={p.id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => go({ view: 'place', placeId: p.id })}
-                        className="w-full text-left px-4 py-3 hover:bg-[#F7F4EE] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            go({ view: 'place', placeId: p.id });
+                          }
+                        }}
+                        className="w-full text-left px-4 py-3 hover:bg-[#F7F4EE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer"
                       >
                         <div>
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap items-baseline gap-2">
                             <span className="font-semibold text-sm text-[#1C1917]">
                               {p.nameIt}
                             </span>
@@ -292,14 +324,17 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                                 {p.stars === 2 ? '★★' : '★'}
                               </span>
                             )}
+                            <PolishNameInline
+                              namePl={p.namePl}
+                              nameIt={p.nameIt}
+                              size="xs"
+                            />
                             {p.unesco && <UnescoInsignia compact />}
                             {p.verificationNote && (
                               <VerificationNotice note={p.verificationNote} compact />
                             )}
                           </div>
                           <div className="text-xs text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-2">
-                            <span>{p.namePl}</span>
-                            <span aria-hidden="true">·</span>
                             <span>{VOIVODESHIP_BY_ID[p.voivodeshipId]?.nameIt}</span>
                             <span aria-hidden="true">·</span>
                             <CategoryMetadata categories={p.categories} />
@@ -308,7 +343,7 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                         <div className="shrink-0">
                           <StarBadge stars={p.stars} compact />
                         </div>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>

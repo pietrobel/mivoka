@@ -4,11 +4,21 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RotateCw, X } from 'lucide-react';
+import {
+  Briefcase,
+  Building2,
+  Compass,
+  Home,
+  Map as MapIcon,
+  RotateCw,
+  X,
+} from 'lucide-react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { SidebarNav } from './components/SidebarNav';
 import { SearchModal } from './components/SearchModal';
+import { OfflineIndicator } from './components/PWAInstallButton';
+import { UpdateStatusToast } from './components/PWAUpdateButton';
 import { useTripStorage } from './hooks/useTripStorage';
 import { ViewRoute } from './types/guide';
 import { HomeView } from './views/HomeView';
@@ -37,7 +47,7 @@ export default function App() {
 
   useEffect(() => {
     const checkOrientation = () => {
-      const narrow = window.matchMedia('(max-width: 767px)').matches;
+      const narrow = window.matchMedia('(max-width: 47.9375rem)').matches;
       const portrait = window.innerHeight > window.innerWidth;
       setIsMobilePortrait(narrow && portrait);
       if (!portrait) {
@@ -133,6 +143,9 @@ export default function App() {
         return (
           <CityDetailView
             cityId={route.cityId}
+            initialTab={route.initialTab}
+            readerPage={route.readerPage}
+            readerPlaceId={route.readerPlaceId}
             onNavigate={navigate}
             isFavorite={isFavorite('city', route.cityId)}
             onToggleFavorite={() => toggleFavorite('city', route.cityId)}
@@ -145,6 +158,7 @@ export default function App() {
         return (
           <PlaceDetailView
             placeId={route.placeId}
+            returnToReader={route.returnToReader}
             onNavigate={navigate}
             isFavorite={isFavorite('place', route.placeId)}
             onToggleFavorite={() => toggleFavorite('place', route.placeId)}
@@ -169,10 +183,21 @@ export default function App() {
         );
 
       case 'unesco':
-        return <UnescoView onNavigate={navigate} />;
+        return (
+          <UnescoView
+            initialSiteId={route.siteId}
+            onNavigate={navigate}
+          />
+        );
 
       case 'nature':
-        return <NatureView onNavigate={navigate} />;
+        return (
+          <NatureView
+            initialVoivodeshipId={route.voivodeshipId}
+            initialPlaceId={route.placeId}
+            onNavigate={navigate}
+          />
+        );
 
       case 'culture':
         return (
@@ -226,7 +251,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible flex flex-col bg-[#FAF8F4] text-[#1C1917]">
+    <div className="mivoka-viewport-shell print:h-auto print:overflow-visible flex flex-col bg-[#FAF8F4] text-[#1C1917]">
       <Header
         currentRoute={route}
         onNavigate={navigate}
@@ -238,27 +263,26 @@ export default function App() {
       {isMobilePortrait && !orientationDismissed && (
         <div
           role="status"
-          className="no-print shrink-0 bg-[#1C1917] text-[#FAF8F4] border-b border-[#3D3631] px-4 py-2 text-xs flex items-center justify-between gap-3"
+          className="no-print shrink-0 bg-[#1C1917] text-[#FAF8F4] border-b border-[#3D3631] px-[1rem] py-[0.5rem] text-[0.75rem] flex items-center justify-between gap-[0.75rem]"
         >
-          <div className="flex items-center gap-2.5">
-            <RotateCw className="w-4 h-4 text-[#E6CE91] shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-[0.625rem]">
+            <RotateCw className="w-[1rem] h-[1rem] text-[#E6CE91] shrink-0" aria-hidden="true" />
             <span>
-              <strong>Consiglio di lettura:</strong> per visualizzare al meglio l’interfaccia 16:9 senza scorrimento, ruota il telefono in orizzontale.
+              <strong>Consiglio di lettura:</strong> per la vista a due pagine affiancate, ruota il telefono in orizzontale.
             </span>
           </div>
           <button
             type="button"
             onClick={() => setOrientationDismissed(true)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-[#2D2723] hover:bg-[#3E3731] text-[#FAF8F4] shrink-0 cursor-pointer"
+            className="touch-target inline-flex items-center justify-center gap-[0.25rem] px-[0.5rem] rounded-sm bg-[#2D2723] hover:bg-[#3E3731] text-[#FAF8F4] shrink-0 cursor-pointer"
             aria-label="Chiudi avviso rotazione"
           >
-            <span className="hidden sm:inline">Continua in verticale</span>
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
+            <X className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      <div className="flex-1 min-h-0 w-full max-w-[1920px] mx-auto px-4 sm:px-6 xl:px-8 py-4 lg:py-3.5 lg:flex lg:items-stretch lg:gap-5 print:block print:h-auto print:overflow-visible print:p-0">
+      <div className="flex-1 min-h-0 w-full max-w-[120rem] mx-auto px-[0.75rem] sm:px-[1.5rem] xl:px-[2rem] py-[0.75rem] lg:py-[0.875rem] pb-[4.75rem] sm:pb-[1rem] lg:flex lg:items-stretch lg:gap-[1.25rem] print:block print:h-auto print:overflow-visible print:p-0">
         <SidebarNav currentRoute={route} onNavigate={navigate} />
         <main
           ref={mainRef}
@@ -270,11 +294,58 @@ export default function App() {
 
       <Footer onNavigate={navigate} />
 
+      {/* Barra inferiore compatta per smartphone con bersagli tattili >= 2.75rem */}
+      <nav
+        aria-label="Navigazione rapida mobile"
+        className="no-print sm:hidden fixed bottom-0 inset-x-0 z-30 safe-area-bottom bg-[#FAF8F4]/95 backdrop-blur-sm border-t border-[#D8D0C3] grid grid-cols-5"
+      >
+        {[
+          { label: 'Home', route: { view: 'home' } as ViewRoute, icon: Home, active: route.view === 'home' },
+          { label: 'Mappa', route: { view: 'map' } as ViewRoute, icon: MapIcon, active: route.view === 'map' },
+          {
+            label: 'Città',
+            route: { view: 'cities' } as ViewRoute,
+            icon: Building2,
+            active: route.view === 'cities' || route.view === 'city' || route.view === 'place',
+          },
+          {
+            label: 'Esplora',
+            route: { view: 'explore' } as ViewRoute,
+            icon: Compass,
+            active: ['explore', 'voivodeships', 'voivodeship', 'unesco', 'nature', 'culture'].includes(route.view),
+          },
+          {
+            label: totalTripItems > 0 ? `Viaggio (${totalTripItems})` : 'Viaggio',
+            route: { view: 'my-trip' } as ViewRoute,
+            icon: Briefcase,
+            active: route.view === 'my-trip',
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => navigate(item.route)}
+              className={`touch-target flex flex-col items-center justify-center gap-[0.125rem] py-[0.375rem] px-[0.25rem] text-[0.6875rem] font-medium cursor-pointer ${
+                item.active ? 'text-[#8B1E2B] font-semibold bg-[#F2EEE6]/70' : 'text-[#433E39]'
+              }`}
+            >
+              <Icon className="w-[1.125rem] h-[1.125rem]" aria-hidden="true" />
+              <span className="truncate max-w-full">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
       <SearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         onNavigate={navigate}
       />
+
+      <OfflineIndicator />
+      <UpdateStatusToast />
     </div>
   );
 }

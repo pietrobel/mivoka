@@ -34,6 +34,7 @@ interface LeafletCityMapProps {
   flyToPlaceId: string | null;
   compact?: boolean;
   fitViewport?: boolean;
+  fitParent?: boolean;
   onSelectPlace: (placeId: string) => void;
   onOpenPlace: (placeId: string) => void;
   onTilesOffline: () => void;
@@ -94,6 +95,7 @@ export function LeafletCityMap({
   flyToPlaceId,
   compact = false,
   fitViewport = false,
+  fitParent = false,
   onSelectPlace,
   onOpenPlace,
   onTilesOffline,
@@ -417,17 +419,23 @@ export function LeafletCityMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const pts = (scopedPlaces.length > 0 ? scopedPlaces : places).map(
-      (p) => [p.lat, p.lon] as [number, number]
-    );
-    if (pts.length > 1) {
-      map.fitBounds(L.latLngBounds(pts), { padding: [46, 46], maxZoom: 16 });
-    } else if (pts.length === 1) {
-      map.setView(pts[0], 15);
-    } else {
-      map.setView([city.lat, city.lon], 14);
-    }
-  }, [city.id, city.lat, city.lon, fitTrigger]);
+    const runFit = () => {
+      map.invalidateSize({ animate: false });
+      const pts = (scopedPlaces.length > 0 ? scopedPlaces : places).map(
+        (p) => [p.lat, p.lon] as [number, number]
+      );
+      if (pts.length > 1) {
+        map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 16 });
+      } else if (pts.length === 1) {
+        map.setView(pts[0], 15);
+      } else {
+        map.setView([city.lat, city.lon], 14);
+      }
+    };
+    runFit();
+    const raf = window.requestAnimationFrame(runFit);
+    return () => window.cancelAnimationFrame(raf);
+  }, [city.id, city.lat, city.lon, fitTrigger, places, scopedPlaces]);
 
   // Invalidate size when fullscreen toggles
   useEffect(() => {
@@ -591,9 +599,11 @@ export function LeafletCityMap({
     <div
       ref={containerRef}
       className={`relative isolate z-0 w-full ${
-        isFullscreen || fitViewport
-          ? 'h-[360px] lg:h-full min-h-[300px]'
-          : 'h-[400px] sm:h-[460px]'
+        fitParent
+          ? 'h-full min-h-0'
+          : isFullscreen || fitViewport
+          ? 'h-[48dvh] md:h-full min-h-[17.5rem]'
+          : 'h-[52dvh] sm:h-[58dvh] min-h-[18rem]'
       } bg-[#EAE4D7]`}
       aria-label={`Stradario interattivo di ${city.nameIt}`}
     />

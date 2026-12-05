@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ExternalLink,
   Footprints,
   Info,
@@ -42,6 +43,8 @@ import {
   writeStoredBasemap,
 } from '../config/mapConfig';
 import { LeafletCityMap } from './LeafletCityMap';
+import { IOS_FULLSCREEN_HINT } from '../hooks/useFullscreen';
+import { PolishNameInline } from './PolishNameBadge';
 
 interface CityTouristMapProps {
   city: City;
@@ -54,6 +57,8 @@ interface CityTouristMapProps {
   onAddPlaceToTrip?: (placeId: string) => void;
   compact?: boolean;
   fitViewport?: boolean;
+  initialHideSidebar?: boolean;
+  onCloseFullscreen?: () => void;
 }
 
 type RouteMode = 'essential' | 'core' | 'all' | 'none';
@@ -124,6 +129,8 @@ export function CityTouristMap({
   onAddPlaceToTrip,
   compact = false,
   fitViewport = false,
+  initialHideSidebar = false,
+  onCloseFullscreen,
 }: CityTouristMapProps) {
   const geom = CITY_MAP_GEOMETRIES[city.id];
 
@@ -159,6 +166,8 @@ export function CityTouristMap({
   const [basemapRetryNonce, setBasemapRetryNonce] = useState(0);
   const [tilesOffline, setTilesOffline] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenHint, setFullscreenHint] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => !compact && !initialHideSidebar);
   const [scope, setScope] = useState<'core' | 'all'>(() =>
     hasOuterSpread && !compact ? 'core' : 'all'
   );
@@ -268,14 +277,23 @@ export function CityTouristMap({
     const next = !isFullscreen;
     setIsFullscreen(next);
     if (next) {
+      const isStandalone =
+        window.matchMedia?.('(display-mode: standalone)').matches ||
+        Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
       try {
         if (wrapperRef.current?.requestFullscreen && !document.fullscreenElement) {
           await wrapperRef.current.requestFullscreen();
+          setFullscreenHint(false);
+        } else if (!isStandalone && !document.fullscreenElement) {
+          setFullscreenHint(true);
         }
       } catch {
-        // Fallback fixed inset-0 overlay remains active inside restricted iframes
+        if (!isStandalone) {
+          setFullscreenHint(true);
+        }
       }
     } else {
+      setFullscreenHint(false);
       try {
         if (document.fullscreenElement) {
           await document.exitFullscreen();
@@ -640,20 +658,34 @@ export function CityTouristMap({
     }
   };
 
+  const isOverlayScreen = isFullscreen || Boolean(onCloseFullscreen);
+  const fillsScreen = isOverlayScreen || fitViewport;
+  const showSidebar = !compact && sidebarOpen;
+
   return (
     <div
       ref={wrapperRef}
       className={`${
-        isFullscreen
-          ? 'fixed inset-0 z-[100] bg-white flex flex-col overflow-hidden'
+        isOverlayScreen
+          ? 'fixed inset-0 z-[100] mivoka-reader-shell bg-white flex flex-col overflow-hidden'
           : `bg-white border border-[#E2DBD0] rounded-sm overflow-hidden print-break-avoid ${
-              fitViewport ? 'lg:h-full flex flex-col min-h-0' : ''
+              fitViewport ? 'h-full flex flex-col min-h-0' : ''
             }`
       }`}
     >
       {/* Toolbar superiore */}
-      <div className="no-print border-b border-[#E2DBD0] bg-[#F7F4EE] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+      <div className="no-print border-b border-[#E2DBD0] bg-[#F7F4EE] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
+          {onCloseFullscreen && (
+            <button
+              type="button"
+              onClick={onCloseFullscreen}
+              className="touch-target lg:min-h-[2rem] inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Torna alla lettura</span>
+            </button>
+          )}
           {/* Motore cartografico: Stradario Online vs Pianta Offline */}
           <div className="inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-white">
             <button
@@ -843,58 +875,96 @@ export function CityTouristMap({
         </div>
 
         {/* Controlli zoom, centratura e schermo intero */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-[0.375rem]">
           <button
             type="button"
             onClick={handleZoomIn}
-            className="p-1.5 bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:bg-[#EFEAE0] cursor-pointer"
+            className="touch-target lg:min-h-[2rem] lg:min-w-[2rem] inline-flex items-center justify-center p-[0.375rem] bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:bg-[#EFEAE0] cursor-pointer"
             title="Ingrandisci mappa (+)"
             aria-label="Ingrandisci mappa"
           >
-            <Plus className="w-4 h-4" aria-hidden="true" />
+            <Plus className="w-[1rem] h-[1rem]" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={handleZoomOut}
-            className="p-1.5 bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:bg-[#EFEAE0] cursor-pointer"
+            className="touch-target lg:min-h-[2rem] lg:min-w-[2rem] inline-flex items-center justify-center p-[0.375rem] bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:bg-[#EFEAE0] cursor-pointer"
             title="Rimpicciolisci mappa (-)"
             aria-label="Rimpicciolisci mappa"
           >
-            <Minus className="w-4 h-4" aria-hidden="true" />
+            <Minus className="w-[1rem] h-[1rem]" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={handleResetView}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:bg-[#EFEAE0] cursor-pointer whitespace-nowrap"
+            className="touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.25rem] px-[0.625rem] py-[0.375rem] text-[0.75rem] font-medium bg-white border border-[#D8D0C3] rounded-sm text-[#1C1917] hover:bg-[#EFEAE0] cursor-pointer whitespace-nowrap"
             title="Inquadra tutte le tappe"
           >
-            <LocateFixed className="w-3.5 h-3.5" aria-hidden="true" />
+            <LocateFixed className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
             <span>Centra</span>
           </button>
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-sm border transition-colors cursor-pointer whitespace-nowrap ${
-              isFullscreen
-                ? 'bg-[#8B1E2B] text-white border-[#8B1E2B] hover:bg-[#6D1520]'
-                : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
-            }`}
-            title={isFullscreen ? 'Esci da schermo intero (Esc)' : 'Apri mappa a schermo intero'}
-          >
-            {isFullscreen ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Esci</span>
-              </>
-            ) : (
-              <>
-                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Schermo intero</span>
-              </>
-            )}
-          </button>
+          {!compact && (
+            <button
+              type="button"
+              onClick={() => {
+                setSidebarOpen((v) => !v);
+                setFitTrigger((n) => n + 1);
+              }}
+              aria-pressed={sidebarOpen}
+              className={`touch-target lg:min-h-[2rem] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm border transition-colors cursor-pointer whitespace-nowrap ${
+                sidebarOpen
+                  ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                  : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
+              }`}
+              title="Mostra o nascondi elenco luoghi e percorso"
+            >
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Elenco ({places.length})</span>
+            </button>
+          )}
+          {!onCloseFullscreen && (
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              className={`touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.375rem] px-[0.625rem] py-[0.375rem] text-[0.75rem] font-semibold rounded-sm border transition-colors cursor-pointer whitespace-nowrap ${
+                isFullscreen
+                  ? 'bg-[#8B1E2B] text-white border-[#8B1E2B] hover:bg-[#6D1520]'
+                  : 'bg-white text-[#1C1917] border-[#D8D0C3] hover:bg-[#EFEAE0]'
+              }`}
+              title={isFullscreen ? 'Esci da schermo intero (Esc)' : 'Apri mappa a schermo intero'}
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize2 className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
+                  <span>Esci</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
+                  <span>Schermo intero</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
+
+      {isFullscreen && fullscreenHint && (
+        <div
+          role="status"
+          className="no-print bg-[#1C1917] text-[#FAF8F4] border-b border-[#3D3631] px-[1rem] py-[0.5rem] text-[0.75rem] flex items-center justify-between gap-[0.75rem] shrink-0"
+        >
+          <span>{IOS_FULLSCREEN_HINT}</span>
+          <button
+            type="button"
+            onClick={() => setFullscreenHint(false)}
+            className="touch-target inline-flex items-center justify-center px-[0.5rem] text-[#FAF8F4] hover:bg-[#2D2723] rounded-sm cursor-pointer shrink-0"
+            aria-label="Chiudi avviso schermo intero"
+          >
+            <X className="w-[1rem] h-[1rem]" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Avviso discreto se passato automaticamente in offline */}
       {tilesOffline && mapEngine === 'offline' && (
@@ -933,22 +1003,22 @@ export function CityTouristMap({
 
       {/* Corpo principale: Mappa + Pannello laterale */}
       <div
-        className={`grid grid-cols-1 ${compact ? '' : 'lg:grid-cols-12'} ${
-          isFullscreen || fitViewport ? 'flex-1 min-h-0' : ''
+        className={`grid grid-cols-1 ${showSidebar ? 'md:grid-cols-12' : ''} ${
+          fillsScreen ? 'flex-1 min-h-0' : ''
         } items-stretch`}
       >
         <div
           className={`${
-            compact ? '' : 'lg:col-span-8'
+            showSidebar ? 'md:col-span-8' : ''
           } relative bg-[#F5F1E8] flex flex-col ${
-            isFullscreen || fitViewport ? 'lg:h-full min-h-0' : ''
+            fillsScreen ? 'h-full min-h-0' : ''
           }`}
         >
           {/* Stradario reale interattivo (Leaflet + CARTO Voyager/Positron + OpenStreetMap + OSRM) */}
           {mapEngine === 'street' && (
             <div
               className={`print:hidden ${
-                isFullscreen || fitViewport ? 'flex-1 min-h-0' : ''
+                fillsScreen ? 'flex-1 min-h-0 flex flex-col' : ''
               }`}
             >
               <LeafletCityMap
@@ -962,8 +1032,9 @@ export function CityTouristMap({
                 basemapId={basemapId}
                 retryNonce={basemapRetryNonce}
                 showLabels={showLabels}
-                isFullscreen={isFullscreen}
+                isFullscreen={isOverlayScreen}
                 fitViewport={fitViewport}
+                fitParent={fillsScreen}
                 fitTrigger={fitTrigger}
                 flyToPlaceId={flyToPlaceId}
                 compact={compact}
@@ -982,16 +1053,16 @@ export function CityTouristMap({
           <div
             ref={offlineWrapRef}
             className={`${
-              mapEngine === 'offline' ? 'block' : 'hidden print:block'
-            } relative bg-[#F5F1E8] select-none ${
-              isFullscreen || fitViewport ? 'flex-1 min-h-0' : ''
+              mapEngine === 'offline' ? 'flex' : 'hidden print:block'
+            } relative bg-[#F5F1E8] select-none items-center justify-center ${
+              fillsScreen ? 'flex-1 min-h-0' : ''
             }`}
           >
             <svg
               ref={svgRef}
               viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
               className={`w-full ${
-                isFullscreen || fitViewport ? 'lg:h-full h-auto' : 'h-auto'
+                fillsScreen ? 'h-full' : 'h-auto'
               } block cursor-grab active:cursor-grabbing touch-none`}
               role="img"
               aria-label={`Pianta offline di ${city.nameIt} con ${places.length} luoghi da visitare`}
@@ -1555,10 +1626,10 @@ export function CityTouristMap({
         </div>
 
         {/* Pannello laterale: scheda monumento selezionato + Itinerario / Indice */}
-        {!compact && (
+        {showSidebar && (
           <aside
-            className={`lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E2DBD0] bg-white flex flex-col min-h-0 ${
-              isFullscreen || fitViewport ? 'lg:h-full' : 'max-h-[560px]'
+            className={`md:col-span-4 border-t md:border-t-0 md:border-l border-[#E2DBD0] bg-white flex flex-col min-h-0 ${
+              fillsScreen ? 'md:h-full max-h-[40dvh] md:max-h-none' : 'max-h-[34rem]'
             }`}
           >
             {inspectedPlace && (
@@ -1579,11 +1650,16 @@ export function CityTouristMap({
                 </div>
 
                 <div>
-                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] leading-snug">
-                    {inspectedPlace.nameIt}
+                  <h3 className="font-editorial text-lg font-bold text-[#1C1917] leading-snug flex flex-wrap items-baseline gap-1.5">
+                    <span>{inspectedPlace.nameIt}</span>
+                    <PolishNameInline
+                      namePl={inspectedPlace.namePl}
+                      nameIt={inspectedPlace.nameIt}
+                      size="xs"
+                    />
                   </h3>
-                  <p className="text-xs text-[#5C554E]">
-                    {inspectedPlace.namePl} · {PLACE_TYPE_LABELS[inspectedPlace.type]} ·{' '}
+                  <p className="text-xs text-[#5C554E] mt-0.5">
+                    {PLACE_TYPE_LABELS[inspectedPlace.type]} ·{' '}
                     {inspectedPlace.categories.map((c) => CATEGORY_LABELS[c]).join(' / ')}
                   </p>
                 </div>

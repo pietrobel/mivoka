@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   Camera,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  FileDown,
   Info,
   Printer,
   RefreshCw,
@@ -16,6 +18,8 @@ import {
 } from '../data/practicalInfo';
 import { PHOTO_ASSETS } from '../data/photos';
 import { runPhotoAudit } from '../utils/photoAudit';
+import { PWAInstallButton } from '../components/PWAInstallButton';
+import { PWAUpdateButton } from '../components/PWAUpdateButton';
 
 type CreditFilter = 'all' | 'offline' | 'online';
 
@@ -93,7 +97,21 @@ export function PracticalInfoView() {
   const [activeKey, setActiveKey] = useState<string>(
     PRACTICAL_SECTIONS[0]?.id || 'resources'
   );
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
+  const detailPaneRef = useRef<HTMLDivElement | null>(null);
   const activeSection = PRACTICAL_SECTIONS.find((s) => s.id === activeKey);
+
+  const selectPracticalKey = (key: string) => {
+    setActiveKey(key);
+    setMobileShowDetail(true);
+    requestAnimationFrame(() => {
+      detailPaneRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+      if (window.innerWidth < 1024) {
+        document.querySelector('main')?.scrollTo({ top: 0, behavior: 'auto' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  };
 
   return (
     <div className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto print:space-y-6">
@@ -120,17 +138,27 @@ export function PracticalInfoView() {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
+          <PWAInstallButton variant="action" />
+          <PWAUpdateButton variant="action" />
           <a
             href="/mivoka-guida-da-stampare.html"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors"
+            download="Mivoka-Guida-Polonia-Completa.html"
+            className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1C1917] text-white rounded-sm hover:bg-[#3A3530] transition-colors"
+          >
+            <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Scarica guida offline (.html)</span>
+          </a>
+          <a
+            href="/mivoka-guida-da-stampare.html"
+            className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Guida completa da stampare (A4)</span>
+            <span>Guida da stampare (A4)</span>
           </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] cursor-pointer"
+            className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Stampa scheda pratica PDF</span>
@@ -138,11 +166,39 @@ export function PracticalInfoView() {
         </div>
       </header>
 
+      <div className="no-print lg:hidden flex items-center justify-between gap-2 bg-white border border-[#E2DBD0] rounded-sm p-1.5">
+        <button
+          type="button"
+          onClick={() => setMobileShowDetail(false)}
+          className={`touch-target flex-1 px-3 py-1.5 text-xs font-semibold rounded-sm cursor-pointer ${
+            !mobileShowDetail
+              ? 'bg-[#8B1E2B] text-white'
+              : 'text-[#292524] hover:bg-[#FAF8F4]'
+          }`}
+        >
+          Argomenti ({PRACTICAL_SECTIONS.length + 2})
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileShowDetail(true)}
+          className={`touch-target flex-1 px-3 py-1.5 text-xs font-semibold rounded-sm cursor-pointer truncate ${
+            mobileShowDetail
+              ? 'bg-[#8B1E2B] text-white'
+              : 'text-[#292524] hover:bg-[#FAF8F4]'
+          }`}
+        >
+          {activeSection?.title ||
+            (activeKey === 'resources' ? 'Risorse' : 'Crediti foto')}
+        </button>
+      </div>
+
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch print:block">
         {/* Menu argomenti pratici */}
         <nav
           aria-label="Argomenti pratici"
-          className="no-print lg:col-span-4 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-1.5 pr-1"
+          className={`no-print lg:col-span-4 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-1.5 pr-1 ${
+            mobileShowDetail ? 'hidden lg:block' : 'block'
+          }`}
         >
           <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3 text-[11px] text-[#5C554E] flex items-start gap-2 mb-2">
             <AlertCircle
@@ -160,7 +216,7 @@ export function PracticalInfoView() {
               <button
                 key={sec.id}
                 type="button"
-                onClick={() => setActiveKey(sec.id)}
+                onClick={() => selectPracticalKey(sec.id)}
                 className={`w-full text-left p-3 rounded-sm border transition-colors cursor-pointer ${
                   active
                     ? 'bg-white border-[#8B1E2B]'
@@ -179,7 +235,7 @@ export function PracticalInfoView() {
 
           <button
             type="button"
-            onClick={() => setActiveKey('resources')}
+            onClick={() => selectPracticalKey('resources')}
             className={`w-full text-left p-3 rounded-sm border transition-colors cursor-pointer ${
               activeKey === 'resources'
                 ? 'bg-white border-[#8B1E2B]'
@@ -196,7 +252,7 @@ export function PracticalInfoView() {
 
           <button
             type="button"
-            onClick={() => setActiveKey('photos')}
+            onClick={() => selectPracticalKey('photos')}
             className={`w-full text-left p-3 rounded-sm border transition-colors cursor-pointer ${
               activeKey === 'photos'
                 ? 'bg-white border-[#8B1E2B]'
@@ -213,7 +269,22 @@ export function PracticalInfoView() {
         </nav>
 
         {/* Pannello contenuto attivo (su schermo) + stampa completa (in PDF) */}
-        <div className="lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:h-auto space-y-5">
+        <div
+          ref={detailPaneRef}
+          className={`lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:h-auto space-y-5 ${
+            mobileShowDetail ? 'block' : 'hidden lg:block print:block'
+          }`}
+        >
+          <div className="no-print lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileShowDetail(false)}
+              className="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white border border-[#D8D0C3] text-[#8B1E2B] rounded-sm hover:bg-[#FAF8F4] cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Torna agli argomenti pratici</span>
+            </button>
+          </div>
           {/* Vista schermo: sezione selezionata */}
           <div className="print:hidden">
             {activeSection && (
@@ -562,7 +633,7 @@ export function PracticalInfoView() {
                       </span>
                     </div>
 
-                    <div className="max-h-[320px] overflow-y-auto mivoka-scroll border border-[#E2DBD0] rounded-sm divide-y divide-[#E2DBD0] text-xs">
+                    <div className="max-h-[20rem] overflow-y-auto mivoka-scroll border border-[#E2DBD0] rounded-sm divide-y divide-[#E2DBD0] text-xs">
                       {filteredAssets.map((asset) => (
                         <div
                           key={asset.imageId}

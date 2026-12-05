@@ -143,6 +143,7 @@ export interface Place {
 export interface UnescoSite {
   id: string;
   officialNameIt: string;
+  officialNamePl: string;
   officialNameEn: string;
   year: number;
   kind: 'culturale' | 'naturale';
@@ -227,12 +228,26 @@ export type ViewRoute =
   | { view: 'explore' }
   | { view: 'map'; highlightVoivodeshipId?: string; highlightItineraryId?: string }
   | { view: 'cities'; initialVoivodeshipId?: string }
-  | { view: 'city'; cityId: string }
-  | { view: 'place'; placeId: string }
+  | {
+      view: 'city';
+      cityId: string;
+      initialTab?: 'overview' | 'map' | 'places' | 'reader';
+      readerPage?: number;
+      readerPlaceId?: string;
+    }
+  | {
+      view: 'place';
+      placeId: string;
+      returnToReader?: {
+        cityId: string;
+        pageIndex: number;
+        placeId: string;
+      };
+    }
   | { view: 'voivodeships' }
   | { view: 'voivodeship'; voivodeshipId: string }
-  | { view: 'unesco' }
-  | { view: 'nature' }
+  | { view: 'unesco'; siteId?: string }
+  | { view: 'nature'; voivodeshipId?: string; placeId?: string }
   | { view: 'culture'; essayId?: string }
   | { view: 'itineraries'; itineraryId?: string }
   | { view: 'my-trip' }

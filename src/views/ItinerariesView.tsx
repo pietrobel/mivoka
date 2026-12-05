@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Calendar,
   Check,
   Compass,
+  Crosshair,
   Map as MapIcon,
   Plus,
   Printer,
@@ -15,6 +17,11 @@ import { PLACE_BY_ID } from '../data/places';
 import { VOIVODESHIP_BY_ID } from '../data/voivodships';
 import { Itinerary, ViewRoute } from '../types/guide';
 import { StarBadge, UnescoInsignia } from '../components/EditorialBadges';
+import {
+  PolandLocationsMap,
+  PolandMapMarker,
+} from '../components/PolandLocationsMap';
+import { PolishNameInline } from '../components/PolishNameBadge';
 
 interface ItinerariesViewProps {
   initialItineraryId?: string;
@@ -31,10 +38,18 @@ export function ItinerariesView({
     initialItineraryId || ITINERARIES[0].id
   );
   const [importedId, setImportedId] = useState<string | null>(null);
+  const [focusedStopOrder, setFocusedStopOrder] = useState<number | null>(null);
+  const [focusTrigger, setFocusTrigger] = useState(0);
+  const [mobileShowDetail, setMobileShowDetail] = useState(
+    Boolean(initialItineraryId)
+  );
+  const detailPaneRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (initialItineraryId) {
       setSelectedId(initialItineraryId);
+      setFocusedStopOrder(null);
+      setMobileShowDetail(true);
     }
   }, [initialItineraryId]);
 
@@ -45,6 +60,96 @@ export function ItinerariesView({
     onImportItinerary(activeItinerary);
     setImportedId(activeItinerary.id);
   };
+
+  const handleFocusStop = (stopOrder: number) => {
+    setFocusedStopOrder(stopOrder);
+    setFocusTrigger((t) => t + 1);
+  };
+
+  const { mapMarkers, routePolyline, focusMarkerIds, citedPlacesCount } = useMemo(() => {
+    const markers: PolandMapMarker[] = [];
+    const polyline: [number, number][] = [];
+    const stopCoords: Array<{ lat: number; lon: number }> = [];
+    const seenPlaceStopOrders = new Map<string, number[]>();
+
+    for (const stop of activeItinerary.stops) {
+      const city = CITY_BY_ID[stop.cityId];
+      if (city) {
+        polyline.push([city.lat, city.lon]);
+        stopCoords.push({ lat: city.lat, lon: city.lon });
+        const voiv = VOIVODESHIP_BY_ID[city.voivodeshipId];
+        markers.push({
+          id: `stop-${stop.order}-${city.id}`,
+          lat: city.lat,
+          lon: city.lon,
+          title: `${String(stop.order).padStart(2, '0')}. ${stop.title}`,
+          subtitle: `${city.nameIt} (${city.namePl}) · ${stop.visitTime}`,
+          badgeText: voiv ? `Voivodato: ${voiv.nameIt}` : stop.geographicNote,
+          labelNumber: String(stop.order).padStart(2, '0'),
+          variant: 'stop',
+          isHighlighted: focusedStopOrder === stop.order,
+          actionLabel: `Scheda ${city.nameIt} →`,
+          onSelect: () => setFocusedStopOrder(stop.order),
+          onAction: () => onNavigate({ view: 'city', cityId: city.id }),
+        });
+      }
+
+      for (const pid of stop.placeIds || []) {
+        const list = seenPlaceStopOrders.get(pid) || [];
+        list.push(stop.order);
+        seenPlaceStopOrders.set(pid, list);
+      }
+    }
+
+    let placeCount = 0;
+    for (const [pid, orders] of seenPlaceStopOrders.entries()) {
+      const place = PLACE_BY_ID[pid];
+      if (!place) continue;
+      placeCount += 1;
+      const city = CITY_BY_ID[place.cityId];
+      const primaryOrder = orders[0];
+      const overlapsStop = stopCoords.some(
+        (sc) =>
+          Math.abs(sc.lat - place.lat) < 0.001 &&
+          Math.abs(sc.lon - place.lon) < 0.001
+      );
+      const starsText =
+        place.stars === 2 ? '★★ Da non perdere' : place.stars === 1 ? '★ Consigliato' : '';
+      const badgeParts = [starsText, place.unesco ? 'UNESCO' : ''].filter(Boolean);
+
+      markers.push({
+        id: place.id,
+        lat: overlapsStop ? place.lat + 0.0025 : place.lat,
+        lon: overlapsStop ? place.lon + 0.003 : place.lon,
+        title: place.nameIt,
+        subtitle: `Tappa ${orders
+          .map((o) => String(o).padStart(2, '0'))
+          .join(', ')}${city ? ` · ${city.nameIt}` : ''}`,
+        badgeText: badgeParts.join(' · ') || undefined,
+        variant: 'place',
+        isHighlighted:
+          focusedStopOrder !== null && orders.includes(focusedStopOrder),
+        actionLabel: 'Apri scheda →',
+        onSelect: () => setFocusedStopOrder(primaryOrder),
+        onAction: () => onNavigate({ view: 'place', placeId: place.id }),
+      });
+    }
+
+    const activeStop =
+      focusedStopOrder !== null
+        ? activeItinerary.stops.find((s) => s.order === focusedStopOrder)
+        : undefined;
+    const focusIds = activeStop
+      ? [`stop-${activeStop.order}-${activeStop.cityId}`, ...(activeStop.placeIds || [])]
+      : undefined;
+
+    return {
+      mapMarkers: markers,
+      routePolyline: polyline,
+      focusMarkerIds: focusIds,
+      citedPlacesCount: placeCount,
+    };
+  }, [activeItinerary, focusedStopOrder, onNavigate]);
 
   return (
     <div className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto">
@@ -73,11 +178,39 @@ export function ItinerariesView({
         </div>
       </header>
 
+      {/* Selettore rapido mobile/tablet tra Elenco itinerari e Scheda+Mappa */}
+      <div className="no-print lg:hidden flex items-center justify-between gap-2 bg-white border border-[#E2DBD0] rounded-sm p-1.5">
+        <button
+          type="button"
+          onClick={() => setMobileShowDetail(false)}
+          className={`touch-target flex-1 px-3 py-1.5 text-xs font-semibold rounded-sm cursor-pointer ${
+            !mobileShowDetail
+              ? 'bg-[#8B1E2B] text-white'
+              : 'text-[#292524] hover:bg-[#FAF8F4]'
+          }`}
+        >
+          Elenco itinerari ({ITINERARIES.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileShowDetail(true)}
+          className={`touch-target flex-1 px-3 py-1.5 text-xs font-semibold rounded-sm cursor-pointer truncate ${
+            mobileShowDetail
+              ? 'bg-[#8B1E2B] text-white'
+              : 'text-[#292524] hover:bg-[#FAF8F4]'
+          }`}
+        >
+          Scheda &amp; Mappa
+        </button>
+      </div>
+
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch print:block">
         {/* Elenco degli 11 itinerari (sidebar) */}
         <nav
           aria-label="Elenco degli itinerari tematici"
-          className="no-print lg:col-span-4 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-1.5 pr-1"
+          className={`no-print lg:col-span-4 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-1.5 pr-1 ${
+            mobileShowDetail ? 'hidden lg:block' : 'block'
+          }`}
         >
           {ITINERARIES.map((it, idx) => {
             const isActive = it.id === activeItinerary.id;
@@ -88,6 +221,15 @@ export function ItinerariesView({
                 onClick={() => {
                   setSelectedId(it.id);
                   setImportedId(null);
+                  setFocusedStopOrder(null);
+                  setMobileShowDetail(true);
+                  requestAnimationFrame(() => {
+                    detailPaneRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+                    if (window.innerWidth < 1024) {
+                      document.querySelector('main')?.scrollTo({ top: 0, behavior: 'auto' });
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  });
                 }}
                 className={`w-full text-left p-3.5 rounded-sm border transition-colors cursor-pointer ${
                   isActive
@@ -115,7 +257,22 @@ export function ItinerariesView({
         </nav>
 
         {/* Scheda completa dell'itinerario selezionato */}
-        <article className="lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:h-auto bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 space-y-5">
+        <article
+          ref={detailPaneRef}
+          className={`lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:h-auto bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 space-y-5 ${
+            mobileShowDetail ? 'block' : 'hidden lg:block print:block'
+          }`}
+        >
+          <div className="no-print lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileShowDetail(false)}
+              className="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#FAF8F4] border border-[#D8D0C3] text-[#8B1E2B] rounded-sm hover:bg-white cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Torna all’elenco itinerari ({ITINERARIES.length})</span>
+            </button>
+          </div>
           <div className="border-b border-[#E2DBD0] pb-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
@@ -184,6 +341,29 @@ export function ItinerariesView({
             )}
           </div>
 
+          {/* Mappa interattiva con tappe e luoghi citati */}
+          <PolandLocationsMap
+            className="no-print"
+            title={`Mappa interattiva: ${activeItinerary.title}`}
+            subtitle={`${activeItinerary.stops.length} tappe in sequenza · ${citedPlacesCount} luoghi citati con accesso diretto alle schede`}
+            markers={mapMarkers}
+            polyline={routePolyline}
+            focusMarkerIds={focusMarkerIds}
+            autoFocusKey={activeItinerary.id}
+            focusTrigger={focusTrigger}
+            accentColor="crimson"
+            heightClass="h-[16rem] sm:h-[19.5rem]"
+            legendItems={[
+              { color: '#8B1E2B', label: 'Tappa principale (ordine itinerario)' },
+              { color: '#292524', label: 'Luogo citato nella tappa' },
+              {
+                color: '#B45309',
+                border: '#F2D184',
+                label: 'Tappa o luoghi evidenziati',
+              },
+            ]}
+          />
+
           {/* Note logistiche, stagionalità e varianti */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3.5 text-xs sm:text-sm">
             <div>
@@ -219,9 +399,23 @@ export function ItinerariesView({
 
           {/* Sequenza cronologica delle tappe */}
           <div className="space-y-3">
-            <h3 className="font-editorial text-lg font-bold text-[#1C1917]">
-              Tappe dell’itinerario in ordine geografico
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-editorial text-lg font-bold text-[#1C1917]">
+                Tappe dell’itinerario in ordine geografico
+              </h3>
+              {focusedStopOrder !== null && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFocusedStopOrder(null);
+                    setFocusTrigger((t) => t + 1);
+                  }}
+                  className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                >
+                  Mostra tutto il percorso →
+                </button>
+              )}
+            </div>
 
             <ol className="space-y-3">
               {activeItinerary.stops.map((stop) => {
@@ -230,11 +424,16 @@ export function ItinerariesView({
                 const stopPlaces = (stop.placeIds || [])
                   .map((pid) => PLACE_BY_ID[pid])
                   .filter(Boolean);
+                const isFocused = focusedStopOrder === stop.order;
 
                 return (
                   <li
                     key={`${activeItinerary.id}-stop-${stop.order}`}
-                    className="border border-[#E2DBD0] bg-[#FAF8F4]/60 rounded-sm p-4 space-y-2 print-break-avoid"
+                    className={`border rounded-sm p-4 space-y-2 print-break-avoid transition-colors ${
+                      isFocused
+                        ? 'border-[#8B1E2B] bg-white'
+                        : 'border-[#E2DBD0] bg-[#FAF8F4]/60'
+                    }`}
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex items-baseline gap-2">
@@ -260,30 +459,58 @@ export function ItinerariesView({
                     </p>
 
                     <div className="no-print pt-2 border-t border-[#E2DBD0] flex flex-wrap items-center gap-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => handleFocusStop(stop.order)}
+                        className={`inline-flex items-center gap-1 font-semibold cursor-pointer ${
+                          isFocused
+                            ? 'text-[#8B1E2B] underline'
+                            : 'text-[#1C1917] hover:text-[#8B1E2B]'
+                        }`}
+                      >
+                        <Crosshair className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Centra tappa sulla mappa</span>
+                      </button>
                       {city && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate({ view: 'city', cityId: city.id })
-                          }
-                          className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                        >
-                          Scheda di {city.nameIt} ({city.namePl}) →
-                        </button>
+                        <span className="inline-flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onNavigate({ view: 'city', cityId: city.id })
+                            }
+                            className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                          >
+                            Scheda di {city.nameIt} →
+                          </button>
+                          <PolishNameInline
+                            namePl={city.namePl}
+                            nameIt={city.nameIt}
+                            size="xs"
+                          />
+                        </span>
                       )}
                       {stopPlaces.map((pl) => (
-                        <button
+                        <span
                           key={pl.id}
-                          type="button"
-                          onClick={() =>
-                            onNavigate({ view: 'place', placeId: pl.id })
-                          }
-                          className="inline-flex items-center gap-1.5 text-[#433E39] hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                          className="inline-flex flex-wrap items-center gap-1.5"
                         >
-                          <span>{pl.nameIt}</span>
-                          {pl.stars > 0 && <StarBadge stars={pl.stars} compact />}
-                          {pl.unesco && <UnescoInsignia compact />}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onNavigate({ view: 'place', placeId: pl.id })
+                            }
+                            className="inline-flex items-center gap-1.5 text-[#433E39] hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                          >
+                            <span>{pl.nameIt}</span>
+                            {pl.stars > 0 && <StarBadge stars={pl.stars} compact />}
+                            {pl.unesco && <UnescoInsignia compact />}
+                          </button>
+                          <PolishNameInline
+                            namePl={pl.namePl}
+                            nameIt={pl.nameIt}
+                            size="xs"
+                          />
+                        </span>
                       ))}
                     </div>
                   </li>

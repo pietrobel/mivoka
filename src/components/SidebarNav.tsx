@@ -3,6 +3,8 @@ import { ChevronDown, ChevronRight, Compass, Map as MapIcon, Menu, Printer, X } 
 import { VOIVODESHIPS } from '../data/voivodships';
 import { PLACES } from '../data/places';
 import { ViewRoute } from '../types/guide';
+import { PWAInstallButton } from './PWAInstallButton';
+import { PWAUpdateButton } from './PWAUpdateButton';
 
 interface SidebarNavProps {
   currentRoute: ViewRoute;
@@ -88,6 +90,14 @@ export function SidebarNav({ currentRoute, onNavigate }: SidebarNavProps) {
           <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Guida da stampare (A4)</span>
         </a>
+        <PWAInstallButton
+          variant="sidebar"
+          onActionTaken={() => setDrawerOpen(false)}
+        />
+        <PWAUpdateButton
+          variant="sidebar"
+          onActionTaken={() => setDrawerOpen(false)}
+        />
       </div>
 
       {/* 16 Voivodati */}

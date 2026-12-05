@@ -34,12 +34,19 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
           <a href="/mivoka-guida-da-stampare.html" className="text-[#8B1E2B] font-semibold hover:underline">
             Guida da stampare (A4)
           </a>
+          <a
+            href="/mivoka-guida-da-stampare.html"
+            download="Mivoka-Guida-Polonia-Completa.html"
+            className="text-[#2F5D50] font-semibold hover:underline"
+          >
+            Scarica offline (.html)
+          </a>
         </nav>
       </div>
 
       {/* Footer esteso per tablet/smartphone */}
-      <div className="lg:hidden">
-        <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 md:grid-cols-4 gap-6 text-sm">
+      <div className="lg:hidden pb-[4.5rem] sm:pb-0 safe-area-bottom">
+        <div className="w-full max-w-[120rem] mx-auto px-[1rem] sm:px-[1.5rem] py-[2rem] grid grid-cols-1 md:grid-cols-4 gap-[1.5rem] text-[0.875rem]">
           <div className="md:col-span-2">
             <img
               src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
@@ -100,6 +107,15 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
               <li>
                 <a href="/mivoka-guida-da-stampare.html" className="text-[#8B1E2B] font-semibold hover:underline">
                   Guida da stampare (A4)
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/mivoka-guida-da-stampare.html"
+                  download="Mivoka-Guida-Polonia-Completa.html"
+                  className="text-[#2F5D50] font-semibold hover:underline"
+                >
+                  Scarica guida offline (.html)
                 </a>
               </li>
             </ul>

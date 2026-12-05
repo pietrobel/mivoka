@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeft,
+  BookOpen,
   Clock,
   ExternalLink,
   Heart,
@@ -28,7 +30,9 @@ import {
 } from '../components/EditorialBadges';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { CityTouristMap } from '../components/CityTouristMap';
+import { CityGuideReader } from '../components/CityGuideReader';
 import { resolveEntityMedia } from '../data/photos';
+import { PolishNameInline } from '../components/PolishNameBadge';
 
 export function CitiesIndexView({
   initialVoivodeshipId,
@@ -103,12 +107,15 @@ export function CitiesIndexView({
                     showCaption={false}
                   />
                   <div className="mt-2.5 text-[11px] text-[#5C554E] flex flex-wrap items-center gap-1.5">
-                    <span>{city.namePl}</span>
-                    <span aria-hidden="true">·</span>
                     <span>{voiv?.nameIt}</span>
                   </div>
-                  <h2 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5">
-                    {city.nameIt}
+                  <h2 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                    <span>{city.nameIt}</span>
+                    <PolishNameInline
+                      namePl={city.namePl}
+                      nameIt={city.nameIt}
+                      size="xs"
+                    />
                   </h2>
                   <p className="text-xs text-[#292524] mt-1.5 leading-relaxed line-clamp-2">
                     {city.overview}
@@ -139,6 +146,9 @@ export function CitiesIndexView({
 
 interface CityDetailViewProps {
   cityId: string;
+  initialTab?: 'overview' | 'map' | 'places' | 'reader';
+  readerPage?: number;
+  readerPlaceId?: string;
   onNavigate: (route: ViewRoute) => void;
   isFavorite: boolean;
   onToggleFavorite: () => void;
@@ -148,6 +158,9 @@ interface CityDetailViewProps {
 
 export function CityDetailView({
   cityId,
+  initialTab,
+  readerPage,
+  readerPlaceId,
   onNavigate,
   isFavorite,
   onToggleFavorite,
@@ -155,7 +168,9 @@ export function CityDetailView({
   onAddToTrip,
 }: CityDetailViewProps) {
   const city = CITY_BY_ID[cityId];
-  const [cityTab, setCityTab] = useState<'overview' | 'map' | 'places'>('overview');
+  const [cityTab, setCityTab] = useState<'overview' | 'map' | 'places' | 'reader'>(
+    initialTab || 'overview'
+  );
   const [selectedDayId, setSelectedDayId] = useState(tripDays[0]?.id || '');
   const [addedConfirm, setAddedConfirm] = useState(false);
   const [cityQuery, setCityQuery] = useState('');
@@ -165,13 +180,13 @@ export function CityDetailView({
   const [focusMapPlaceId, setFocusMapPlaceId] = useState<string | null>(null);
 
   React.useEffect(() => {
-    setCityTab('overview');
+    setCityTab(initialTab || 'overview');
     setCityQuery('');
     setSelectedCategories([]);
     setSelectedStar(null);
     setOnlyUnesco(false);
     setFocusMapPlaceId(null);
-  }, [cityId]);
+  }, [cityId, initialTab, readerPage, readerPlaceId]);
 
   const mergedZones = useMemo(() => {
     if (!city) return [];
@@ -421,68 +436,195 @@ export function CityDetailView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
+              className="touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.25rem] px-[0.625rem] py-[0.25rem] bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>PDF A4</span>
+              <Printer className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
+              <span>Stampa / Salva PDF</span>
             </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-[#EFEAE0]">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] leading-none">
+        <div className="flex flex-wrap items-center justify-between gap-[0.75rem] pt-[0.25rem] border-t border-[#EFEAE0]">
+          <div className="flex flex-wrap items-baseline gap-x-[0.625rem] gap-y-[0.25rem]">
+            <h1 className="font-editorial text-[1.5rem] sm:text-[1.875rem] font-bold text-[#1C1917] leading-none">
               {city.nameIt}
             </h1>
-            <span className="text-xs sm:text-sm text-[#5C554E]">{city.namePl}</span>
+            <PolishNameInline
+              namePl={city.namePl}
+              nameIt={city.nameIt}
+              size="md"
+            />
           </div>
 
-          <div className="inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-[#FAF8F4]">
+          <div className="flex flex-wrap items-center gap-[0.5rem]">
             <button
               type="button"
-              onClick={() => setCityTab('overview')}
-              className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                cityTab === 'overview'
-                  ? 'bg-[#8B1E2B] text-white'
-                  : 'text-[#292524] hover:bg-white'
-              }`}
+              onClick={() => setCityTab('reader')}
+              className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-[0.375rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold bg-[#1C1917] text-white hover:bg-[#3A3532] rounded-sm transition-colors cursor-pointer"
             >
-              Panoramica &amp; Storia
+              <BookOpen className="w-[0.9375rem] h-[0.9375rem]" aria-hidden="true" />
+              <span>Leggi come guida</span>
             </button>
-            {orderedCityPlaces.length > 0 && (
+
+            <div className="inline-flex flex-wrap border border-[#D8D0C3] rounded-sm overflow-hidden bg-[#FAF8F4]">
               <button
                 type="button"
-                onClick={() => setCityTab('map')}
-                className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
-                  cityTab === 'map'
+                onClick={() => setCityTab('overview')}
+                className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold transition-colors cursor-pointer ${
+                  cityTab === 'overview'
                     ? 'bg-[#8B1E2B] text-white'
                     : 'text-[#292524] hover:bg-white'
                 }`}
               >
-                Mappa turistica ({orderedCityPlaces.length})
+                Panoramica &amp; Storia
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setCityTab('places')}
-              className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
-                cityTab === 'places'
-                  ? 'bg-[#8B1E2B] text-white'
-                  : 'text-[#292524] hover:bg-white'
-              }`}
-            >
-              Luoghi per zone ({totalCityPlaces})
-            </button>
+              {orderedCityPlaces.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCityTab('map')}
+                  className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                    cityTab === 'map'
+                      ? 'bg-[#8B1E2B] text-white'
+                      : 'text-[#292524] hover:bg-white'
+                  }`}
+                >
+                  Mappa turistica ({orderedCityPlaces.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setCityTab('places')}
+                className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                  cityTab === 'places'
+                    ? 'bg-[#8B1E2B] text-white'
+                    : 'text-[#292524] hover:bg-white'
+                }`}
+              >
+                Luoghi per zone ({totalCityPlaces})
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Tab 1: Panoramica, Galleria, Storia e Dintorni (visibile anche in stampa A4) */}
+      {/* Modalità lettore a pagine stile guida Touring */}
+      {cityTab === 'reader' && (
+        <CityGuideReader
+          city={city}
+          voivodeship={voiv}
+          zones={mergedZones}
+          placeNumberMap={placeNumberMap}
+          initialPage={readerPage}
+          initialPlaceId={readerPlaceId}
+          onCloseToCity={() => setCityTab('places')}
+          onOpenPlace={(placeId, pageNumber) =>
+            onNavigate({
+              view: 'place',
+              placeId,
+              returnToReader: {
+                cityId: city.id,
+                pageIndex: pageNumber,
+                placeId,
+              },
+            })
+          }
+        />
+      )}
+
+      {/* Impaginato dedicato Stampa / Salva PDF (formato A4, 2 colonne stile Touring, senza menu/mappe/pulsanti) */}
+      <section className="hidden print-only space-y-[1rem] text-black">
+        <header className="border-b-[0.125rem] border-[#1C1917] pb-[0.5rem] mb-[0.75rem]">
+          <p className="text-[0.6875rem] uppercase tracking-widest text-[#333333]">
+            Mivoka — Guida della Polonia {voiv ? `· ${voiv.nameIt}` : ''} · {city.recommendedDuration}
+          </p>
+          <h1 className="text-[1.75rem] font-bold tracking-tight text-black leading-tight mt-[0.125rem]">
+            {city.nameIt} <span className="font-normal italic font-editorial text-[1.125rem]">({city.namePl})</span>
+          </h1>
+        </header>
+
+        <div className="print-touring-columns">
+          <div className="print-break-avoid border-b border-[#1C1917] pb-[0.625rem] mb-[0.75rem] space-y-[0.375rem]">
+            <p className="font-editorial text-[0.9375rem] leading-relaxed">{city.overview}</p>
+            <p className="font-editorial text-[0.8125rem] leading-relaxed">
+              <strong className="font-sans">Posizione geografica:</strong> {city.geography}
+            </p>
+          </div>
+
+          {mergedZones.map((zone, zIdx) => (
+            <div key={`print-zone-${zone.id}`} className="mb-[0.875rem]">
+              <div className="print-break-avoid border-b border-[#433E39] pb-[0.25rem] mb-[0.5rem]">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider">
+                  Zona {String(zIdx + 1).padStart(2, '0')}
+                  {zone.subtitle ? ` · ${zone.subtitle}` : ''}
+                </p>
+                <h2 className="text-[1.0625rem] font-bold leading-snug">{zone.title}</h2>
+                <p className="font-editorial text-[0.8125rem] leading-relaxed mt-[0.125rem]">
+                  {zone.description}
+                </p>
+              </div>
+
+              <div className="space-y-[0.5rem]">
+                {zone.places.map((place) => (
+                  <article
+                    key={`print-place-${place.id}`}
+                    className="print-break-avoid print-card rounded-sm p-[0.5rem] space-y-[0.25rem]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-[0.25rem]">
+                      <div className="flex items-center gap-[0.375rem]">
+                        <span className="font-mono tabular-nums text-[0.6875rem] font-bold border border-black px-[0.25rem]">
+                          #{placeNumberMap.get(place.id)}
+                        </span>
+                        <StarBadge stars={place.stars} compact />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-[0.25rem]">
+                        {place.unesco && <UnescoInsignia compact />}
+                        {place.verificationNote && (
+                          <VerificationNotice note={place.verificationNote} compact />
+                        )}
+                      </div>
+                    </div>
+
+                    <h3 className="text-[0.9375rem] font-bold leading-snug">
+                      {place.nameIt}
+                      {place.stars > 0 && (
+                        <span className="ml-[0.25rem]" aria-hidden="true">
+                          {place.stars === 2 ? '★★' : '★'}
+                        </span>
+                      )}
+                    </h3>
+
+                    <p className="text-[0.6875rem] text-black">
+                      <span className="italic">{place.namePl}</span> · {PLACE_TYPE_LABELS[place.type]} ·{' '}
+                      <CategoryMetadata categories={place.categories} />
+                    </p>
+
+                    <p className="font-editorial text-[0.8125rem] leading-relaxed">
+                      {place.description.presentation}
+                    </p>
+
+                    {place.verificationNote && (
+                      <p className="font-editorial text-[0.75rem] italic">
+                        Nota di verifica: {place.verificationNote}
+                      </p>
+                    )}
+
+                    <p className="text-[0.6875rem] border-t border-[#D6CEC2] pt-[0.2rem]">
+                      Tempo consigliato: {place.practical.recommendedTime}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Tab 1: Panoramica, Galleria, Storia e Dintorni (nascosta in stampa per lasciare spazio al formato lettore) */}
       <div
-        className={`${
+        className={`no-print ${
           cityTab === 'overview'
             ? 'flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch'
-            : 'hidden print:block print:space-y-6'
+            : 'hidden'
         }`}
       >
         <div className="lg:col-span-6 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
@@ -554,19 +696,31 @@ export function CityDetailView({
               </h2>
               <div className="grid grid-cols-2 gap-2">
                 {nearbyCities.map((nc) => (
-                  <button
+                  <div
                     key={nc.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onNavigate({ view: 'city', cityId: nc.id })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onNavigate({ view: 'city', cityId: nc.id });
+                      }
+                    }}
                     className="text-left bg-[#FAF8F4] border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-2.5 transition-colors cursor-pointer"
                   >
-                    <div className="font-editorial font-bold text-xs text-[#1C1917]">
-                      {nc.nameIt}
+                    <div className="font-editorial font-bold text-xs text-[#1C1917] flex flex-wrap items-baseline gap-1">
+                      <span>{nc.nameIt}</span>
+                      <PolishNameInline
+                        namePl={nc.namePl}
+                        nameIt={nc.nameIt}
+                        size="xs"
+                      />
                     </div>
-                    <div className="text-[11px] text-[#5C554E]">
+                    <div className="text-[11px] text-[#5C554E] mt-0.5">
                       {VOIVODESHIP_BY_ID[nc.voivodeshipId]?.nameIt} · {nc.recommendedDuration}
                     </div>
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -574,14 +728,14 @@ export function CityDetailView({
         </div>
       </div>
 
-      {/* Tab 2: Mappa turistica interattiva della città */}
+      {/* Tab 2: Mappa turistica interattiva della città (sempre nascosta in stampa) */}
       {orderedCityPlaces.length > 0 && (
         <section
           id="city-tourist-map"
-          className={`${
+          className={`no-print ${
             cityTab === 'map'
               ? 'flex-1 min-h-0 flex flex-col'
-              : 'hidden print:block print:pt-6'
+              : 'hidden'
           }`}
         >
           <CityTouristMap
@@ -601,10 +755,10 @@ export function CityDetailView({
 
       {/* Tab 3: Luoghi di interesse per zone geografiche */}
       <section
-        className={`${
+        className={`no-print ${
           cityTab === 'places'
             ? 'flex-1 min-h-0 flex flex-col gap-3'
-            : 'hidden print:block print:pt-6 print:space-y-6'
+            : 'hidden'
         }`}
       >
         {/* Barra filtri e salto zone compatta */}
@@ -612,7 +766,7 @@ export function CityDetailView({
           <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-3 py-2.5 space-y-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               {totalCityPlaces > 4 && (
-                <div className="relative flex-1 min-w-[200px] max-w-xs">
+                <div className="relative flex-1 min-w-[12.5rem] max-w-xs">
                   <Search
                     className="w-3.5 h-3.5 text-[#787067] absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
@@ -736,7 +890,7 @@ export function CityDetailView({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[1rem]">
                   {zone.places.map((place) => (
                     <article
                       key={place.id}
@@ -773,10 +927,13 @@ export function CityDetailView({
                               {place.stars === 2 ? '★★' : '★'}
                             </span>
                           )}
+                          <PolishNameInline
+                            namePl={place.namePl}
+                            nameIt={place.nameIt}
+                            size="xs"
+                          />
                         </h4>
                         <div className="text-[11px] text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-1.5">
-                          <span>{place.namePl}</span>
-                          <span aria-hidden="true">·</span>
                           <span>{PLACE_TYPE_LABELS[place.type]}</span>
                           <span aria-hidden="true">·</span>
                           <CategoryMetadata categories={place.categories} />
@@ -826,6 +983,11 @@ export function CityDetailView({
 
 interface PlaceDetailViewProps {
   placeId: string;
+  returnToReader?: {
+    cityId: string;
+    pageIndex: number;
+    placeId: string;
+  };
   onNavigate: (route: ViewRoute) => void;
   isFavorite: boolean;
   onToggleFavorite: () => void;
@@ -835,6 +997,7 @@ interface PlaceDetailViewProps {
 
 export function PlaceDetailView({
   placeId,
+  returnToReader,
   onNavigate,
   isFavorite,
   onToggleFavorite,
@@ -890,9 +1053,27 @@ export function PlaceDetailView({
       </div>
 
       {/* Intestazione compatta con breadcrumb, valutazione, titolo, tabs 16:9 e azioni */}
-      <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-2.5 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5 text-[#5C554E]">
+      <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-[1rem] py-[0.625rem] space-y-[0.5rem]">
+        <div className="flex flex-wrap items-center justify-between gap-[0.5rem] text-[0.75rem]">
+          <div className="flex flex-wrap items-center gap-[0.375rem] text-[#5C554E]">
+            {returnToReader && (
+              <button
+                type="button"
+                onClick={() =>
+                  onNavigate({
+                    view: 'city',
+                    cityId: returnToReader.cityId,
+                    initialTab: 'reader',
+                    readerPage: returnToReader.pageIndex,
+                    readerPlaceId: returnToReader.placeId,
+                  })
+                }
+                className="touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.375rem] px-[0.625rem] py-[0.25rem] mr-[0.25rem] bg-[#1C1917] text-white hover:bg-[#3A3532] rounded-sm font-semibold cursor-pointer"
+              >
+                <ArrowLeft className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
+                <span>Torna al lettore</span>
+              </button>
+            )}
             {voiv && (
               <>
                 <button
@@ -922,23 +1103,23 @@ export function PlaceDetailView({
                 <span aria-hidden="true">/</span>
               </>
             )}
-            <span className="text-[#1C1917] font-medium truncate max-w-[220px]">
+            <span className="text-[#1C1917] font-medium truncate max-w-[14rem]">
               {place.nameIt}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-[0.375rem]">
             <button
               type="button"
               onClick={onToggleFavorite}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 border rounded-sm font-medium transition-colors cursor-pointer ${
+              className={`touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.25rem] px-[0.625rem] py-[0.25rem] border rounded-sm font-medium transition-colors cursor-pointer ${
                 isFavorite
                   ? 'bg-[#F8EAEB] border-[#8B1E2B] text-[#8B1E2B]'
                   : 'bg-white border-[#D8D0C3] text-[#292524] hover:bg-[#F2EEE6]'
               }`}
             >
               <Heart
-                className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
+                className={`w-[0.875rem] h-[0.875rem] ${isFavorite ? 'fill-[#8B1E2B]' : ''}`}
                 aria-hidden="true"
               />
               <span>{isFavorite ? 'Preferito' : 'Preferiti'}</span>
@@ -950,7 +1131,7 @@ export function PlaceDetailView({
                   aria-label="Giorno del viaggio"
                   value={selectedDayId || tripDays[0]?.id}
                   onChange={(e) => setSelectedDayId(e.target.value)}
-                  className="px-2 py-1 text-xs bg-white border-r border-[#E2DBD0] text-[#1C1917]"
+                  className="touch-target lg:min-h-[2rem] px-[0.5rem] py-[0.25rem] text-[0.75rem] bg-white border-r border-[#E2DBD0] text-[#1C1917]"
                 >
                   {tripDays.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -962,16 +1143,16 @@ export function PlaceDetailView({
               <button
                 type="button"
                 onClick={handleAddPlace}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#8B1E2B] hover:bg-[#FAF8F4] cursor-pointer"
+                className="touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.25rem] px-[0.625rem] py-[0.25rem] text-[0.75rem] font-semibold text-[#8B1E2B] hover:bg-[#FAF8F4] cursor-pointer"
               >
                 {addedConfirm ? (
                   <>
-                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Check className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
                     <span>Aggiunto</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Plus className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
                     <span>Al mio viaggio</span>
                   </>
                 )}
@@ -981,17 +1162,17 @@ export function PlaceDetailView({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
+              className="touch-target lg:min-h-[2rem] inline-flex items-center gap-[0.25rem] px-[0.625rem] py-[0.25rem] bg-white border border-[#D8D0C3] rounded-sm font-medium text-[#292524] hover:bg-[#F2EEE6] cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>PDF A4</span>
+              <Printer className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
+              <span>Stampa / Salva PDF</span>
             </button>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1.5 border-t border-[#EFEAE0]">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-baseline gap-2">
               <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] leading-tight">
                 {place.nameIt}
                 {place.stars > 0 && (
@@ -1000,13 +1181,18 @@ export function PlaceDetailView({
                   </span>
                 )}
               </h1>
+              <PolishNameInline
+                namePl={place.namePl}
+                nameIt={place.nameIt}
+                size="md"
+              />
               {place.unesco && <UnescoInsignia compact />}
               {place.verificationNote && (
                 <VerificationNotice note={place.verificationNote} compact />
               )}
             </div>
-            <p className="text-xs text-[#5C554E] truncate">
-              {place.namePl} · {place.zone} · {PLACE_TYPE_LABELS[place.type]}
+            <p className="text-xs text-[#5C554E] truncate mt-0.5">
+              {place.zone} · {PLACE_TYPE_LABELS[place.type]}
             </p>
           </div>
 
@@ -1014,7 +1200,7 @@ export function PlaceDetailView({
             <button
               type="button"
               onClick={() => setPlaceTab('story')}
-              className={`px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold transition-colors cursor-pointer ${
                 placeTab === 'story'
                   ? 'bg-[#8B1E2B] text-white'
                   : 'text-[#292524] hover:bg-white'
@@ -1025,7 +1211,7 @@ export function PlaceDetailView({
             <button
               type="button"
               onClick={() => setPlaceTab('highlights')}
-              className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+              className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
                 placeTab === 'highlights'
                   ? 'bg-[#8B1E2B] text-white'
                   : 'text-[#292524] hover:bg-white'
@@ -1036,7 +1222,7 @@ export function PlaceDetailView({
             <button
               type="button"
               onClick={() => setPlaceTab('practical')}
-              className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+              className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
                 placeTab === 'practical'
                   ? 'bg-[#8B1E2B] text-white'
                   : 'text-[#292524] hover:bg-white'
@@ -1048,7 +1234,7 @@ export function PlaceDetailView({
               <button
                 type="button"
                 onClick={() => setPlaceTab('map')}
-                className={`px-3 py-1.5 text-xs font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
+                className={`touch-target lg:min-h-[2.25rem] px-[0.75rem] py-[0.375rem] text-[0.75rem] font-semibold border-l border-[#D8D0C3] transition-colors cursor-pointer ${
                   placeTab === 'map'
                     ? 'bg-[#8B1E2B] text-white'
                     : 'text-[#292524] hover:bg-white'
@@ -1156,43 +1342,65 @@ export function PlaceDetailView({
         }`}
       >
         <div className="lg:col-span-7 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-3 pr-1 print:overflow-visible">
-          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5">
-            <h2 className="font-editorial text-lg font-bold text-[#8B1E2B] mb-3">
+          <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 sm:p-5 space-y-4">
+            <h2 className="font-editorial text-lg font-bold text-[#8B1E2B]">
               03. Cosa vedere all’interno o nei dintorni
             </h2>
-            {place.highlights && place.highlights.length >= 3 ? (
-              <ul className="space-y-3">
-                {place.highlights.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3.5 print-break-avoid"
-                  >
-                    <h3 className="font-editorial text-sm sm:text-base font-bold text-[#1C1917]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#292524] mt-1 leading-relaxed">
-                      {item.detail}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="space-y-3 text-sm sm:text-base text-[#292524] leading-relaxed">
+
+            <div className="space-y-3 text-sm sm:text-base text-[#292524] leading-relaxed">
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-1">
+                  Architettura, morfologia e caratteri
+                </h3>
                 <p>{place.description.artAndArchitecture}</p>
-                <p>{place.description.visitExperience}</p>
-                {place.galleryNotes && place.galleryNotes.length > 0 && (
-                  <ul className="space-y-2 pt-1">
-                    {place.galleryNotes.map((note, idx) => (
-                      <li
-                        key={idx}
-                        className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3 text-xs sm:text-sm"
-                      >
-                        <strong className="text-[#1C1917]">{note.title}:</strong>{' '}
-                        {note.detail}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              </div>
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-1">
+                  Esperienza di visita
+                </h3>
+                <p className="text-[#433E39]">{place.description.visitExperience}</p>
+              </div>
+            </div>
+
+            {place.highlights && place.highlights.length > 0 && (
+              <div className="pt-2 border-t border-[#E2DBD0] space-y-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
+                  Punti salienti della visita
+                </h3>
+                <ul className="space-y-2.5">
+                  {place.highlights.map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3.5 print-break-avoid"
+                    >
+                      <h4 className="font-editorial text-sm sm:text-base font-bold text-[#1C1917]">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs sm:text-sm text-[#292524] mt-1 leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {place.galleryNotes && place.galleryNotes.length > 0 && (
+              <div className="pt-2 border-t border-[#E2DBD0] space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C554E]">
+                  Note e scorci consigliati
+                </h3>
+                <ul className="space-y-2">
+                  {place.galleryNotes.map((note, idx) => (
+                    <li
+                      key={idx}
+                      className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-3 text-xs sm:text-sm"
+                    >
+                      <strong className="text-[#1C1917]">{note.title}:</strong>{' '}
+                      {note.detail}
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
           </div>
@@ -1219,23 +1427,35 @@ export function PlaceDetailView({
               </h2>
               <div className="space-y-2">
                 {nearbyPlaces.map((np) => (
-                  <button
+                  <div
                     key={np.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => onNavigate({ view: 'place', placeId: np.id })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onNavigate({ view: 'place', placeId: np.id });
+                      }
+                    }}
                     className="w-full text-left bg-[#FAF8F4] border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-3 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2 mb-0.5">
                       <StarBadge stars={np.stars} compact />
                       {np.unesco && <UnescoInsignia compact />}
                     </div>
-                    <div className="font-editorial font-bold text-sm text-[#1C1917]">
-                      {np.nameIt}
+                    <div className="font-editorial font-bold text-sm text-[#1C1917] flex flex-wrap items-baseline gap-1.5">
+                      <span>{np.nameIt}</span>
+                      <PolishNameInline
+                        namePl={np.namePl}
+                        nameIt={np.nameIt}
+                        size="xs"
+                      />
                     </div>
                     <div className="text-[11px] text-[#5C554E] mt-0.5">
                       {CITY_BY_ID[np.cityId]?.nameIt} · {np.practical.recommendedTime}
                     </div>
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1368,13 +1588,13 @@ export function PlaceDetailView({
         </aside>
       </section>
 
-      {/* Tab 4: Mappa contestuale della città */}
+      {/* Tab 4: Mappa contestuale della città (nascosta in stampa) */}
       {city && (
         <section
-          className={`${
+          className={`no-print ${
             placeTab === 'map'
               ? 'flex-1 min-h-0 flex flex-col'
-              : 'hidden print:block print:pt-4'
+              : 'hidden'
           }`}
         >
           <CityTouristMap

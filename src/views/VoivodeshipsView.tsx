@@ -15,6 +15,10 @@ import {
 import { MAP_VIEWBOX, VOIVODATE_SVG_PATHS } from '../data/polandMapPaths';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { resolveEntityMedia } from '../data/photos';
+import {
+  PolishNameInline,
+  PolishSpeakerButton,
+} from '../components/PolishNameBadge';
 
 export function VoivodeshipsIndexView({
   onNavigate,
@@ -56,17 +60,23 @@ export function VoivodeshipsIndexView({
                 <div>
                   <div className="flex items-center justify-between text-[11px] text-[#5C554E]">
                     <span className="tabular-nums font-medium truncate">
-                      {String(idx + 1).padStart(2, '0')} · {v.namePl}
+                      {String(idx + 1).padStart(2, '0')} · Voivodato
                     </span>
                     <span className="tabular-nums shrink-0">
                       {v.areaKm2.toLocaleString('it-IT')} km²
                     </span>
                   </div>
-                  <h2 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5 leading-snug">
-                    {v.nameIt}
+                  <h2 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5 leading-snug flex flex-wrap items-baseline gap-1.5">
+                    <span>{v.nameIt}</span>
+                    <PolishNameInline
+                      namePl={v.namePl}
+                      nameIt={v.nameIt}
+                      size="xs"
+                    />
                   </h2>
-                  <p className="text-[11px] text-[#8B1E2B] font-medium">
-                    Capoluogo: {v.capital}
+                  <p className="text-[11px] text-[#8B1E2B] font-medium flex flex-wrap items-center gap-1.5 mt-0.5">
+                    <span>Capoluogo: {v.capital}</span>
+                    <PolishSpeakerButton text={v.capital} size="xs" />
                   </p>
                   <p className="text-xs text-[#292524] mt-1.5 leading-relaxed line-clamp-3">
                     {v.summary}
@@ -248,11 +258,18 @@ export function VoivodeshipDetailView({
               <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] leading-tight">
                 {voiv.nameIt}
               </h1>
-              <span className="text-xs font-semibold text-[#8B1E2B]">
-                {voiv.namePl}
-              </span>
-              <span className="text-xs text-[#5C554E] tabular-nums">
-                · Capoluogo: <strong className="text-[#1C1917]">{voiv.capital}</strong> · {voiv.areaKm2.toLocaleString('it-IT')} km²
+              <PolishNameInline
+                namePl={voiv.namePl}
+                nameIt={voiv.nameIt}
+                size="md"
+                textClassName="text-xs sm:text-sm font-semibold text-[#8B1E2B]"
+              />
+              <span className="text-xs text-[#5C554E] tabular-nums inline-flex items-center gap-1">
+                <span>
+                  · Capoluogo: <strong className="text-[#1C1917]">{voiv.capital}</strong>
+                </span>
+                <PolishSpeakerButton text={voiv.capital} size="xs" />
+                <span>· {voiv.areaKm2.toLocaleString('it-IT')} km²</span>
               </span>
             </div>
           </div>
@@ -418,10 +435,15 @@ export function VoivodeshipDetailView({
                 >
                   <div>
                     <div className="text-xs text-[#5C554E]">
-                      {city.namePl} · {city.recommendedDuration}
+                      {city.recommendedDuration}
                     </div>
-                    <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5">
-                      {city.nameIt}
+                    <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                      <span>{city.nameIt}</span>
+                      <PolishNameInline
+                        namePl={city.namePl}
+                        nameIt={city.nameIt}
+                        size="xs"
+                      />
                     </h3>
                     <p className="text-xs sm:text-sm text-[#292524] mt-1.5 leading-relaxed line-clamp-4">
                       {city.overview}
@@ -449,11 +471,16 @@ export function VoivodeshipDetailView({
                   key={town.nameIt}
                   className="bg-white border border-[#E2DBD0] rounded-sm p-3.5"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-[#8B1E2B] shrink-0" aria-hidden="true" />
                     <h3 className="font-editorial font-bold text-sm sm:text-base text-[#1C1917]">
                       {town.nameIt}
                     </h3>
+                    <PolishNameInline
+                      namePl={town.namePl || town.nameIt}
+                      nameIt={town.nameIt}
+                      size="xs"
+                    />
                   </div>
                   <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
                     {town.note}
@@ -481,11 +508,13 @@ export function VoivodeshipDetailView({
             .map((group) => (
               <div key={group.city.id} className="print-city-section space-y-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2DBD0] pb-1">
-                  <h3 className="font-editorial text-lg font-bold text-[#8B1E2B]">
-                    {group.city.nameIt}{' '}
-                    <span className="text-xs font-normal text-[#5C554E]">
-                      ({group.city.namePl})
-                    </span>
+                  <h3 className="font-editorial text-lg font-bold text-[#8B1E2B] flex flex-wrap items-baseline gap-1.5">
+                    <span>{group.city.nameIt}</span>
+                    <PolishNameInline
+                      namePl={group.city.namePl}
+                      nameIt={group.city.nameIt}
+                      size="xs"
+                    />
                   </h3>
                   <button
                     type="button"
@@ -515,6 +544,11 @@ export function VoivodeshipDetailView({
                           >
                             {p.nameIt}
                           </button>
+                          <PolishNameInline
+                            namePl={p.namePl}
+                            nameIt={p.nameIt}
+                            size="xs"
+                          />
                           {p.stars > 0 && (
                             <span className="text-xs font-bold text-[#8B1E2B]" aria-hidden="true">
                               {p.stars === 2 ? '★★' : '★'}
@@ -526,8 +560,6 @@ export function VoivodeshipDetailView({
                           )}
                         </div>
                         <div className="text-xs text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-2">
-                          <span>{p.namePl}</span>
-                          <span aria-hidden="true">·</span>
                           <span>{p.zone}</span>
                           <span aria-hidden="true">·</span>
                           <CategoryMetadata categories={p.categories} />
@@ -627,15 +659,26 @@ export function VoivodeshipDetailView({
               </ul>
             </div>
 
-            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid">
-              <h3 className="font-editorial text-base font-bold text-[#1F4D36] mb-2">
-                Parchi nazionali, parchi paesaggistici e riserve
-              </h3>
-              <ul className="space-y-1 text-xs sm:text-sm text-[#292524] list-disc pl-5">
-                {voiv.naturalParksAndReserves.map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
+            <div className="bg-white border border-[#E2DBD0] rounded-sm p-4 print-break-avoid flex flex-col justify-between gap-3">
+              <div>
+                <h3 className="font-editorial text-base font-bold text-[#1F4D36] mb-2">
+                  Parchi nazionali, parchi paesaggistici e riserve
+                </h3>
+                <ul className="space-y-1 text-xs sm:text-sm text-[#292524] list-disc pl-5">
+                  {voiv.naturalParksAndReserves.map((item, i) => (
+                    <li key={i}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onNavigate({ view: 'nature', voivodeshipId: voiv.id })
+                }
+                className="no-print self-start text-xs font-semibold text-[#1F4D36] hover:underline cursor-pointer"
+              >
+                Esplora le aree naturali di {voiv.nameIt} →
+              </button>
             </div>
           </div>
 
@@ -648,18 +691,50 @@ export function VoivodeshipDetailView({
                 {unescoSites.map((site) => (
                   <div
                     key={site.id}
-                    className="bg-white border border-[#CED9E5] rounded-sm p-4"
+                    className="bg-white border border-[#CED9E5] rounded-sm p-4 flex flex-col justify-between gap-3"
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#1E3A5F] font-semibold">
-                      <span>PATRIMONIO UNESCO · {site.year}</span>
-                      <span className="capitalize">{site.kind}</span>
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs text-[#1E3A5F] font-semibold">
+                        <span>PATRIMONIO UNESCO · {site.year}</span>
+                        <span className="capitalize">{site.kind}</span>
+                      </div>
+                      <h3 className="font-editorial text-base font-bold text-[#1C1917] mt-1 flex flex-wrap items-baseline gap-1.5">
+                        <span>{site.officialNameIt}</span>
+                        <PolishNameInline
+                          namePl={site.officialNamePl}
+                          nameIt={site.officialNameIt}
+                          size="xs"
+                        />
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#292524] mt-1.5 leading-relaxed">
+                        {site.reason}
+                      </p>
                     </div>
-                    <h3 className="font-editorial text-base font-bold text-[#1C1917] mt-1">
-                      {site.officialNameIt}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#292524] mt-1.5 leading-relaxed">
-                      {site.reason}
-                    </p>
+                    <div className="no-print pt-2 border-t border-[#E2DBD0] flex flex-wrap items-center gap-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate({ view: 'unesco', siteId: site.id })
+                        }
+                        className="font-semibold text-[#1E3A5F] hover:underline cursor-pointer"
+                      >
+                        Apri nella sezione UNESCO →
+                      </button>
+                      {site.linkedPlaceIds[0] && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigate({
+                              view: 'place',
+                              placeId: site.linkedPlaceIds[0],
+                            })
+                          }
+                          className="font-medium text-[#8B1E2B] hover:underline cursor-pointer"
+                        >
+                          Scheda monumento →
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

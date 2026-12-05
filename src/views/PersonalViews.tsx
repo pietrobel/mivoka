@@ -23,6 +23,7 @@ import {
 } from '../types/guide';
 import { PolandMap } from '../components/PolandMap';
 import { StarBadge, UnescoInsignia } from '../components/EditorialBadges';
+import { PolishNameInline } from '../components/PolishNameBadge';
 
 interface MyTripViewProps {
   days: TripDay[];
@@ -329,12 +330,13 @@ export function MyTripView({
                     const city = isCity ? CITY_BY_ID[item.id] : null;
                     const place = !isCity ? PLACE_BY_ID[item.id] : null;
                     const title = city?.nameIt || place?.nameIt || item.id;
+                    const namePl = city?.namePl || place?.namePl || '';
                     const subtitle = city
-                      ? `${city.namePl} · ${
+                      ? `${
                           VOIVODESHIP_BY_ID[city.voivodeshipId]?.nameIt || ''
                         } · ${city.recommendedDuration}`
                       : place
-                      ? `${place.namePl} · ${
+                      ? `${
                           CITY_BY_ID[place.cityId]?.nameIt || place.zone
                         } · ${place.practical.recommendedTime}`
                       : '';
@@ -343,7 +345,7 @@ export function MyTripView({
                       <li key={item.uid} className="p-3.5 sm:p-4 space-y-2">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div>
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-baseline gap-2">
                               <span className="font-mono text-xs font-bold text-[#8B1E2B] tabular-nums">
                                 {idx + 1}.
                               </span>
@@ -361,6 +363,13 @@ export function MyTripView({
                               >
                                 {title}
                               </button>
+                              {namePl && (
+                                <PolishNameInline
+                                  namePl={namePl}
+                                  nameIt={title}
+                                  size="xs"
+                                />
+                              )}
                               {place && place.stars > 0 && (
                                 <StarBadge stars={place.stars} compact />
                               )}
@@ -479,14 +488,15 @@ export function FavoritesView({
   const resolveHistoryLabel = (entry: HistoryEntry) => {
     if (entry.type === 'voivodeship') {
       const v = VOIVODESHIP_BY_ID[entry.id];
-      return v ? { title: v.nameIt, sub: `Voivodato · ${v.namePl}` } : null;
+      return v ? { title: v.nameIt, namePl: v.namePl, sub: 'Voivodato' } : null;
     }
     if (entry.type === 'city') {
       const c = CITY_BY_ID[entry.id];
       return c
         ? {
             title: c.nameIt,
-            sub: `${c.namePl} · ${VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}`,
+            namePl: c.namePl,
+            sub: `${VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt || ''}`,
           }
         : null;
     }
@@ -494,7 +504,8 @@ export function FavoritesView({
     return p
       ? {
           title: p.nameIt,
-          sub: `${p.namePl} · ${CITY_BY_ID[p.cityId]?.nameIt || p.zone}`,
+          namePl: p.namePl,
+          sub: `${CITY_BY_ID[p.cityId]?.nameIt || p.zone}`,
         }
       : null;
   };
@@ -572,17 +583,24 @@ export function FavoritesView({
                         >
                           <div>
                             <p className="text-[11px] text-[#5C554E]">
-                              {c.namePl} · {VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}
+                              {VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}
                             </p>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onNavigate({ view: 'city', cityId: c.id })
-                              }
-                              className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] hover:underline text-left mt-0.5 cursor-pointer"
-                            >
-                              {c.nameIt}
-                            </button>
+                            <div className="flex flex-wrap items-baseline gap-1.5 mt-0.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onNavigate({ view: 'city', cityId: c.id })
+                                }
+                                className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] hover:underline text-left cursor-pointer"
+                              >
+                                {c.nameIt}
+                              </button>
+                              <PolishNameInline
+                                namePl={c.namePl}
+                                nameIt={c.nameIt}
+                                size="xs"
+                              />
+                            </div>
                             <p className="text-xs text-[#433E39] mt-1 line-clamp-2">
                               {c.overview}
                             </p>
@@ -633,18 +651,22 @@ export function FavoritesView({
                               </span>
                               <StarBadge stars={p.stars} compact />
                             </div>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onNavigate({ view: 'place', placeId: p.id })
-                              }
-                              className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] hover:underline text-left cursor-pointer"
-                            >
-                              {p.nameIt}
-                            </button>
-                            <p className="text-[11px] text-[#5C554E] mt-0.5">
-                              {p.namePl}
-                            </p>
+                            <div className="flex flex-wrap items-baseline gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onNavigate({ view: 'place', placeId: p.id })
+                                }
+                                className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] hover:underline text-left cursor-pointer"
+                              >
+                                {p.nameIt}
+                              </button>
+                              <PolishNameInline
+                                namePl={p.namePl}
+                                nameIt={p.nameIt}
+                                size="xs"
+                              />
+                            </div>
                           </div>
                           <div className="no-print pt-2 border-t border-[#E2DBD0] flex items-center justify-between gap-2 text-xs">
                             <button
@@ -686,20 +708,27 @@ export function FavoritesView({
                           className="bg-white border border-[#E2DBD0] rounded-sm p-3.5 flex items-center justify-between gap-3"
                         >
                           <div>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onNavigate({
-                                  view: 'voivodeship',
-                                  voivodeshipId: v.id,
-                                })
-                              }
-                              className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] hover:underline text-left cursor-pointer"
-                            >
-                              {v.nameIt}
-                            </button>
+                            <div className="flex flex-wrap items-baseline gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onNavigate({
+                                    view: 'voivodeship',
+                                    voivodeshipId: v.id,
+                                  })
+                                }
+                                className="font-editorial text-base font-bold text-[#1C1917] hover:text-[#8B1E2B] hover:underline text-left cursor-pointer"
+                              >
+                                {v.nameIt}
+                              </button>
+                              <PolishNameInline
+                                namePl={v.namePl}
+                                nameIt={v.nameIt}
+                                size="xs"
+                              />
+                            </div>
                             <p className="text-xs text-[#5C554E]">
-                              {v.namePl} · Capoluogo: {v.capital}
+                              Capoluogo: {v.capital}
                             </p>
                           </div>
                           <button
@@ -749,9 +778,10 @@ export function FavoritesView({
                 const info = resolveHistoryLabel(entry);
                 if (!info) return null;
                 return (
-                  <button
+                  <div
                     key={`${entry.type}-${entry.id}`}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => {
                       if (entry.type === 'voivodeship') {
                         onNavigate({
@@ -764,11 +794,31 @@ export function FavoritesView({
                         onNavigate({ view: 'place', placeId: entry.id });
                       }
                     }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (entry.type === 'voivodeship') {
+                          onNavigate({
+                            view: 'voivodeship',
+                            voivodeshipId: entry.id,
+                          });
+                        } else if (entry.type === 'city') {
+                          onNavigate({ view: 'city', cityId: entry.id });
+                        } else {
+                          onNavigate({ view: 'place', placeId: entry.id });
+                        }
+                      }
+                    }}
                     className="w-full text-left py-2.5 hover:bg-[#FAF8F4] flex items-center justify-between gap-2 cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-xs sm:text-sm text-[#1C1917] truncate">
-                        {info.title}
+                      <div className="font-semibold text-xs sm:text-sm text-[#1C1917] flex flex-wrap items-baseline gap-1.5">
+                        <span className="truncate">{info.title}</span>
+                        <PolishNameInline
+                          namePl={info.namePl}
+                          nameIt={info.title}
+                          size="xs"
+                        />
                       </div>
                       <div className="text-[11px] text-[#5C554E] truncate">
                         {info.sub}
@@ -777,7 +827,7 @@ export function FavoritesView({
                     <span className="text-xs font-medium text-[#8B1E2B] shrink-0">
                       →
                     </span>
-                  </button>
+                  </div>
                 );
               })}
             </div>

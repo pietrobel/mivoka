@@ -4,6 +4,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-cracovia',
     officialNameIt: 'Centro storico di Cracovia',
+    officialNamePl: 'Historyczne centrum Krakowa',
     officialNameEn: 'Historic Centre of Kraków',
     year: 1978,
     kind: 'culturale',
@@ -28,6 +29,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-wieliczka',
     officialNameIt: 'Miniere reali di sale di Wieliczka e Bochnia',
+    officialNamePl: 'Królewskie Kopalnie Soli w Wieliczce i Bochni',
     officialNameEn: 'Wieliczka and Bochnia Royal Salt Mines',
     year: 1978,
     kind: 'culturale',
@@ -41,6 +43,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-auschwitz',
     officialNameIt: 'Auschwitz Birkenau — Campo di concentramento e di sterminio nazista tedesco (1940–1945)',
+    officialNamePl: 'Auschwitz-Birkenau — Niemiecki nazistowski obóz koncentracyjny i zagłady (1940–1945)',
     officialNameEn: 'Auschwitz Birkenau German Nazi Concentration and Extermination Camp (1940–1945)',
     year: 1979,
     kind: 'culturale',
@@ -54,6 +57,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-bialowieza',
     officialNameIt: 'Foresta di Białowieża',
+    officialNamePl: 'Puszcza Białowieska',
     officialNameEn: 'Białowieża Forest',
     year: 1979,
     kind: 'naturale',
@@ -68,6 +72,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-varsavia',
     officialNameIt: 'Centro storico di Varsavia',
+    officialNamePl: 'Historyczne centrum Warszawy',
     officialNameEn: 'Historic Centre of Warsaw',
     year: 1980,
     kind: 'culturale',
@@ -81,6 +86,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-zamosc',
     officialNameIt: 'Città vecchia di Zamość',
+    officialNamePl: 'Stare Miasto w Zamościu',
     officialNameEn: 'Old City of Zamość',
     year: 1992,
     kind: 'culturale',
@@ -94,6 +100,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-malbork',
     officialNameIt: 'Castello dell’Ordine Teutonico a Malbork',
+    officialNamePl: 'Zamek krzyżacki w Malborku',
     officialNameEn: 'Castle of the Teutonic Order in Malbork',
     year: 1997,
     kind: 'culturale',
@@ -107,6 +114,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-torun',
     officialNameIt: 'Città medievale di Toruń',
+    officialNamePl: 'Zespół staromiejski Torunia',
     officialNameEn: 'Medieval Town of Toruń',
     year: 1997,
     kind: 'culturale',
@@ -120,6 +128,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-kalwaria',
     officialNameIt: 'Kalwaria Zebrzydowska: complesso architettonico manierista e parco di pellegrinaggio',
+    officialNamePl: 'Kalwaria Zebrzydowska: manierystyczny zespół architektoniczny i krajobrazowy oraz park pielgrzymkowy',
     officialNameEn: 'Kalwaria Zebrzydowska: the Mannerist Architectural and Park Landscape Complex and Pilgrimage Park',
     year: 1999,
     kind: 'culturale',
@@ -133,6 +142,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-chiese-pace',
     officialNameIt: 'Chiese della Pace a Jawor e Świdnica',
+    officialNamePl: 'Kościoły Pokoju w Jaworze i Świdnicy',
     officialNameEn: 'Churches of Peace in Jawor and Świdnica',
     year: 2001,
     kind: 'culturale',
@@ -146,6 +156,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-chiese-legno-malopolska',
     officialNameIt: 'Chiese in legno della Piccola Polonia meridionale',
+    officialNamePl: 'Drewniane kościoły południowej Małopolski',
     officialNameEn: 'Wooden Churches of Southern Małopolska',
     year: 2003,
     kind: 'culturale',
@@ -159,6 +170,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-muzakow',
     officialNameIt: 'Parco di Mużaków / Muskauer Park',
+    officialNamePl: 'Park Mużakowski',
     officialNameEn: 'Muskauer Park / Park Mużakowski',
     year: 2004,
     kind: 'culturale',
@@ -173,6 +185,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-hala-stulecia',
     officialNameIt: 'Sala del Centenario a Breslavia',
+    officialNamePl: 'Hala Stulecia we Wrocławiu',
     officialNameEn: 'Centennial Hall in Wrocław',
     year: 2006,
     kind: 'culturale',
@@ -186,6 +199,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-tserkvas',
     officialNameIt: 'Tserkvas in legno della regione dei Carpazi in Polonia e Ucraina',
+    officialNamePl: 'Drewniane cerkwie w polskim i ukraińskim regionie Karpat',
     officialNameEn: 'Wooden Tserkvas of the Carpathian Region in Poland and Ukraine',
     year: 2013,
     kind: 'culturale',
@@ -200,6 +214,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-tarnowskie-gory',
     officialNameIt: 'Miniera di piombo, argento e zinco di Tarnowskie Góry e sistema di gestione idrica',
+    officialNamePl: 'Kopalnia rud ołowiu, srebra i cynku wraz z systemem gospodarowania wodami podziemnymi w Tarnowskich Górach',
     officialNameEn: 'Tarnowskie Góry Lead-Silver-Zinc Mine and its Underground Water Management System',
     year: 2017,
     kind: 'culturale',
@@ -213,6 +228,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-krzemionki',
     officialNameIt: 'Regione mineraria preistorica di selce rigata di Krzemionki',
+    officialNamePl: 'Krzemionkowski region prahistorycznego górnictwa krzemienia pasiastego',
     officialNameEn: 'Krzemionki Prehistoric Striped Flint Mining Region',
     year: 2019,
     kind: 'culturale',
@@ -226,6 +242,7 @@ export const UNESCO_SITES: UnescoSite[] = [
   {
     id: 'unesco-faggete-carpazi',
     officialNameIt: 'Antiche faggete primordiali dei Carpazi e di altre regioni d’Europa (Bieszczady)',
+    officialNamePl: 'Pradawne i pierwotne lasy bukowe Karpat i innych regionów Europy (Bieszczady)',
     officialNameEn: 'Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe',
     year: 2021,
     kind: 'naturale',

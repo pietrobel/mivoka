@@ -42,7 +42,7 @@ export function StarBadge({
   if (stars === 2) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#8B1E2B]"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#8B1E2B] print:text-black"
         title="Valutazione Touring: Da non perdere"
       >
         <span aria-hidden="true" className="text-sm leading-none">
@@ -55,7 +55,7 @@ export function StarBadge({
   if (stars === 1) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#9A6B16]"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#9A6B16] print:text-black"
         title="Valutazione Touring: Consigliato"
       >
         <span aria-hidden="true" className="text-sm leading-none">
@@ -67,7 +67,7 @@ export function StarBadge({
   }
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C554E]"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C554E] print:text-black"
       title="Interessante se si ha tempo"
     >
       <span>{compact ? '—' : 'INTERESSANTE SE SI HA TEMPO'}</span>
@@ -78,7 +78,7 @@ export function StarBadge({
 export function UnescoInsignia({ compact = false }: { compact?: boolean }) {
   return (
     <span
-      className="inline-flex items-center gap-1 text-xs font-semibold tracking-wider text-[#1E3A5F]"
+      className="inline-flex items-center gap-1 text-xs font-semibold tracking-wider text-[#1E3A5F] print:text-black print:border print:border-black print:px-1 print:rounded-sm"
       title="Sito riconosciuto Patrimonio Mondiale UNESCO"
     >
       <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -93,13 +93,13 @@ export function CategoryMetadata({
   categories: CategoryType[];
 }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-[#5C554E]">
+    <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-[#5C554E] print:text-black">
       {categories.map((cat, idx) => (
         <React.Fragment key={cat}>
           {idx > 0 && <span aria-hidden="true">·</span>}
           <span
             className={
-              cat === 'ambientale' ? 'text-[#1F4D36] font-medium' : undefined
+              cat === 'ambientale' ? 'text-[#1F4D36] print:text-black font-medium' : undefined
             }
           >
             {CATEGORY_LABELS[cat]}
@@ -119,7 +119,7 @@ export function VerificationNotice({
 }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7C4A03] bg-[#FDF7E7] border border-[#E6CE91] px-2 py-0.5 rounded-sm"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7C4A03] bg-[#FDF7E7] border border-[#E6CE91] px-2 py-0.5 rounded-sm print-bw-badge"
       title={note}
     >
       <span>{compact ? 'Da verificare' : note}</span>

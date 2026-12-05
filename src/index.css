@@ -16,6 +16,7 @@
   html {
     background-color: var(--mivoka-paper);
     color: var(--mivoka-ink);
+    font-size: 100%;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -26,13 +27,17 @@
     background-color: var(--mivoka-paper);
     color: var(--mivoka-ink);
     overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
   }
 
   @media (min-width: 1024px) {
     html,
     body,
     #root {
-      height: 100%;
+      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
   }
@@ -46,19 +51,157 @@
   }
 }
 
+@layer components {
+  .mivoka-viewport-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100vw;
+    width: 100dvw;
+    max-width: 100%;
+    padding-left: env(safe-area-inset-left, 0);
+    padding-right: env(safe-area-inset-right, 0);
+  }
+
+  @media (min-width: 1024px) {
+    .mivoka-viewport-shell {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+  }
+
+  .mivoka-reader-shell {
+    height: 100vh;
+    height: 100dvh;
+    width: 100vw;
+    width: 100dvw;
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-top: env(safe-area-inset-top, 0);
+    padding-right: env(safe-area-inset-right, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-left: env(safe-area-inset-left, 0);
+  }
+
+  .mivoka-reader-shell::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reader-page-viewport {
+    --reader-col-gap: 1.5rem;
+    width: 100%;
+    height: 100%;
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .reader-page-viewport::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  @media (min-width: 48rem) {
+    .reader-page-viewport {
+      --reader-col-gap: 2.25rem;
+    }
+  }
+
+  .reader-columns-track {
+    width: 100%;
+    height: 100%;
+    column-count: 1;
+    column-gap: var(--reader-col-gap);
+    column-fill: auto;
+    will-change: transform;
+  }
+
+  @media (min-width: 48rem) {
+    .reader-columns-track {
+      column-count: 2;
+      column-rule: 0.0625rem solid #e5dfd3;
+    }
+  }
+
+  .reader-columns-track.has-book-transition {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reader-heading {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-before: auto;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .reader-place-entry {
+    break-inside: auto;
+    page-break-inside: auto;
+    break-before: auto;
+  }
+
+  .reader-place-header {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-before: auto;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .reader-paragraph {
+    break-inside: auto;
+    page-break-inside: auto;
+    orphans: 2;
+    widows: 2;
+  }
+
+  .reader-media-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-before: auto;
+  }
+
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .touch-target {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  @media (max-height: 30rem) {
+    .reader-compact-bar {
+      padding-top: 0.25rem !important;
+      padding-bottom: 0.25rem !important;
+    }
+    .reader-compact-btn {
+      min-height: 2.125rem !important;
+      min-width: 2.125rem !important;
+      padding-top: 0.25rem !important;
+      padding-bottom: 0.25rem !important;
+    }
+  }
+}
+
 .mivoka-scroll {
   scrollbar-width: thin;
   scrollbar-color: #d6cec2 transparent;
 }
 
 .mivoka-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 0.375rem;
+  height: 0.375rem;
 }
 
 .mivoka-scroll::-webkit-scrollbar-thumb {
   background-color: #d6cec2;
-  border-radius: 3px;
+  border-radius: 0.1875rem;
 }
 
 .mivoka-scroll::-webkit-scrollbar-track {
@@ -84,14 +227,20 @@
 @media (max-width: 639px) and (orientation: portrait) {
   .responsive-frame {
     aspect-ratio: 9 / 16;
-    max-height: 72vh;
+    max-height: 72dvh;
   }
 }
 
 /* Dedicated A4 Print Rules for PDF Export */
 @page {
   size: A4 portrait;
-  margin: 16mm 14mm 18mm 14mm;
+  margin: 2cm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 9pt;
+    color: #333333;
+  }
 }
 
 @media print {
@@ -105,11 +254,20 @@
   #root {
     height: auto !important;
     min-height: 0 !important;
+    width: auto !important;
     overflow: visible !important;
     background-color: #ffffff !important;
-    color: #1c1917 !important;
-    font-size: 10.5pt !important;
+    color: #000000 !important;
+    font-size: 10pt !important;
     line-height: 1.48 !important;
+  }
+
+  .mivoka-viewport-shell {
+    height: auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow: visible !important;
+    padding: 0 !important;
   }
 
   .no-print {
@@ -131,9 +289,21 @@
     page-break-before: always !important;
   }
 
+  .print-touring-columns {
+    column-count: 2;
+    column-gap: 1.4rem;
+  }
+
+  .print-bw-badge {
+    border: 1px solid #1c1917 !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
   h1, h2, h3, h4 {
     break-after: avoid !important;
     page-break-after: avoid !important;
+    color: #000000 !important;
   }
 
   img, svg {
@@ -156,7 +326,7 @@
   }
 
   .print-card {
-    border: 1px solid #d6cec2 !important;
+    border: 1px solid #1c1917 !important;
     box-shadow: none !important;
     background: #ffffff !important;
   }

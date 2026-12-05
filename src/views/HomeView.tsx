@@ -9,6 +9,7 @@ import { PolandMap } from '../components/PolandMap';
 import { PlaceVisual } from '../components/EditorialBadges';
 import { resolveEntityMedia } from '../data/photos';
 import { TripDay, ViewRoute } from '../types/guide';
+import { PolishNameInline } from '../components/PolishNameBadge';
 
 interface HomeViewProps {
   onNavigate: (route: ViewRoute) => void;
@@ -38,7 +39,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
             <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
               <span>Atlante culturale, naturalistico e storico · Polonia</span>
             </div>
-            <h1 className="font-editorial text-xl sm:text-2xl xl:text-[26px] font-bold tracking-tight text-[#1C1917] leading-tight mt-0.5">
+            <h1 className="font-editorial text-[1.25rem] sm:text-[1.5rem] xl:text-[1.625rem] font-bold tracking-tight text-[#1C1917] leading-tight mt-0.5">
               Mivoka, guida interattiva della Polonia in lingua italiana
             </h1>
             <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
@@ -74,7 +75,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
             <button
               type="button"
               onClick={() => onNavigate({ view: 'map' })}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer whitespace-nowrap"
+              className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors cursor-pointer whitespace-nowrap"
             >
               <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Mappe città &amp; Atlante</span>
@@ -82,7 +83,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
             <button
               type="button"
               onClick={() => onNavigate({ view: 'explore' })}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
+              className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Indice e filtri</span>
@@ -186,10 +187,15 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
                         <div>
                           <div className="text-[10px] text-[#5C554E] truncate">
-                            {city.namePl} · {regionLabel}
+                            {regionLabel}
                           </div>
-                          <h2 className="font-editorial text-lg xl:text-xl font-bold text-[#1C1917] leading-tight mt-0.5">
-                            {city.nameIt}
+                          <h2 className="font-editorial text-lg xl:text-xl font-bold text-[#1C1917] leading-tight mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                            <span>{city.nameIt}</span>
+                            <PolishNameInline
+                              namePl={city.namePl}
+                              nameIt={city.nameIt}
+                              size="xs"
+                            />
                           </h2>
                           <p className="text-xs text-[#292524] mt-1 leading-snug line-clamp-3">
                             {city.overview}
@@ -279,26 +285,38 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
             <div className="flex-1 min-h-0 flex flex-col gap-2">
               <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto mivoka-scroll">
                 {VOIVODESHIPS.map((v, idx) => (
-                  <button
+                  <div
                     key={v.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() =>
                       onNavigate({ view: 'voivodeship', voivodeshipId: v.id })
                     }
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onNavigate({ view: 'voivodeship', voivodeshipId: v.id });
+                      }
+                    }}
                     className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm px-3 py-2 flex flex-col justify-between transition-colors cursor-pointer"
                   >
                     <div>
                       <div className="text-[10px] text-[#5C554E] tabular-nums truncate">
-                        {String(idx + 1).padStart(2, '0')} · {v.namePl}
+                        {String(idx + 1).padStart(2, '0')} · Voivodato
                       </div>
-                      <div className="font-editorial font-bold text-sm text-[#1C1917] mt-0.5 leading-snug">
-                        {v.nameIt}
+                      <div className="font-editorial font-bold text-sm text-[#1C1917] mt-0.5 leading-snug flex flex-wrap items-baseline gap-1">
+                        <span>{v.nameIt}</span>
+                        <PolishNameInline
+                          namePl={v.namePl}
+                          nameIt={v.nameIt}
+                          size="xs"
+                        />
                       </div>
                     </div>
                     <div className="text-[11px] text-[#5C554E] mt-1 truncate">
                       Capoluogo: {v.capital}
                     </div>
-                  </button>
+                  </div>
                 ))}
               </div>
               <div className="shrink-0 flex justify-end">

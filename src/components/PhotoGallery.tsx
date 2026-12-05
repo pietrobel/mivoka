@@ -313,7 +313,7 @@ export function PhotoGallery({
           onClick={() => setLightboxOpen(false)}
         >
           <div
-            className="relative max-w-5xl w-full bg-[#1C1917] text-[#FAF8F4] border border-white/15 rounded-sm overflow-hidden flex flex-col max-h-[92vh]"
+            className="relative max-w-5xl w-full bg-[#1C1917] text-[#FAF8F4] border border-white/15 rounded-sm overflow-hidden flex flex-col max-h-[92dvh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-white/15 text-xs">
@@ -331,14 +331,14 @@ export function PhotoGallery({
               </button>
             </div>
 
-            <div className="relative flex-1 bg-black flex items-center justify-center min-h-[260px] max-h-[68vh] overflow-hidden">
+            <div className="relative flex-1 bg-black flex items-center justify-center min-h-[16rem] max-h-[68dvh] overflow-hidden">
               {activeSrc && !activeFailed ? (
                 <img
                   src={activeSrc}
                   alt={activePhoto.alt}
                   referrerPolicy="no-referrer"
                   onError={() => markFailed(activePhoto.imageId)}
-                  className="max-w-full max-h-[68vh] w-auto h-auto object-contain"
+                  className="max-w-full max-h-[68dvh] w-auto h-auto object-contain"
                 />
               ) : (
                 <div className="p-8 text-center text-sm text-white/75">
