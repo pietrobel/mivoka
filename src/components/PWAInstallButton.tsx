@@ -422,15 +422,31 @@ export function PWAInstallButton({
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <a
-                    href="/mivoka-guida-da-stampare.html"
-                    download="Mivoka-Guida-Polonia-Completa.html"
-                    onClick={() => setModalOpen(false)}
-                    className="touch-target flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#1C1917] text-white hover:bg-[#3A3530] transition-colors"
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const res = await fetch('/mivoka-guida-da-stampare.html');
+                        if (!res.ok) throw new Error('download-failed');
+                        const blob = await res.blob();
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'Mivoka-Guida-Polonia-Completa.html';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+                        setModalOpen(false);
+                      } catch {
+                        window.location.assign('/mivoka-guida-da-stampare.html');
+                      }
+                    }}
+                    className="touch-target flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#1C1917] text-white hover:bg-[#3A3530] transition-colors cursor-pointer"
                   >
                     <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Scarica Guida Completa (.html)</span>
-                  </a>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

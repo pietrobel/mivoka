@@ -16,7 +16,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'prompt',
-        injectRegister: 'auto',
+        injectRegister: false,
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
@@ -68,6 +68,11 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,woff,woff2}'],
           globIgnores: ['**/mivoka-guida-da-stampare.html'],
           navigateFallback: '/index.html',
+          navigateFallbackDenylist: [
+            /^\/mivoka-guida-da-stampare\.html$/i,
+            /^\/assets\//,
+            /^\/src\/assets\//,
+          ],
           manifestTransforms: [
             async (manifestEntries) => {
               const distDir = path.resolve(rootDir, 'dist');
