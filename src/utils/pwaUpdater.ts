@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { registerSW } from 'virtual:pwa-register';
+import { COUNTRIES } from '../data/countries';
 
 export type PWAUpdateStatus =
   | 'idle'
@@ -72,8 +73,9 @@ function scheduleToastAutoHide(ms = 4500) {
 async function detectPrintableCached() {
   if (typeof window === 'undefined' || !('caches' in window)) return;
   try {
-    const match = await caches.match('/mivoka-guida-da-stampare.html');
-    if (match) {
+    const cache = await caches.open('mivoka-printable-html');
+    const keys = await cache.keys();
+    if (keys.length > 0) {
       setState({ printableCached: true });
     }
   } catch {
@@ -90,14 +92,21 @@ async function warmPrintableGuideCache() {
     return;
   }
   try {
-    const res = await fetch('/mivoka-guida-da-stampare.html', {
-      cache: 'no-cache',
-      credentials: 'same-origin',
-    });
-    if (res.ok) {
-      const cache = await caches.open('mivoka-printable-html');
-      await cache.put('/mivoka-guida-da-stampare.html', res.clone());
-      setState({ printableCached: true });
+    const cache = await caches.open('mivoka-printable-html');
+    const existingKeys = await cache.keys();
+    if (existingKeys.length === 0) return;
+
+    for (const country of COUNTRIES) {
+      const match = await cache.match(country.printableUrl);
+      if (!match) continue;
+      const res = await fetch(country.printableUrl, {
+        cache: 'no-cache',
+        credentials: 'same-origin',
+      });
+      if (res.ok) {
+        await cache.put(country.printableUrl, res.clone());
+        setState({ printableCached: true });
+      }
     }
   } catch {
     // Non-blocking warm cache
@@ -145,10 +154,29 @@ export function initPWAUpdater() {
     return;
   }
 
+  const hadControllerAtBoot = Boolean(navigator.serviceWorker.controller);
+
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloadRequested) {
       reloadRequested = false;
       window.location.reload();
+      return;
+    }
+    if (hadControllerAtBoot) {
+      try {
+        const lastReload = Number(
+          window.sessionStorage.getItem('mivoka_sw_reloaded_at') || '0'
+        );
+        if (Date.now() - lastReload > 15000) {
+          window.sessionStorage.setItem(
+            'mivoka_sw_reloaded_at',
+            String(Date.now())
+          );
+          window.location.reload();
+        }
+      } catch {
+        // Ignora errori sessionStorage
+      }
     }
   });
 
@@ -156,13 +184,11 @@ export function initPWAUpdater() {
     .then((reg) => {
       swRegistration = reg;
       setState({ offlineReady: true });
+      if (navigator.onLine) {
+        reg.update().catch(() => {});
+      }
       if (reg.waiting) {
-        setState({
-          needRefresh: true,
-          status: 'available',
-          statusMessage: 'È disponibile una nuova versione di Mivoka.',
-          toastVisible: true,
-        });
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
       void detectPrintableCached();
       void warmPrintableGuideCache();

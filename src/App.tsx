@@ -7,8 +7,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Briefcase,
   Building2,
-  Compass,
   Home,
+  Library,
   Map as MapIcon,
   RotateCw,
   X,
@@ -20,7 +20,9 @@ import { SearchModal } from './components/SearchModal';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { UpdateStatusToast } from './components/PWAUpdateButton';
 import { useTripStorage } from './hooks/useTripStorage';
+import { readUrlRequestedCountry, useGuide } from './state/guideStore';
 import { ViewRoute } from './types/guide';
+import { GuideLibraryView } from './views/GuideLibraryView';
 import { HomeView } from './views/HomeView';
 import { ExploreView } from './views/ExploreView';
 import { MapHubView } from './views/MapHubView';
@@ -39,11 +41,30 @@ import { FavoritesView, MyTripView } from './views/PersonalViews';
 import { PracticalInfoView } from './views/PracticalInfoView';
 
 export default function App() {
-  const [route, setRoute] = useState<ViewRoute>({ view: 'home' });
+  const {
+    activeCountryId,
+    activePack,
+    initializing,
+    busyCountryId,
+    progressMessage,
+    clearUrlCountry,
+  } = useGuide();
+  const [route, setRoute] = useState<ViewRoute>(() =>
+    readUrlRequestedCountry() ? { view: 'home' } : { view: 'library' }
+  );
   const [searchOpen, setSearchOpen] = useState(false);
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
   const [orientationDismissed, setOrientationDismissed] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
+  const prevCountryRef = useRef(activeCountryId);
+
+  useEffect(() => {
+    if (prevCountryRef.current !== activeCountryId) {
+      prevCountryRef.current = activeCountryId;
+      setSearchOpen(false);
+      setRoute((prev) => (prev.view === 'library' ? prev : { view: 'home' }));
+    }
+  }, [activeCountryId]);
 
   useEffect(() => {
     const checkOrientation = () => {
@@ -81,11 +102,14 @@ export default function App() {
     renameDay,
     loadItineraryIntoTrip,
     clearHistory,
-  } = useTripStorage();
+  } = useTripStorage(activeCountryId);
 
   const navigate = useCallback(
     (nextRoute: ViewRoute) => {
       setRoute(nextRoute);
+      if (nextRoute.view === 'library') {
+        clearUrlCountry();
+      }
       if (nextRoute.view === 'voivodeship') {
         recordHistory('voivodeship', nextRoute.voivodeshipId);
       } else if (nextRoute.view === 'city') {
@@ -96,12 +120,13 @@ export default function App() {
       mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [recordHistory]
+    [clearUrlCountry, recordHistory]
   );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (!activePack) return;
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape' && searchOpen) {
@@ -110,9 +135,28 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen]);
+  }, [searchOpen, activePack]);
 
   const renderMainContent = () => {
+    if (initializing) {
+      return (
+        <div className="bg-white border border-[#E2DBD0] rounded-sm p-8 text-center space-y-2">
+          <p className="font-editorial text-xl font-semibold text-[#1C1917]">
+            Apertura archivio Mivoka…
+          </p>
+          <p className="text-xs sm:text-sm text-[#5C554E]">
+            {busyCountryId && progressMessage
+              ? progressMessage
+              : 'Verifica delle guide salvate in memoria locale.'}
+          </p>
+        </div>
+      );
+    }
+
+    if (route.view === 'library' || !activePack) {
+      return <GuideLibraryView onNavigate={navigate} />;
+    }
+
     switch (route.view) {
       case 'home':
         return <HomeView onNavigate={navigate} personalTripDays={days} />;
@@ -250,6 +294,8 @@ export default function App() {
     }
   };
 
+  const showingLibrary = !initializing && (route.view === 'library' || !activePack);
+
   return (
     <div className="mivoka-viewport-shell print:h-auto print:overflow-visible flex flex-col bg-[#FAF8F4] text-[#1C1917]">
       <Header
@@ -260,7 +306,7 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {isMobilePortrait && !orientationDismissed && (
+      {isMobilePortrait && !orientationDismissed && activePack && !showingLibrary && (
         <div
           role="status"
           className="no-print shrink-0 bg-[#1C1917] text-[#FAF8F4] border-b border-[#3D3631] px-[1rem] py-[0.5rem] text-[0.75rem] flex items-center justify-between gap-[0.75rem]"
@@ -283,7 +329,7 @@ export default function App() {
       )}
 
       <div className="flex-1 min-h-0 w-full max-w-[120rem] mx-auto px-[0.75rem] sm:px-[1.5rem] xl:px-[2rem] py-[0.75rem] lg:py-[0.875rem] pb-[4.75rem] sm:pb-[1rem] lg:flex lg:items-stretch lg:gap-[1.25rem] print:block print:h-auto print:overflow-visible print:p-0">
-        <SidebarNav currentRoute={route} onNavigate={navigate} />
+        {!showingLibrary && <SidebarNav currentRoute={route} onNavigate={navigate} />}
         <main
           ref={mainRef}
           className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto mivoka-scroll print:overflow-visible print:h-auto"
@@ -294,33 +340,55 @@ export default function App() {
 
       <Footer onNavigate={navigate} />
 
-      {/* Barra inferiore compatta per smartphone con bersagli tattili >= 2.75rem */}
+      {/* Barra inferiore compatta per smartphone */}
       <nav
         aria-label="Navigazione rapida mobile"
-        className="no-print sm:hidden fixed bottom-0 inset-x-0 z-30 safe-area-bottom bg-[#FAF8F4]/95 backdrop-blur-sm border-t border-[#D8D0C3] grid grid-cols-5"
+        className={`no-print sm:hidden fixed bottom-0 inset-x-0 z-30 safe-area-bottom bg-[#FAF8F4]/95 backdrop-blur-sm border-t border-[#D8D0C3] grid ${
+          activePack ? 'grid-cols-5' : 'grid-cols-1'
+        }`}
       >
-        {[
-          { label: 'Home', route: { view: 'home' } as ViewRoute, icon: Home, active: route.view === 'home' },
-          { label: 'Mappa', route: { view: 'map' } as ViewRoute, icon: MapIcon, active: route.view === 'map' },
-          {
-            label: 'Città',
-            route: { view: 'cities' } as ViewRoute,
-            icon: Building2,
-            active: route.view === 'cities' || route.view === 'city' || route.view === 'place',
-          },
-          {
-            label: 'Esplora',
-            route: { view: 'explore' } as ViewRoute,
-            icon: Compass,
-            active: ['explore', 'voivodeships', 'voivodeship', 'unesco', 'nature', 'culture'].includes(route.view),
-          },
-          {
-            label: totalTripItems > 0 ? `Viaggio (${totalTripItems})` : 'Viaggio',
-            route: { view: 'my-trip' } as ViewRoute,
-            icon: Briefcase,
-            active: route.view === 'my-trip',
-          },
-        ].map((item) => {
+        {(activePack
+          ? [
+              {
+                label: 'Guide',
+                route: { view: 'library' } as ViewRoute,
+                icon: Library,
+                active: route.view === 'library',
+              },
+              {
+                label: 'Home',
+                route: { view: 'home' } as ViewRoute,
+                icon: Home,
+                active: route.view === 'home',
+              },
+              {
+                label: 'Mappa',
+                route: { view: 'map' } as ViewRoute,
+                icon: MapIcon,
+                active: route.view === 'map',
+              },
+              {
+                label: 'Città',
+                route: { view: 'cities' } as ViewRoute,
+                icon: Building2,
+                active: route.view === 'cities' || route.view === 'city' || route.view === 'place',
+              },
+              {
+                label: totalTripItems > 0 ? `Viaggio (${totalTripItems})` : 'Viaggio',
+                route: { view: 'my-trip' } as ViewRoute,
+                icon: Briefcase,
+                active: route.view === 'my-trip',
+              },
+            ]
+          : [
+              {
+                label: 'Libreria Guide (Polonia · Germania)',
+                route: { view: 'library' } as ViewRoute,
+                icon: Library,
+                active: true,
+              },
+            ]
+        ).map((item) => {
           const Icon = item.icon;
           return (
             <button
@@ -338,11 +406,13 @@ export default function App() {
         })}
       </nav>
 
-      <SearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={navigate}
-      />
+      {activePack && (
+        <SearchModal
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onNavigate={navigate}
+        />
+      )}
 
       <OfflineIndicator />
       <UpdateStatusToast />

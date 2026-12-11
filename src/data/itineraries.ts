@@ -17,54 +17,78 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'cracovia',
-        placeIds: ['krk-rynek-glowny', 'krk-wawel', 'krk-cattedrale-wawel', 'krk-czartoryski', 'krk-kazimierz-sinagoga'],
+        placeIds: [
+          'krk-rynek-glowny',
+          'krk-wawel',
+          'krk-cattedrale-wawel',
+          'krk-czartoryski',
+          'krk-kazimierz-sinagoga',
+        ],
         title: 'Cracovia — Capitale reale e Kazimierz',
         visitTime: '3 giorni',
         description:
-          'Rynek Główny, Basilica di Santa Maria, Collina del Wawel, quartiere ebraico di Kazimierz e Fabbrica di Schindler (con eventuale mezza giornata a Wieliczka).',
-        geographicNote: 'Piccola Polonia — punto di partenza meridionale.'
+          'Cuore monumentale della Polonia storica: dalla scacchiera del Rynek Główny con il polittico di Veit Stoss in Santa Maria fino al loggiato rinascimentale del Wawel, alle cripte reali della Cattedrale e alle sinagoghe di Kazimierz, completando la sosta con la Miniera di Wieliczka.',
+        geographicNote: 'Piccola Polonia — punto di partenza meridionale.',
       },
       {
         order: 2,
         cityId: 'breslavia',
-        placeIds: ['wro-rynek', 'wro-ratusz', 'wro-ostrow-tumski', 'wro-hala-stulecia'],
+        placeIds: ['wro-rynek', 'wro-ratusz', 'wro-gnomi-di-breslavia', 'wro-ostrow-tumski', 'wro-hala-stulecia'],
         title: 'Breslavia — La città delle dodici isole',
         visitTime: '2 giorni',
         description:
-          'Municipio gotico sul Rynek, Ostrów Tumski con i lampioni a gas, Aula Leopoldina universitaria e Sala del Centenario.',
-        geographicNote: 'Bassa Slesia — collegamento ferroviario diretto da Cracovia verso ovest.'
+          'Incontro tra eredità piasta, boema, barocca asburgica e modernismo lungo i rami dell’Oder: dalle facciate scolpite del Ratusz sul Rynek alla caccia agli gnomi in bronzo lungo Ulica Świdnicka, ai ponti e alle chiese in mattoni di Ostrów Tumski illuminati la sera dai fanali a gas, fino all’Aula Leopoldina e alla cupola di Max Berg.',
+        geographicNote: 'Bassa Slesia — collegamento ferroviario diretto da Cracovia verso ovest.',
       },
       {
         order: 3,
         cityId: 'poznan',
-        placeIds: ['poznan-stary-rynek', 'poznan-ostrow-tumski', 'poznan-fara', 'poznan-castello-reale-przemysl'],
+        placeIds: [
+          'poznan-stary-rynek',
+          'poznan-ostrow-tumski',
+          'poznan-fara',
+          'poznan-castello-reale-przemysl',
+        ],
         title: 'Poznań — Le origini dei Piast e il Rinascimento',
         visitTime: '1 giorno',
         description:
-          'Ostrów Tumski con le tombe dei primi sovrani, Stary Rynek con il Municipio rinascimentale, Fara barocca e Castello Reale sulla collina di Przemysł.',
-        geographicNote: 'Grande Polonia — sosta intermedia lungo la direttrice verso nord.'
+          'Sosta di grande densità storica tra la Cattedrale di Ostrów Tumski con le sepolture dei primi sovrani Mieszko I e Boleslao il Coraggioso, la triplice loggia rinascimentale del Municipio sul Rynek, lo sfarzo barocco romano della Fara e il belvedere del Castello Reale.',
+        geographicNote: 'Grande Polonia — sosta intermedia lungo la direttrice verso nord.',
       },
       {
         order: 4,
         cityId: 'varsavia',
-        placeIds: ['waw-stare-miasto', 'waw-castello-reale', 'waw-chiesa-sant-anna', 'waw-tomba-milite-giardino-sassone', 'waw-lazienki', 'waw-polin'],
+        placeIds: [
+          'waw-stare-miasto',
+          'waw-castello-reale',
+          'waw-chiesa-sant-anna',
+          'waw-tomba-milite-giardino-sassone',
+          'waw-lazienki',
+          'waw-polin',
+        ],
         title: 'Varsavia — La capitale ricostruita',
         visitTime: '2 giorni',
         description:
-          'Città Vecchia UNESCO, Castello Reale, Chiesa di Sant’Anna, Tomba del Milite Ignoto, Parco Łazienki Królewskie e Museo POLIN.',
-        geographicNote: 'Masovia — cuore centrale del Paese.'
+          'Racconto della distruzione e rinascita della capitale lungo la Strada Reale: la Città Vecchia UNESCO e il Castello Reale con i quadri del Canaletto, la terrazza di Sant’Anna, la Tomba del Milite Ignoto, il parco neoclassico Łazienki Królewskie e la grande narrazione del Museo POLIN.',
+        geographicNote: 'Masovia — cuore centrale del Paese.',
       },
       {
         order: 5,
         cityId: 'danzica',
-        placeIds: ['gdn-dlugi-targ', 'gdn-zuraw', 'gdn-chiesa-san-nicola-domenicani', 'gdn-santa-brigida', 'gdn-solidarnosc'],
+        placeIds: [
+          'gdn-dlugi-targ',
+          'gdn-zuraw',
+          'gdn-chiesa-san-nicola-domenicani',
+          'gdn-santa-brigida',
+          'gdn-solidarnosc',
+        ],
         title: 'Danzica — La porta sul Mar Baltico',
         visitTime: '2 giorni',
         description:
-          'Via Reale, lungofiume Motława con la Gru medievale, Basilica di San Nicola, Santa Brigida e Centro Europeo Solidarność.',
-        geographicNote: 'Pomerania — capolinea marittimo settentrionale.'
-      }
-    ]
+          'Splendore mercantile anseatico e storia del Novecento sul delta della Vistola: dall’asse monumentale di Ulica Długa e la Gru sulla Motława fino alla Basilica di Santa Maria, alla Chiesa barocca intatta di San Nicola, all’Altare d’Ambra di Santa Brigida e ai cantieri del Centro Europeo Solidarność.',
+        geographicNote: 'Pomerania — capolinea marittimo settentrionale.',
+      },
+    ],
   },
   {
     id: 'it-medievale',
@@ -82,38 +106,42 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'malbork',
-        placeIds: ['malbork-castello'],
+        placeIds: ['malbork-castello', 'malbork-museo-del-castello'],
         title: 'Castello dell’Ordine Teutonico di Malbork',
         visitTime: '1 giorno',
-        description: 'La maggiore fortezza in mattoni del Medioevo europeo lungo il fiume Nogat.',
-        geographicNote: 'Pomerania — delta della Vistola.'
+        description:
+          'Visita approfondita alla più vasta fortezza medievale in mattoni d’Europa sull’ansa del Nogat, attraversando i tre recinti concentrici fino alle volte a palma del Palazzo del Gran Maestro, al refettorio estivo e alle raccolte d’arte teutonica e ambra baltica.',
+        geographicNote: 'Pomerania — delta della Vistola.',
       },
       {
         order: 2,
         cityId: 'olsztyn',
-        placeIds: ['olsztyn-castello'],
-        title: 'Castello del Capitolo di Olsztyn',
+        placeIds: ['olsztyn-castello', 'olsztyn-lidzbark-warminski-castello'],
+        title: 'Castelli della Varmia: Olsztyn e Lidzbark Warmiński',
         visitTime: '1 giorno',
-        description: 'Fortezza vescovile gotica in mattoni rossi e memorie difensive di Niccolò Copernico.',
-        geographicNote: 'Varmia-Masuria.'
+        description:
+          'Due capolavori del gotico baltico vescovile legati indissolubilmente a Niccolò Copernico: dal Castello del Capitolo di Olsztyn con la tavola astronomica originale del 1517 alla splendida corte porticata a due ordini dei Principi-Vescovi di Lidzbark Warmiński.',
+        geographicNote: 'Varmia-Masuria.',
       },
       {
         order: 3,
         cityId: 'torun',
-        placeIds: ['torun-citta-medievale'],
-        title: 'Toruń — Città anseatica fortificata',
+        placeIds: ['torun-citta-medievale', 'torun-golub-dobrzyn-castello'],
+        title: 'Toruń — Città anseatica fortificata e Golub-Dobrzyń',
         visitTime: '1,5 giorni',
-        description: 'Cinta muraria fluviale, rovine del castello teutonico e Municipio Vecchio trecentesco.',
-        geographicNote: 'Cuiavia-Pomerania sulla Vistola.'
+        description:
+          'Cinta muraria trecentesca affacciata sulla Vistola con la Torre Pendente, rovine del primo castello teutonico sulla riva del fiume, grandi granai laterizi e sosta nella vicina rocca quadrangolare di Golub-Dobrzyń rimodellata nel Rinascimento.',
+        geographicNote: 'Cuiavia-Pomerania sulla Vistola.',
       },
       {
         order: 4,
         cityId: 'gniezno',
-        placeIds: ['gniezno-cattedrale'],
-        title: 'Gniezno — Cattedrale delle incoronazioni',
+        placeIds: ['gniezno-cattedrale', 'gniezn-gniezno-porta-di-gniezno', 'gniezno-lednica-isola-piast'],
+        title: 'Gniezno e Ostrów Lednicki — Origini dei Piast',
         visitTime: '0,5 giorni',
-        description: 'Porte bronzee romaniche del XII secolo e origini della dinastia Piast.',
-        geographicNote: 'Grande Polonia.'
+        description:
+          'Viaggio alle radici del X–XII secolo: dalle Porte bronzee romaniche della Cattedrale di Gniezno con la vita di Sant’Adalberto fino all’isola lacustre di Ostrów Lednicki con i resti del palatium ducale e dei battisteri del 966.',
+        geographicNote: 'Grande Polonia.',
       },
       {
         order: 5,
@@ -121,19 +149,21 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['krk-wawel', 'ojcow-parco-nazionale'],
         title: 'Wawel e Castelli del Giura (Pieskowa Skała)',
         visitTime: '2 giorni',
-        description: 'La sede regia di Casimiro il Grande e le rocche lungo il Sentiero dei Nidi d’Aquila.',
-        geographicNote: 'Piccola Polonia.'
+        description:
+          'La residenza regia di Casimiro il Grande sul Wawel e il celebre Sentiero dei Nidi d’Aquila tra le falesie calcaree del Giura di Cracovia-Częstochowa, toccando il castello rinascimentale-gotico di Pieskowa Skała nella verde Valle del Prądnik.',
+        geographicNote: 'Piccola Polonia.',
       },
       {
         order: 6,
         cityId: 'walbrzych',
-        placeIds: ['ksiaz-castello'],
-        title: 'Castello di Książ',
+        placeIds: ['ksiaz-castello', 'moszna-paczkow-cinta-medievale'],
+        title: 'Castello di Książ e roccaforti della Slesia',
         visitTime: '1 giorno',
-        description: 'Il grande castello dei Sudeti arroccato sulla gola boscosa del Pełcznica.',
-        geographicNote: 'Bassa Slesia.'
-      }
-    ]
+        description:
+          'Il monumentale castello dei conti von Hochberg sospeso sullo sperone boscoso della gola del Pełcznica, idealmente abbinabile sulla rotta di ritorno verso sud-est alle mura intatte a diciannove torri della vicina Paczków.',
+        geographicNote: 'Bassa Slesia e Opole.',
+      },
+    ],
   },
   {
     id: 'it-religiosa',
@@ -151,11 +181,12 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'czestochowa',
-        placeIds: ['czestochowa-jasna-gora'],
+        placeIds: ['czestochowa-jasna-gora', 'czestochowa-basilica-e-cappella-della-madonna'],
         title: 'Santuario di Jasna Góra a Częstochowa',
         visitTime: '1 giorno',
-        description: 'Il monastero paolino fortificato e la cappella della Madonna Nera.',
-        geographicNote: 'Slesia settentrionale.'
+        description:
+          'Massimo santuario mariano e luogo simbolo dell’identità polacca: bastioni fortificati seicenteschi del monastero paolino, la Cappella della Madonna Nera con lo svelamento dell’Icona, la Sala dei Cavalieri e la collezione storica degli ex voto.',
+        geographicNote: 'Slesia settentrionale.',
       },
       {
         order: 2,
@@ -170,26 +201,33 @@ export const ITINERARIES: Itinerary[] = [
         ],
         title: 'Cattedrale del Wawel, Basilica Mariacka e Chiese Mendicanti di Cracovia',
         visitTime: '1,5 giorni',
-        description: 'Le grandi chiese reali e borghesi di Cracovia con l’altare di Veit Stoss e i grandi complessi dei Francescani, Domenicani e Bernardini.',
-        geographicNote: 'Piccola Polonia.'
+        description:
+          'Sintesi dell’arte sacra cracoviana: dalle tombe reali nella Cattedrale del Wawel e dall’altare gotico di Veit Stoss fino alle vetrate floreali di Wyspiański nei Francescani, ai chiostri dei Domenicani e alla «Danza Macabra» dei Bernardini.',
+        geographicNote: 'Piccola Polonia.',
       },
       {
         order: 3,
         cityId: 'tarnow',
-        placeIds: ['kalwaria-zebrzydowska', 'malopolska-chiese-legno'],
+        placeIds: [
+          'kalwaria-zebrzydowska',
+          'malopolska-chiese-legno',
+          'tarnow-biecz-citta-regia',
+        ],
         title: 'Kalwaria Zebrzydowska e Chiese gotiche in legno',
         visitTime: '1,5 giorni',
-        description: 'Il parco sacro manierista e le chiese lignee trecentesche e quattrocentesche UNESCO.',
-        geographicNote: 'Piccola Polonia meridionale.'
+        description:
+          'Il grande complesso manierista e parco di pellegrinaggio dei Bernardini tra le colline di Kalwaria seguito dalle chiese rurali medievali in legno di larice e abete di Dębno, Sękowa, Binarowa e Lipnica Murowana con preziose policromie a tempera.',
+        geographicNote: 'Piccola Polonia meridionale.',
       },
       {
         order: 4,
         cityId: 'swidnica',
-        placeIds: ['swidnica-chiesa-pace'],
+        placeIds: ['swidnica-chiesa-pace', 'jawor-chiesa-della-pace'],
         title: 'Chiese della Pace di Świdnica e Jawor',
         visitTime: '1 giorno',
-        description: 'I monumentali templi luterani seicenteschi in legno, argilla e paglia.',
-        geographicNote: 'Bassa Slesia.'
+        description:
+          'I monumentali templi evangelici luterani del Seicento eretti in solo legno, paglia e argilla dopo la Pace di Vestfalia, dove sotto l’esterno a graticcio si svelano spettacolari gallerie barocche dipinte su tre e quattro ordini.',
+        geographicNote: 'Bassa Slesia.',
       },
       {
         order: 5,
@@ -197,10 +235,11 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['tykocin-sinagoga'],
         title: 'Grande Sinagoga di Tykocin e Podlachia multiconfessionale',
         visitTime: '1 giorno',
-        description: 'La grande sinagoga seicentesca e il contesto cristiano-ortodosso-tataro orientale.',
-        geographicNote: 'Podlachia.'
-      }
-    ]
+        description:
+          'La Grande Sinagoga barocca del 1642 affrescata con preghiere in aramaico ed ebraico nell’antico shtetl sul Narew, punto d’accesso alle moschee tatare di Kruszyniany e ai monasteri ortodossi e cattolici della frontiera orientale.',
+        geographicNote: 'Podlachia.',
+      },
+    ],
   },
   {
     id: 'it-arte-architettura',
@@ -212,35 +251,37 @@ export const ITINERARIES: Itinerary[] = [
     bestSeason: 'Tutto l’anno.',
     transportNotes:
       'Ottimi collegamenti ferroviari su tutte le città toccate; Zamość raggiungibile con autobus rapido da Lublino.',
-    alternatives:
-      'Focus est-sud (5 giorni): Varsavia – Lublino – Zamość – Cracovia.',
+    alternatives: 'Focus est-sud (5 giorni): Varsavia – Lublino – Zamość – Cracovia.',
     stops: [
       {
         order: 1,
         cityId: 'varsavia',
-        placeIds: ['waw-castello-reale', 'waw-wilanow'],
+        placeIds: ['waw-castello-reale', 'waw-wilanow', 'waw-chiesa-sant-anna'],
         title: 'Varsavia: Neoclassicismo e Barocco di Wilanów',
         visitTime: '1,5 giorni',
-        description: 'Gli appartamenti illuministi del Castello Reale (Sala del Canaletto) e la villa di Sobieski.',
-        geographicNote: 'Masovia.'
+        description:
+          'Confronto fra la regia sfarzosa e simbolica barocca di re Giovanni III Sobieski a Palazzo Wilanów e la raffinatezza illuminista degli appartamenti di Stanislao Augusto al Castello Reale con la Sala di Canaletto e la facciata palladiana di Sant’Anna.',
+        geographicNote: 'Masovia.',
       },
       {
         order: 2,
         cityId: 'lublino',
-        placeIds: ['lublino-castello-trinita'],
+        placeIds: ['lublino-castello-trinita', 'lublino-basilica-domenicani'],
         title: 'Lublino: Rinascimento autoctono e affreschi del 1418',
         visitTime: '1 giorno',
-        description: 'La fusione gotico-ortodossa nella Cappella della Santissima Trinità.',
-        geographicNote: 'Voivodato di Lublino.'
+        description:
+          'Straordinaria fusione di mondo latino e bizantino negli affreschi ruteni del 1418 della Cappella della Santissima Trinità al Castello, seguita dalle volte a reticoli di stucco bianco del Rinascimento lublinese nella Basilica dei Domenicani.',
+        geographicNote: 'Voivodato di Lublino.',
       },
       {
         order: 3,
         cityId: 'zamosc',
-        placeIds: ['zamosc-citta-ideale'],
+        placeIds: ['zamosc-citta-ideale', 'zamosc-chiesa-francescani'],
         title: 'Zamość: la città ideale di Bernardo Morando',
         visitTime: '1 giorno',
-        description: 'Piazza porticata cinquecentesca, case armene e bastioni.',
-        geographicNote: 'Voivodato di Lublino.'
+        description:
+          'Unico esempio integro di urbanistica rinascimentale italiana applicata a un’intera nuova città dell’Europa orientale: dalla geometrica piazza del Rynek Wielki con le case armene e il Municipio alla cupola barocca ricostruita dei Francescani.',
+        geographicNote: 'Voivodato di Lublino.',
       },
       {
         order: 4,
@@ -248,28 +289,39 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['lancut-castello'],
         title: 'Castello di Łańcut: residenza principesca sette-ottocentesca',
         visitTime: '0,5 giorni',
-        description: 'Interni neoclassici e teatro di corte dei Lubomirski e Potocki.',
-        geographicNote: 'Precarpazia.'
+        description:
+          'Una delle residenze aristocratiche meglio conservate della Polonia: saloni neoclassici e rococò dei principi Lubomirski e Potocki arredati con opere d’arte originali, teatro di corte, biblioteca storica e celebre scuderia di carrozze d’epoca.',
+        geographicNote: 'Precarpazia.',
       },
       {
         order: 5,
         cityId: 'lodz',
-        placeIds: ['lodz-manufaktura-piotrkowska'],
-        title: 'Łódź: Archeologia industriale e avanguardia al Museo ms2',
+        placeIds: [
+          'lodz-manufaktura-piotrkowska',
+          'lodz-palazzo-poznanski',
+          'lodz-ec1-scienza-cultura',
+        ],
+        title: 'Łódź: Archeologia industriale, Palazzo Poznański ed EC1',
         visitTime: '1,5 giorni',
-        description: 'Fabbriche tessili ottocentesche e storica collezione d’arte moderna.',
-        geographicNote: 'Voivodato di Łódź.'
+        description:
+          'La "Manchester polacca" tra grandi cattedrali industriali in mattoni rossi convertite in poli culturali (Manufaktura ed ex centrale elettrica EC1), gli sfarzosi saloni eclettici di Palazzo Poznański e la storica collezione d’avanguardia di ms2.',
+        geographicNote: 'Voivodato di Łódź.',
       },
       {
         order: 6,
         cityId: 'breslavia',
-        placeIds: ['wro-aula-leopoldina', 'wro-hala-stulecia'],
+        placeIds: [
+          'wro-aula-leopoldina',
+          'wro-hala-stulecia',
+          'wro-chiesa-san-bernardino-museo-architettura',
+        ],
         title: 'Breslavia: Barocco gesuitico e cemento armato di Max Berg',
         visitTime: '2 giorni',
-        description: 'L’Aula Leopoldina e la rivoluzionaria cupola della Sala del Centenario.',
-        geographicNote: 'Bassa Slesia.'
-      }
-    ]
+        description:
+          'Dalla meraviglia illusionistica dell’Aula Leopoldina nell’Università e dal Museo dell’Architettura nei chiostri di San Bernardino fino al salto rivoluzionario del XX secolo rappresentato dalla cupola a nervature in cemento della Sala del Centenario.',
+        geographicNote: 'Bassa Slesia.',
+      },
+    ],
   },
   {
     id: 'it-unesco',
@@ -290,17 +342,19 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['krk-rynek-glowny', 'krk-wawel', 'krk-cattedrale-wawel'],
         title: 'Centro Storico di Cracovia (1978)',
         visitTime: '2 giorni',
-        description: 'Tra i primi dodici siti iscritti nella Lista del Patrimonio Mondiale.',
-        geographicNote: 'Piccola Polonia.'
+        description:
+          'Tra i primi dodici siti iscritti nella Lista del Patrimonio Mondiale: tre poli complementari — il cuore mercantile del Rynek, la cittadella regia del Wawel e il quartiere ebraico di Kazimierz — conservati senza ferite belliche moderne.',
+        geographicNote: 'Piccola Polonia.',
       },
       {
         order: 2,
         cityId: 'wieliczka',
-        placeIds: ['wieliczka-miniera'],
-        title: 'Miniera di Sale di Wieliczka (1978)',
+        placeIds: ['wieliczka-miniera', 'wielic-cappella-di-santa-kinga', 'wielic-miniera-di-sale-di-bochnia'],
+        title: 'Miniere di Sale di Wieliczka e Bochnia (1978 / 2013)',
         visitTime: '0,5 giorni',
-        description: 'Le gallerie e le cappelle scolpite nel salgemma.',
-        geographicNote: 'Piccola Polonia.'
+        description:
+          'Un mondo ipogeo lavorato dal Medioevo fino a oltre trecento metri di profondità, culminante nella monumentale Cappella di Santa Kinga, nei laghi sotterranei salati e nelle gallerie storiche della vicina miniera sorella di Bochnia.',
+        geographicNote: 'Piccola Polonia.',
       },
       {
         order: 3,
@@ -308,53 +362,59 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['auschwitz-memoriale'],
         title: 'Auschwitz-Birkenau (1979)',
         visitTime: '0,5 giorni',
-        description: 'Luogo commemorativo universale della Shoah.',
-        geographicNote: 'Piccola Polonia.'
+        description:
+          'Luogo commemorativo universale della Shoah e dei crimini nazionalsocialisti, con percorso guidato tra i blocchi in mattoni di Auschwitz I e l’estesa area ferroviaria e delle baracche di Auschwitz II-Birkenau.',
+        geographicNote: 'Piccola Polonia.',
       },
       {
         order: 4,
         cityId: 'krzemionki',
-        placeIds: ['krzemionki-miniere'],
+        placeIds: ['krzemionki-miniere', 'krzemi-krzemionki-museo-archeologico'],
         title: 'Miniere preistoriche di Krzemionki (2019)',
         visitTime: '0,5 giorni',
-        description: 'Pozzi neolitici di selce rigata nel Voivodato di Santacroce.',
-        geographicNote: 'Santacroce.'
+        description:
+          'Eccezionale percorso archeologico sotterraneo e villaggio sperimentale tra migliaia di pozzi neolitici ed eneolitici risalenti al IV–II millennio a.C., dove si estraeva la pregiata selce rigata di Santacroce.',
+        geographicNote: 'Santacroce.',
       },
       {
         order: 5,
         cityId: 'zamosc',
-        placeIds: ['zamosc-citta-ideale'],
+        placeIds: ['zamosc-citta-ideale', 'zamosc-chiesa-francescani'],
         title: 'Città Vecchia di Zamość (1992)',
         visitTime: '1 giorno',
-        description: 'Città ideale rinascimentale.',
-        geographicNote: 'Voivodato di Lublino.'
+        description:
+          'La città ideale rinascimentale progettata nel 1580 dall’architetto padovano Bernardo Morando: disegno pentagonale bastionato, Rynek porticato con le case armene e grande chiesa conventuale dei Francescani dalla cupola ricostruita.',
+        geographicNote: 'Voivodato di Lublino.',
       },
       {
         order: 6,
         cityId: 'bialowieza',
-        placeIds: ['bialowieza-foresta'],
+        placeIds: ['bialowieza-foresta', 'bialow-bialowieza-parco-nazionale'],
         title: 'Foresta di Białowieża (1979)',
         visitTime: '2 giorni',
-        description: 'Foresta vergine di pianura e bisonti europei.',
-        geographicNote: 'Podlachia.'
+        description:
+          'L’ultima grande foresta vergine mista delle pianure europee, accessibile con guida nella Riserva Integrale tra alberi plurisecolari e habitat naturale del bisonte europeo.',
+        geographicNote: 'Podlachia.',
       },
       {
         order: 7,
         cityId: 'varsavia',
-        placeIds: ['waw-stare-miasto'],
+        placeIds: ['waw-stare-miasto', 'waw-castello-reale'],
         title: 'Centro Storico di Varsavia (1980)',
         visitTime: '1,5 giorni',
-        description: 'Ricostruzione postbellica della Città Vecchia.',
-        geographicNote: 'Masovia.'
+        description:
+          'Il celebre esempio mondiale di ricostruzione filologica postbellica, capace di ridare vita alla Città Vecchia, alle mura del Barbacane e agli interni del Castello Reale polverizzati nel 1944.',
+        geographicNote: 'Masovia.',
       },
       {
         order: 8,
         cityId: 'torun',
-        placeIds: ['torun-citta-medievale'],
+        placeIds: ['torun-citta-medievale', 'torun-torun-casa-di-copernico'],
         title: 'Città Medievale di Toruń (1997)',
         visitTime: '1 giorno',
-        description: 'Architettura gotica anseatica in mattoni.',
-        geographicNote: 'Cuiavia-Pomerania.'
+        description:
+          'Gioiello intatto del gotico baltico in mattoni sulla riva destra della Vistola: cinta muraria medievale, grandioso Municipio Vecchio, chiese mendicanti e cattedrale e memorie natali di Niccolò Copernico.',
+        geographicNote: 'Cuiavia-Pomerania.',
       },
       {
         order: 9,
@@ -362,19 +422,21 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['malbork-castello'],
         title: 'Castello Teutonico di Malbork (1997)',
         visitTime: '1 giorno',
-        description: 'La grande fortezza sul Nogat.',
-        geographicNote: 'Pomerania.'
+        description:
+          'L’imponente cittadella in laterizio rosso sul fiume Nogat, già capitale dello Stato monastico dell’Ordine Teutonico e massima espressione della fortificazione medievale dell’Europa nord-orientale.',
+        geographicNote: 'Pomerania.',
       },
       {
         order: 10,
         cityId: 'swidnica',
-        placeIds: ['swidnica-chiesa-pace'],
+        placeIds: ['swidnica-chiesa-pace', 'jawor-chiesa-della-pace', 'wro-hala-stulecia'],
         title: 'Chiese della Pace (2001) e Sala del Centenario (2006)',
         visitTime: '2 giorni',
-        description: 'Świdnica e Breslavia in Bassa Slesia.',
-        geographicNote: 'Bassa Slesia.'
-      }
-    ]
+        description:
+          'Doppio volo tra ingegneria storica e moderna in Bassa Slesia: gli audaci edifici sacri seicenteschi in legno e argilla di Świdnica e Jawor seguiti dalla cupola monumentale novecentesca di Max Berg a Breslavia.',
+        geographicNote: 'Bassa Slesia.',
+      },
+    ],
   },
   {
     id: 'it-natura-parchi',
@@ -386,8 +448,7 @@ export const ITINERARIES: Itinerary[] = [
     bestSeason: 'Maggio – Giugno (migrazioni e fioriture) e Settembre – Ottobre (colori autunnali).',
     transportNotes:
       'Richiede spostamenti combinati o noleggio auto per collegare agevolmente i centri visita dei parchi nazionali.',
-    alternatives:
-      'Circuito nord-orientale di 5 giorni: Varsavia/Kampinos – Biebrza – Białowieża.',
+    alternatives: 'Circuito nord-orientale di 5 giorni: Varsavia/Kampinos – Biebrza – Białowieża.',
     stops: [
       {
         order: 1,
@@ -395,8 +456,9 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['kampinos-parco'],
         title: 'Parco Nazionale di Kampinos',
         visitTime: '1 giorno',
-        description: 'Dune sabbiose boscose e habitat delle alci alle porte di Varsavia.',
-        geographicNote: 'Masovia.'
+        description:
+          'Riserva della Biosfera UNESCO subito a nord-ovest di Varsavia, caratterizzata da lunghe fasce di dune sabbiose continentali ricoperte da pinete alternate a torbiere abitate da alci, castori e linci.',
+        geographicNote: 'Masovia.',
       },
       {
         order: 2,
@@ -404,17 +466,19 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['biebrza-parco'],
         title: 'Parco Nazionale della Biebrza',
         visitTime: '2 giorni',
-        description: 'Torbiere, passerelle sulle zone umide, osservazione di alci e uccelli migratori.',
-        geographicNote: 'Podlachia settentrionale.'
+        description:
+          'Il più grande parco nazionale della Polonia, con chilometri di passerelle in legno sospese sopra le torbiere naturali del fiume Biebrza, santuario europeo delle alci selvatiche e di oltre 270 specie di uccelli.',
+        geographicNote: 'Podlachia settentrionale.',
       },
       {
         order: 3,
         cityId: 'bialowieza',
-        placeIds: ['bialowieza-foresta'],
+        placeIds: ['bialowieza-foresta', 'bialow-bialowieza-parco-nazionale'],
         title: 'Parco Nazionale di Białowieża',
         visitTime: '2 giorni',
-        description: 'Ingresso guidato nella Riserva Integrale della foresta vergine e bisonti europei.',
-        geographicNote: 'Podlachia orientale.'
+        description:
+          'Ingresso guidato nella Riserva Integrale della foresta vergine di pianura tra querce, tigli e frassini secolari, integrato da uscite all’alba nei prati attorno al villaggio per avvistare il bisonte europeo in libertà.',
+        geographicNote: 'Podlachia orientale.',
       },
       {
         order: 4,
@@ -422,19 +486,21 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['slowinski-parco'],
         title: 'Parco Nazionale di Słowiński',
         visitTime: '1,5 giorni',
-        description: 'Le spettacolari dune mobili sul Mar Baltico tra Łeba e i laghi costieri.',
-        geographicNote: 'Pomerania.'
+        description:
+          'Paesaggio anfibio unico sul Mar Baltico dove colline di sabbia bianchissima sospinte dai venti occidentali avanzano fino a dieci metri l’anno sommergendo le antiche pinete costiere tra il mare e il grande lago Łebsko.',
+        geographicNote: 'Pomerania.',
       },
       {
         order: 5,
         cityId: 'wolin-swinoujscie',
-        placeIds: ['wolin-parco-nazionale'],
+        placeIds: ['wolin-parco-nazionale', 'wolin-miedzyzdroje-lago-turkusowe'],
         title: 'Parco Nazionale di Wolin',
         visitTime: '1,5 giorni',
-        description: 'Falesie baltiche di 90 metri e lago turchese sull’isola di Wolin.',
-        geographicNote: 'Pomerania Occidentale.'
-      }
-    ]
+        description:
+          'Falesie moreniche e cretacee fino a 95 metri a picco sul Mar Baltico, riserva dei bisonti nei boschi litoranei, il celebre Lago Turchese dalle acque smeraldine e il singolare delta inverso dello Świna.',
+        geographicNote: 'Pomerania Occidentale.',
+      },
+    ],
   },
   {
     id: 'it-masuria',
@@ -446,37 +512,43 @@ export const ITINERARIES: Itinerary[] = [
     bestSeason: 'Giugno – Settembre.',
     transportNotes:
       'Automobili o collegamenti ferroviari lungo la linea Olsztyn – Kętrzyn – Giżycko, integrati in estate dai battelli lacustri.',
-    alternatives:
-      'Base fissa tra Olsztyn e Mikołajki per escursioni giornaliere.',
+    alternatives: 'Base fissa tra Olsztyn e Mikołajki per escursioni giornaliere.',
     stops: [
       {
         order: 1,
         cityId: 'frombork',
-        placeIds: ['frombork-cattedrale'],
+        placeIds: ['frombork-cattedrale', 'frombork-torre-copernico-ospedale'],
         title: 'Frombork — Collina della Cattedrale',
         visitTime: '1 giorno',
-        description: 'Osservatorio e tomba di Niccolò Copernico affacciati sulla Laguna della Vistola.',
-        geographicNote: 'Varmia settentrionale.'
+        description:
+          'Cittadella capitolare gotica fortificata affacciata sulla Laguna della Vistola, dove Niccolò Copernico visse trent’anni scrivendo il «De revolutionibus» e dove oggi riposa nella cattedrale accanto al Museo, alla Torre astronomica e all’antico Ospedale di Santo Spirito.',
+        geographicNote: 'Varmia settentrionale.',
       },
       {
         order: 2,
         cityId: 'olsztyn',
-        placeIds: ['olsztyn-castello'],
-        title: 'Olsztyn — Castello del Capitolo e laghi urbani',
+        placeIds: ['olsztyn-castello', 'olsztyn-lidzbark-warminski-castello', 'olsztyn-reszel-borgo-castello'],
+        title: 'Olsztyn — Castello del Capitolo, Lidzbark e Reszel',
         visitTime: '1 giorno',
-        description: 'La tavola astronomica di Copernico e il centro sul fiume Łyna.',
-        geographicNote: 'Varmia centrale.'
+        description:
+          'Percorso nel cuore della Varmia storica tra il Castello di Olsztyn (con la tavola astronomica tracciata da Copernico nel 1517), la solenne corte vescovile di Lidzbark Warmiński e il borgo medievale murato di Reszel.',
+        geographicNote: 'Varmia centrale.',
       },
       {
         order: 3,
         cityId: 'masuria-laghi',
-        placeIds: ['masuria-grandi-laghi'],
+        placeIds: [
+          'masuria-grandi-laghi',
+          'masuria-gizycko-ponte-rotante',
+          'masuria-ketrzyn-castello',
+        ],
         title: 'Mikołajki, Riserva Łuknajno, Giżycko e Wilczy Szaniec',
         visitTime: '3 giorni',
-        description: 'Kayak sulla Krutynia, vela su Śniardwy e Niegocin, cigni reali a Łuknajno e bunker nella foresta di Gierłoż.',
-        geographicNote: 'Masuria orientale.'
-      }
-    ]
+        description:
+          'Immersione nei Grandi Laghi Masuri tra uscite in barca a vela su Śniardwy e Niegocin, discese in kayak lungo il fiume Krutynia, osservazione dei cigni reali a Łuknajno, il ponte girevole manuale di Giżycko e i bunker storici di Gierłoż.',
+        geographicNote: 'Masuria orientale.',
+      },
+    ],
   },
   {
     id: 'it-montagne',
@@ -488,17 +560,17 @@ export const ITINERARIES: Itinerary[] = [
     bestSeason: 'Giugno – Ottobre (per i sentieri in cresta privi di neve).',
     transportNotes:
       'Collegamenti ferroviari tra Jelenia Góra, Breslavia e Cracovia, poi autobus verso Zakopane e verso Sanok/Ustrzyki.',
-    alternatives:
-      'Scegliere un singolo settore montano (es. 4 giorni tra Zakopane/Tatra e Parco di Ojców).',
+    alternatives: 'Scegliere un singolo settore montano (es. 4 giorni tra Zakopane/Tatra e Parco di Ojców).',
     stops: [
       {
         order: 1,
         cityId: 'jelenia-gora',
-        placeIds: ['karkonosze-parco'],
+        placeIds: ['karkonosze-parco', 'zgorze-rudawy-janowickie-castello-di-bolczow'],
         title: 'Monti dei Giganti (Karkonosze) e Chiesa Wang',
         visitTime: '2,5 giorni',
-        description: 'Circhi glaciali di Śnieżne Kotły, lago Mały Staw, Śnieżka e stavkirke norvegese.',
-        geographicNote: 'Bassa Slesia — Sudeti occidentali.'
+        description:
+          'Escursioni lungo i grandi circhi glaciali granitici di Śnieżne Kotły e Mały Staw fino alla piramide sommitale dello Śnieżka (1.603 m), abbinate alla visita alla stavkirke norvegese Wang di Karpacz e ai torrioni delle Rudawy Janowickie.',
+        geographicNote: 'Bassa Slesia — Sudeti occidentali.',
       },
       {
         order: 2,
@@ -506,19 +578,21 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['tatra-morskie-oko', 'zakopane-stile-legno'],
         title: 'Monti Tatra e Zakopane',
         visitTime: '3 giorni',
-        description: 'Lago Morskie Oko, valli alpine granitiche e architettura lignea montanara.',
-        geographicNote: 'Piccola Polonia — Alti Carpazi.'
+        description:
+          'Le pareti dolomitiche e granitiche più elevate della Polonia attorno al celebre lago glaciale Morskie Oko e alla Valle dei Cinque Laghi, completate dalla scoperta dell’architettura montana di Stanisław Witkiewicz tra Villa Koliba e la cappella di Jaszczurówka.',
+        geographicNote: 'Piccola Polonia — Alti Carpazi.',
       },
       {
         order: 3,
         cityId: 'bieszczady-sanok',
-        placeIds: ['bieszczady-parco', 'carpazi-tserkvas'],
+        placeIds: ['bieszczady-parco', 'bieszc-bieszczady-tarnica', 'carpazi-tserkvas'],
         title: 'Monti Bieszczady e Chiese dei Carpazi',
         visitTime: '3 giorni',
-        description: 'Traversate panoramiche su Połonina Wetlińska, faggete primarie UNESCO e chiese lignee orientali.',
-        geographicNote: 'Precarpazia — Carpazi Orientali.'
-      }
-    ]
+        description:
+          'Traversate aperte e silenziose lungo i pascoli d’alta quota di Połonina Wetlińska fino alla vetta del Tarnica (1.346 m) attraverso faggete primordiali UNESCO e isolate chiese lignee orientali delle valli dei Carpazi.',
+        geographicNote: 'Precarpazia — Carpazi Orientali.',
+      },
+    ],
   },
   {
     id: 'it-costa-baltica',
@@ -536,29 +610,32 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'stettino',
-        placeIds: ['stettino-castello-filarmonica'],
+        placeIds: ['stettino-castello-filarmonica', 'stettino-filarmonica'],
         title: 'Stettino — Porto sull’Oder e Filarmonica',
         visitTime: '1,5 giorni',
-        description: 'Castello dei Greifen, terrazze di Wały Chrobrego e architettura contemporanea.',
-        geographicNote: 'Pomerania Occidentale.'
+        description:
+          'Grande porto fluviale-marittimo d’apertura lungo il delta dell’Oder: dalle sale rinascimentali del Castello dei Duchi di Pomerania e dalle monumentali terrazze di Wały Chrobrego fino all’architettura glaciale contemporanea della Filarmonica.',
+        geographicNote: 'Pomerania Occidentale.',
       },
       {
         order: 2,
         cityId: 'wolin-swinoujscie',
-        placeIds: ['wolin-parco-nazionale'],
+        placeIds: ['wolin-parco-nazionale', 'wolin-museo-vichingo'],
         title: 'Isola di Wolin e Świnoujście',
         visitTime: '1,5 giorni',
-        description: 'Falesie baltiche, Lago Turchese e il più alto faro della costa polacca.',
-        geographicNote: 'Pomerania Occidentale.'
+        description:
+          'Incontro tra natura marina e memorie vichinghe e slave alle bocche dell’Oder: dalle falesie boscose del Parco Nazionale di Wolin al villaggio storico altomedievale di Jomsborg e al faro ottocentesco più alto del Mar Baltico polacco.',
+        geographicNote: 'Pomerania Occidentale.',
       },
       {
         order: 3,
         cityId: 'kolobrzeg',
-        placeIds: ['kolobrzeg-faro-cattedrale'],
+        placeIds: ['kolobrzeg-faro-cattedrale', 'kolobrzeg-cattedrale'],
         title: 'Kołobrzeg — Concattedrale e Faro',
         visitTime: '1 giorno',
-        description: 'Sosta storica e termale lungo il litorale.',
-        geographicNote: 'Pomerania Occidentale.'
+        description:
+          'Antica città anseatica del sale e stazione climatica marittima: la mole laterizia a cinque navate della Concattedrale gotica con lo storico lampadario bronzeo cinquecentesco, il faro ottagonale sul forte portuale e il parco litoraneo.',
+        geographicNote: 'Pomerania Occidentale.',
       },
       {
         order: 4,
@@ -566,19 +643,26 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['slowinski-parco'],
         title: 'Parco Nazionale di Słowiński (Łeba)',
         visitTime: '1 giorno',
-        description: 'Camminata sulle dune mobili tra il Baltico e il lago Łebsko.',
-        geographicNote: 'Pomerania.'
+        description:
+          'Camminata spettacolare sulle creste di sabbia dorata e candida della Wydma Łącka tra la riva battuta dal Baltico e le acque calme del lago costiero Łebsko, con salita sui belvederi lungo i cordoni dunali.',
+        geographicNote: 'Pomerania.',
       },
       {
         order: 5,
         cityId: 'danzica',
-        placeIds: ['gdn-dlugi-targ', 'gdn-zuraw', 'sopot-molo-gdynia'],
+        placeIds: [
+          'gdn-dlugi-targ',
+          'gdn-zuraw',
+          'gdn-chiesa-ss-trinita-francescani',
+          'sopot-molo-gdynia',
+        ],
         title: 'Tripla Città: Gdynia, Sopot e Danzica',
         visitTime: '2 giorni',
-        description: 'Molo di Sopot, modernismo di Gdynia, città anseatica di Danzica e Cattedrale di Oliwa.',
-        geographicNote: 'Pomerania — Golfo di Danzica.'
-      }
-    ]
+        description:
+          'Conclusione sul Golfo di Danzica unendo tre anime urbane complementari: l’architettura bianca razionalista del porto di Gdynia, il molo ligneo Belle Époque di Sopot e lo splendore anseatico di Danzica fino alla Cattedrale d’Oliwa.',
+        geographicNote: 'Pomerania — Golfo di Danzica.',
+      },
+    ],
   },
   {
     id: 'it-ebraica',
@@ -590,8 +674,7 @@ export const ITINERARIES: Itinerary[] = [
     bestSeason: 'Tutto l’anno (ricordando la chiusura delle sinagoghe il sabato / Shabbat).',
     transportNotes:
       'Varsavia, Cracovia, Lublino e Breslavia sono ottimamente collegate in treno; Tykocin richiede autobus regionale o auto da Białystok.',
-    alternatives:
-      'Asse classico in 4 giorni: Varsavia (POLIN) – Cracovia (Kazimierz) – Oświęcim.',
+    alternatives: 'Asse classico in 4 giorni: Varsavia (POLIN) – Cracovia (Kazimierz) – Oświęcim.',
     stops: [
       {
         order: 1,
@@ -599,8 +682,9 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['waw-polin'],
         title: 'Varsavia — Museo POLIN e area del Ghetto',
         visitTime: '1,5 giorni',
-        description: 'Mille anni di storia ebraica polacca, Monumento agli Eroi del Ghetto, Umschlagplatz e Cimitero di Okopowa.',
-        geographicNote: 'Masovia.'
+        description:
+          'Partenza dal pluripremiato Museo POLIN di Storia degli Ebrei Polacchi nel cuore di Muranów, proseguendo a piedi tra il Monumento agli Eroi del Ghetto, i resti del muro di via Sienna, il Memoriale di Umschlagplatz e lo storico Cimitero Ebraico di ul. Okopowa.',
+        geographicNote: 'Masovia.',
       },
       {
         order: 2,
@@ -608,26 +692,29 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['tykocin-sinagoga'],
         title: 'Tykocin — Grande Sinagoga dello Shtetl',
         visitTime: '1 giorno',
-        description: 'Sinagoga barocca del 1642 e quartiere storico lungo il fiume Narew.',
-        geographicNote: 'Podlachia.'
+        description:
+          'Visita all’antica cittadina sul Narew che conserva il volto originario dello shtetl polacco attorno alla Grande Sinagoga barocca del 1642 con bima centrale a quattro pilastri, volte affrescate e il museo annesso della Casa Talmudica.',
+        geographicNote: 'Podlachia.',
       },
       {
         order: 3,
         cityId: 'lublino',
-        placeIds: ['lublino-castello-trinita', 'lublino-majdanek'],
+        placeIds: ['lublino-castello-trinita', 'lublino-majdanek', 'zamosc-zamosc-sinagoga'],
         title: 'Lublino e Zamość',
         visitTime: '1,5 giorni',
-        description: 'Porta Grodzka, memoria della Yeshiva dei Saggi, Majdanek e la Sinagoga rinascimentale di Zamość.',
-        geographicNote: 'Voivodato di Lublino.'
+        description:
+          'La storica «Gerusalemme del Regno di Polonia» tra il Centro Porta Grodzka – Teatro NN sulla soglia del quartiere ebraico scomparso, la Yeshiva dei Saggi di Lublino, il memoriale di Majdanek e la Sinagoga tardorinascimentale di Zamość.',
+        geographicNote: 'Voivodato di Lublino.',
       },
       {
         order: 4,
         cityId: 'cracovia',
-        placeIds: ['krk-kazimierz-sinagoga', 'krk-fabbrica-schindler'],
+        placeIds: ['krk-kazimierz-sinagoga', 'krk-remuh', 'krk-fabbrica-schindler'],
         title: 'Cracovia — Kazimierz e Podgórze',
         visitTime: '2 giorni',
-        description: 'Sinagoga Vecchia, Sinagoga e Cimitero Rema, Piazza degli Eroi del Ghetto e Fabbrica di Schindler.',
-        geographicNote: 'Piccola Polonia.'
+        description:
+          'L’insieme sinagogale più intatto dell’Europa centrale tra la Sinagoga Vecchia, la Sinagoga e l’antico cimitero cinquecentesco Remuh e la Sinagoga Tempel, seguito al di là della Vistola da Piazza degli Eroi del Ghetto e dalla Fabbrica di Oskar Schindler.',
+        geographicNote: 'Piccola Polonia.',
       },
       {
         order: 5,
@@ -635,10 +722,11 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['wro-quattro-templi'],
         title: 'Breslavia — Sinagoga della Cicogna Bianca',
         visitTime: '1 giorno',
-        description: 'Il Quartiere dei Quattro Templi e il confronto multiconfessionale in Bassa Slesia.',
-        geographicNote: 'Bassa Slesia.'
-      }
-    ]
+        description:
+          'Passeggiata nel singolare Quartiere dei Quattro Templi dove sinagoga neoclassica della Cicogna Bianca (1829), chiesa cattolica, tempio evangelico e cattedrale ortodossa coesistono a poche decine di metri l’uno dall’altro.',
+        geographicNote: 'Bassa Slesia.',
+      },
+    ],
   },
   {
     id: 'it-memoria',
@@ -656,20 +744,27 @@ export const ITINERARIES: Itinerary[] = [
       {
         order: 1,
         cityId: 'danzica',
-        placeIds: ['gdn-westerplatte', 'gdn-solidarnosc'],
-        title: 'Danzica — Westerplatte e Centro Europeo Solidarność',
+        placeIds: ['gdn-westerplatte', 'gdn-solidarnosc', 'gdn-santa-brigida'],
+        title: 'Danzica — Westerplatte, ECS e Basilica di Santa Brigida',
         visitTime: '2 giorni',
-        description: 'Il 1° settembre 1939 a Westerplatte, il Museo della Seconda Guerra Mondiale e la rivoluzione pacifica del 1980.',
-        geographicNote: 'Pomerania.'
+        description:
+          'Dal promontorio di Westerplatte dove risuonarono i primi colpi del 1° settembre 1939 al potente racconto del Museo della Seconda Guerra Mondiale fino allo storico Cancello n. 2 dei Cantieri Navali, al Centro Europeo Solidarność e alla Basilica di Santa Brigida.',
+        geographicNote: 'Pomerania.',
       },
       {
         order: 2,
         cityId: 'varsavia',
-        placeIds: ['waw-insurrezione', 'waw-polin', 'waw-stare-miasto'],
+        placeIds: [
+          'waw-insurrezione',
+          'waw-polin',
+          'waw-stare-miasto',
+          'waw-tomba-milite-giardino-sassone',
+        ],
         title: 'Varsavia — Insurrezione 1944 e Ricostruzione',
         visitTime: '2 giorni',
-        description: 'Museo dell’Insurrezione di Varsavia, storia del Ghetto 1943 e rinascita della Città Vecchia.',
-        geographicNote: 'Masovia.'
+        description:
+          'L’immersione emotiva nell’estate del 1944 al Museo dell’Insurrezione di Varsavia, l’area del Ghetto 1943, la miracolosa rinascita dello Stare Miasto e il raccoglimento civico ai tre archi superstiti della Tomba del Milite Ignoto.',
+        geographicNote: 'Masovia.',
       },
       {
         order: 3,
@@ -677,8 +772,9 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['lublino-majdanek'],
         title: 'Majdanek presso Lublino',
         visitTime: '1 giorno',
-        description: 'Visita all’ex campo di concentramento e sterminio conservato alle porte della città.',
-        geographicNote: 'Voivodato di Lublino.'
+        description:
+          'Visita al Memoriale dell’ex campo di concentramento e sterminio di Majdanek conservato alle porte orientali di Lublino, testimonianza diretta e silenziosa degli eventi dell’Operazione Reinhardt tra baracche originali e il grande mausoleo.',
+        geographicNote: 'Voivodato di Lublino.',
       },
       {
         order: 4,
@@ -686,9 +782,10 @@ export const ITINERARIES: Itinerary[] = [
         placeIds: ['auschwitz-memoriale', 'krk-fabbrica-schindler', 'krk-nowa-huta'],
         title: 'Auschwitz-Birkenau, Podgórze e Nowa Huta',
         visitTime: '2 giorni',
-        description: 'Memoriale di Auschwitz-Birkenau, ghetto di Podgórze a Cracovia e città operaia di Nowa Huta.',
-        geographicNote: 'Piccola Polonia.'
-      }
-    ]
-  }
+        description:
+          'Conclusione tra il luogo simbolo universale della Shoah ad Auschwitz-Birkenau, i luoghi dell’occupazione di Podgórze a Cracovia (Fabbrica di Schindler e Farmacia sotto l’Aquila) e il laboratorio urbano socialista e poi operaio di Nowa Huta.',
+        geographicNote: 'Piccola Polonia.',
+      },
+    ],
+  },
 ];

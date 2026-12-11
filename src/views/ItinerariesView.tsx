@@ -11,10 +11,7 @@ import {
   Route,
   Train,
 } from 'lucide-react';
-import { ITINERARIES } from '../data/itineraries';
-import { CITY_BY_ID } from '../data/cities';
-import { PLACE_BY_ID } from '../data/places';
-import { VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { useGuide } from '../state/guideStore';
 import { Itinerary, ViewRoute } from '../types/guide';
 import { StarBadge, UnescoInsignia } from '../components/EditorialBadges';
 import {
@@ -34,8 +31,10 @@ export function ItinerariesView({
   onNavigate,
   onImportItinerary,
 }: ItinerariesViewProps) {
+  const { activeCountry, itineraries, cityById, placeById, voivodeshipById } =
+    useGuide();
   const [selectedId, setSelectedId] = useState<string>(
-    initialItineraryId || ITINERARIES[0].id
+    initialItineraryId || itineraries[0]?.id || ''
   );
   const [importedId, setImportedId] = useState<string | null>(null);
   const [focusedStopOrder, setFocusedStopOrder] = useState<number | null>(null);
@@ -46,17 +45,17 @@ export function ItinerariesView({
   const detailPaneRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (initialItineraryId) {
-      setSelectedId(initialItineraryId);
-      setFocusedStopOrder(null);
-      setMobileShowDetail(true);
-    }
-  }, [initialItineraryId]);
+    setSelectedId(initialItineraryId || itineraries[0]?.id || '');
+    setImportedId(null);
+    setFocusedStopOrder(null);
+    setMobileShowDetail(Boolean(initialItineraryId));
+  }, [activeCountry.id, initialItineraryId, itineraries]);
 
   const activeItinerary =
-    ITINERARIES.find((it) => it.id === selectedId) || ITINERARIES[0];
+    itineraries.find((it) => it.id === selectedId) || itineraries[0];
 
   const handleImport = () => {
+    if (!activeItinerary) return;
     onImportItinerary(activeItinerary);
     setImportedId(activeItinerary.id);
   };
@@ -72,19 +71,30 @@ export function ItinerariesView({
     const stopCoords: Array<{ lat: number; lon: number }> = [];
     const seenPlaceStopOrders = new Map<string, number[]>();
 
+    if (!activeItinerary) {
+      return {
+        mapMarkers: markers,
+        routePolyline: polyline,
+        focusMarkerIds: undefined,
+        citedPlacesCount: 0,
+      };
+    }
+
     for (const stop of activeItinerary.stops) {
-      const city = CITY_BY_ID[stop.cityId];
+      const city = cityById[stop.cityId];
       if (city) {
         polyline.push([city.lat, city.lon]);
         stopCoords.push({ lat: city.lat, lon: city.lon });
-        const voiv = VOIVODESHIP_BY_ID[city.voivodeshipId];
+        const voiv = voivodeshipById[city.voivodeshipId];
         markers.push({
           id: `stop-${stop.order}-${city.id}`,
           lat: city.lat,
           lon: city.lon,
           title: `${String(stop.order).padStart(2, '0')}. ${stop.title}`,
           subtitle: `${city.nameIt} (${city.namePl}) · ${stop.visitTime}`,
-          badgeText: voiv ? `Voivodato: ${voiv.nameIt}` : stop.geographicNote,
+          badgeText: voiv
+            ? `${activeCountry.regionUnitSingular}: ${voiv.nameIt}`
+            : stop.geographicNote,
           labelNumber: String(stop.order).padStart(2, '0'),
           variant: 'stop',
           isHighlighted: focusedStopOrder === stop.order,
@@ -103,10 +113,10 @@ export function ItinerariesView({
 
     let placeCount = 0;
     for (const [pid, orders] of seenPlaceStopOrders.entries()) {
-      const place = PLACE_BY_ID[pid];
+      const place = placeById[pid];
       if (!place) continue;
       placeCount += 1;
-      const city = CITY_BY_ID[place.cityId];
+      const city = cityById[place.cityId];
       const primaryOrder = orders[0];
       const overlapsStop = stopCoords.some(
         (sc) =>
@@ -149,14 +159,30 @@ export function ItinerariesView({
       focusMarkerIds: focusIds,
       citedPlacesCount: placeCount,
     };
-  }, [activeItinerary, focusedStopOrder, onNavigate]);
+  }, [
+    activeItinerary,
+    focusedStopOrder,
+    cityById,
+    placeById,
+    voivodeshipById,
+    activeCountry.regionUnitSingular,
+    onNavigate,
+  ]);
+
+  if (!activeItinerary) {
+    return (
+      <div className="py-12 text-center text-sm text-[#5C554E]">
+        Nessun itinerario disponibile per questa guida.
+      </div>
+    );
+  }
 
   return (
     <div className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto">
       {/* Intestazione stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
-          <span>Mivoka — Itinerario di Viaggio in Polonia</span>
+          <span>Mivoka — Itinerario di Viaggio · {activeCountry.nameIt}</span>
           <span>
             {activeItinerary.title} · {activeItinerary.durationDays} giorni
           </span>
@@ -167,13 +193,13 @@ export function ItinerariesView({
         <div className="min-w-0">
           <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
             <Route className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Percorsi tematici curati ({ITINERARIES.length})</span>
+            <span>Percorsi tematici curati ({itineraries.length})</span>
           </div>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-            Itinerari di Viaggio in Polonia
+            Itinerari di Viaggio · {activeCountry.nameIt}
           </h1>
           <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-            Undici itinerari strutturati per durata e collegamenti reali su ferrovia o strada, importabili in Il mio viaggio.
+            {itineraries.length} itinerari strutturati per durata e collegamenti reali su ferrovia o strada, importabili in Il mio viaggio.
           </p>
         </div>
       </header>
@@ -189,7 +215,7 @@ export function ItinerariesView({
               : 'text-[#292524] hover:bg-[#FAF8F4]'
           }`}
         >
-          Elenco itinerari ({ITINERARIES.length})
+          Elenco itinerari ({itineraries.length})
         </button>
         <button
           type="button"
@@ -205,14 +231,14 @@ export function ItinerariesView({
       </div>
 
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch print:block">
-        {/* Elenco degli 11 itinerari (sidebar) */}
+        {/* Elenco degli itinerari (sidebar) */}
         <nav
           aria-label="Elenco degli itinerari tematici"
           className={`no-print lg:col-span-4 lg:h-full lg:overflow-y-auto mivoka-scroll space-y-1.5 pr-1 ${
             mobileShowDetail ? 'hidden lg:block' : 'block'
           }`}
         >
-          {ITINERARIES.map((it, idx) => {
+          {itineraries.map((it, idx) => {
             const isActive = it.id === activeItinerary.id;
             return (
               <button
@@ -270,7 +296,7 @@ export function ItinerariesView({
               className="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#FAF8F4] border border-[#D8D0C3] text-[#8B1E2B] rounded-sm hover:bg-white cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Torna all’elenco itinerari ({ITINERARIES.length})</span>
+              <span>Torna all’elenco itinerari ({itineraries.length})</span>
             </button>
           </div>
           <div className="border-b border-[#E2DBD0] pb-4 space-y-3">
@@ -419,10 +445,10 @@ export function ItinerariesView({
 
             <ol className="space-y-3">
               {activeItinerary.stops.map((stop) => {
-                const city = CITY_BY_ID[stop.cityId];
-                const voiv = city ? VOIVODESHIP_BY_ID[city.voivodeshipId] : null;
+                const city = cityById[stop.cityId];
+                const voiv = city ? voivodeshipById[city.voivodeshipId] : null;
                 const stopPlaces = (stop.placeIds || [])
-                  .map((pid) => PLACE_BY_ID[pid])
+                  .map((pid) => placeById[pid])
                   .filter(Boolean);
                 const isFocused = focusedStopOrder === stop.order;
 
@@ -451,7 +477,7 @@ export function ItinerariesView({
 
                     <p className="text-xs text-[#5C554E]">
                       {stop.geographicNote}
-                      {voiv ? ` · Voivodato: ${voiv.nameIt}` : ''}
+                      {voiv ? ` · ${activeCountry.regionUnitSingular}: ${voiv.nameIt}` : ''}
                     </p>
 
                     <p className="text-sm text-[#292524] leading-relaxed">

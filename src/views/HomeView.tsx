@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
-import { Award, BookOpen, Compass, Map as MapIcon, Route, Trees } from 'lucide-react';
-import { CITY_BY_ID } from '../data/cities';
-import { PLACES, getPlacesByCity } from '../data/places';
-import { VOIVODESHIPS } from '../data/voivodships';
-import { UNESCO_SITES } from '../data/unesco';
-import { ITINERARIES } from '../data/itineraries';
-import { PolandMap } from '../components/PolandMap';
+import { Award, BookOpen, Compass, Globe2, Map as MapIcon, Route, Trees } from 'lucide-react';
 import { PlaceVisual } from '../components/EditorialBadges';
-import { resolveEntityMedia } from '../data/photos';
-import { TripDay, ViewRoute } from '../types/guide';
-import { PolishNameInline } from '../components/PolishNameBadge';
 import { PWAInstallButton } from '../components/PWAInstallButton';
+import { PolandMap } from '../components/PolandMap';
+import { PolishNameInline } from '../components/PolishNameBadge';
+import { resolveEntityMedia } from '../data/photos';
+import { useGuide } from '../state/guideStore';
+import { TripDay, ViewRoute } from '../types/guide';
 
 interface HomeViewProps {
   onNavigate: (route: ViewRoute) => void;
@@ -18,13 +14,37 @@ interface HomeViewProps {
 }
 
 export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
+  const {
+    activeCountry,
+    countries,
+    installedGuides,
+    busyCountryId,
+    openCountry,
+    voivodeships,
+    voivodeshipById,
+    cities,
+    cityById,
+    places,
+    unescoSites,
+    itineraries,
+    getPlacesByCity,
+  } = useGuide();
+
   const [homeTab, setHomeTab] = useState<'cities' | 'voivodeships' | 'themes'>('cities');
 
-  const varsavia = CITY_BY_ID['varsavia'];
-  const breslavia = CITY_BY_ID['breslavia'];
-  const cracovia = CITY_BY_ID['cracovia'];
-  const danzica = CITY_BY_ID['danzica'];
-  const featuredCities = [varsavia, breslavia, cracovia, danzica].filter(Boolean);
+  const otherCountries = countries.filter((c) => c.id !== activeCountry.id);
+
+  const featuredCities = activeCountry.featuredCityIds
+    .map((id) => cityById[id])
+    .filter(Boolean);
+
+  const regionsLabel = `${voivodeships.length} ${
+    activeCountry.regionUnitPlural.charAt(0).toUpperCase() +
+    activeCountry.regionUnitPlural.slice(1)
+  }`;
+  const regionSingularTitle =
+    activeCountry.regionUnitSingular.charAt(0).toUpperCase() +
+    activeCountry.regionUnitSingular.slice(1);
 
   return (
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
@@ -37,14 +57,46 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
             className="h-14 sm:h-16 w-auto shrink-0 object-contain bg-transparent select-none"
           />
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
-              <span>Atlante culturale, naturalistico e storico · Polonia</span>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
+              <span>
+                {activeCountry.subtitle} · {activeCountry.nameIt} ({activeCountry.nativeName})
+              </span>
+              <span className="text-[#D8D0C3]" aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'library' })}
+                className="inline-flex items-center gap-1 text-[#1E3A5F] hover:underline normal-case tracking-normal text-[11px] font-semibold cursor-pointer"
+              >
+                <Globe2 className="w-3 h-3" aria-hidden="true" />
+                <span>Libreria Guide ({countries.length})</span>
+              </button>
+              {otherCountries.map((other) => {
+                const isInstalled = Boolean(installedGuides[other.id]);
+                return (
+                  <button
+                    key={other.id}
+                    type="button"
+                    disabled={Boolean(busyCountryId)}
+                    onClick={async () => {
+                      const ok = await openCountry(other.id);
+                      if (!ok) onNavigate({ view: 'library' });
+                    }}
+                    className="inline-flex items-center gap-1 text-[#8B1E2B] hover:underline normal-case tracking-normal text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    <span>
+                      {isInstalled
+                        ? `Passa a ${other.nameIt} →`
+                        : `Apri guida ${other.nameIt} →`}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
             <h1 className="font-editorial text-[1.25rem] sm:text-[1.5rem] xl:text-[1.625rem] font-bold tracking-tight text-[#1C1917] leading-tight mt-0.5">
-              Mivoka, guida interattiva della Polonia in lingua italiana
+              Mivoka, guida interattiva della {activeCountry.nameIt} in lingua italiana
             </h1>
             <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-              Sedici voivodati, grandi città storiche, siti UNESCO, parchi nazionali e mappe stradali consultabili anche offline.
+              {activeCountry.tagline}
             </p>
           </div>
         </div>
@@ -52,22 +104,32 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
         <div className="flex flex-wrap items-center gap-3 xl:gap-4 shrink-0">
           <div className="hidden sm:flex items-center gap-4 px-3 py-1.5 bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm text-xs">
             <div>
-              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">16</span>
-              <span className="text-[11px] text-[#5C554E] ml-1">voivodati</span>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">
+                {voivodeships.length}
+              </span>
+              <span className="text-[11px] text-[#5C554E] ml-1">
+                {activeCountry.regionUnitPlural}
+              </span>
             </div>
             <span className="text-[#D8D0C3]" aria-hidden="true">|</span>
             <div>
-              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">{PLACES.length}</span>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">
+                {places.length}
+              </span>
               <span className="text-[11px] text-[#5C554E] ml-1">schede</span>
             </div>
             <span className="text-[#D8D0C3]" aria-hidden="true">|</span>
             <div>
-              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">{UNESCO_SITES.length}</span>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">
+                {unescoSites.length}
+              </span>
               <span className="text-[11px] text-[#5C554E] ml-1">UNESCO</span>
             </div>
             <span className="text-[#D8D0C3]" aria-hidden="true">|</span>
             <div>
-              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">{ITINERARIES.length}</span>
+              <span className="font-editorial font-bold text-base tabular-nums text-[#1C1917]">
+                {itineraries.length}
+              </span>
               <span className="text-[11px] text-[#5C554E] ml-1">itinerari</span>
             </div>
           </div>
@@ -94,11 +156,9 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
         </div>
       </section>
 
-      {/* Area centrale 16:9 a due pannelli affiancati */}
+      {/* Area centrale a due pannelli affiancati */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-        {/* Pannello sinistro: Destinazioni principali, 16 Voivodati e Percorsi tematici */}
         <section className="lg:col-span-7 flex flex-col gap-2.5 min-h-0">
-          {/* Barra selezione pannello sinistro */}
           <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex border border-[#D8D0C3] rounded-sm overflow-hidden bg-white">
               <button
@@ -110,7 +170,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     : 'text-[#292524] hover:bg-[#FAF8F4]'
                 }`}
               >
-                Destinazioni iniziali (4)
+                Destinazioni iniziali ({featuredCities.length})
               </button>
               <button
                 type="button"
@@ -121,7 +181,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     : 'text-[#292524] hover:bg-[#FAF8F4]'
                 }`}
               >
-                I 16 Voivodati
+                {regionsLabel}
               </button>
               <button
                 type="button"
@@ -142,25 +202,17 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                 onClick={() => onNavigate({ view: 'cities' })}
                 className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
               >
-                Tutte le città (63) →
+                Tutte le città ({cities.length}) →
               </button>
             </div>
           </div>
 
           {homeTab === 'cities' && (
             <div className="flex-1 min-h-0 flex flex-col gap-2.5">
-              {/* Griglia 2x2 delle 4 città di partenza: Varsavia, Breslavia, Cracovia, Danzica */}
               <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {featuredCities.map((city) => {
                   const media = resolveEntityMedia('city', city.id, city);
-                  const regionLabel =
-                    city.id === 'varsavia'
-                      ? 'Masovia'
-                      : city.id === 'cracovia'
-                      ? 'Piccola Polonia'
-                      : city.id === 'danzica'
-                      ? 'Pomerania'
-                      : 'Bassa Slesia';
+                  const regionLabel = voivodeshipById[city.voivodeshipId]?.nameIt || '';
                   const cityPlaces = getPlacesByCity(city.id);
                   const mergedIds = new Set([
                     ...city.zones.flatMap((z) => z.placeIds),
@@ -222,7 +274,6 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                 })}
               </div>
 
-              {/* Striscia inferiore rapida con i 4 pilastri tematici */}
               <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <button
                   type="button"
@@ -231,7 +282,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#1E3A5F]">
                     <Award className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>UNESCO (17)</span>
+                    <span>UNESCO ({unescoSites.length})</span>
                   </div>
                   <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
                     Beni culturali e naturali
@@ -248,7 +299,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     <span>Natura e Parchi</span>
                   </div>
                   <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
-                    Tatra, Białowieża, Baltico
+                    Parchi nazionali, laghi e montagne
                   </p>
                 </button>
 
@@ -262,7 +313,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     <span>Storia e Cultura</span>
                   </div>
                   <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
-                    Arte, dinastie e Novecento
+                    Arte, storia e architetture
                   </p>
                 </button>
 
@@ -273,7 +324,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#8B1E2B]">
                     <Route className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Itinerari (11)</span>
+                    <span>Itinerari ({itineraries.length})</span>
                   </div>
                   <p className="text-[11px] text-[#5C554E] mt-0.5 line-clamp-1">
                     Percorsi e pianificazione
@@ -286,7 +337,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
           {homeTab === 'voivodeships' && (
             <div className="flex-1 min-h-0 flex flex-col gap-2">
               <div className="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-4 gap-2 overflow-y-auto mivoka-scroll">
-                {VOIVODESHIPS.map((v, idx) => (
+                {voivodeships.map((v, idx) => (
                   <div
                     key={v.id}
                     role="button"
@@ -304,7 +355,7 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                   >
                     <div>
                       <div className="text-[10px] text-[#5C554E] tabular-nums truncate">
-                        {String(idx + 1).padStart(2, '0')} · Voivodato
+                        {String(idx + 1).padStart(2, '0')} · {regionSingularTitle}
                       </div>
                       <div className="font-editorial font-bold text-sm text-[#1C1917] mt-0.5 leading-snug flex flex-wrap items-baseline gap-1">
                         <span>{v.nameIt}</span>
@@ -327,7 +378,8 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                   onClick={() => onNavigate({ view: 'voivodeships' })}
                   className="text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                 >
-                  Apri indice comparativo completo dei 16 voivodati →
+                  Apri indice comparativo completo dei {voivodeships.length}{' '}
+                  {activeCountry.regionUnitPlural} →
                 </button>
               </div>
             </div>
@@ -343,10 +395,12 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                 <div>
                   <Award className="w-5 h-5 text-[#1E3A5F]" aria-hidden="true" />
                   <h3 className="font-editorial text-lg font-bold text-[#1C1917] mt-2">
-                    Patrimonio UNESCO
+                    Patrimonio UNESCO ({unescoSites.length})
                   </h3>
                   <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
-                    Tutti i 17 beni iscritti in Polonia, incluse le proprietà transnazionali e le schede critiche sui motivi del riconoscimento.
+                    Tutti i {unescoSites.length} siti iscritti nella guida della{' '}
+                    {activeCountry.nameIt}, incluse le proprietà transnazionali e i criteri di
+                    riconoscimento.
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-[#1E3A5F]">
@@ -365,7 +419,8 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     Turismo Naturalistico
                   </h3>
                   <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
-                    Parchi nazionali, Monti Tatra, dune mobili baltiche, Masuria, foreste primarie di Białowieża, Biebrza e Bieszczady.
+                    Parchi nazionali, riserve, aree montane, laghi e litorali della{' '}
+                    {activeCountry.nameIt}.
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-[#1F4D36]">
@@ -384,7 +439,8 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     Storia e Cultura
                   </h3>
                   <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
-                    Dinastie, architettura gotica e rinascimentale, storia ebraica, Novecento, Solidarność, tradizioni e leggende a confronto.
+                    Saggi storici, correnti artistiche, musica, tradizioni civili e leggende
+                    a confronto.
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-[#8B1E2B]">
@@ -403,7 +459,8 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
                     Itinerari e Mio Viaggio
                   </h3>
                   <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
-                    Undici percorsi tematici importabili nel pianificatore personale giorno per giorno, pronti per la stampa A4.
+                    {itineraries.length} percorsi tematici importabili nel pianificatore
+                    personale giorno per giorno, pronti per la stampa A4.
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-[#8B1E2B]">
@@ -414,11 +471,11 @@ export function HomeView({ onNavigate, personalTripDays }: HomeViewProps) {
           )}
         </section>
 
-        {/* Pannello destro: Mappa interattiva della Polonia visibile immediatamente in 16:9 */}
+        {/* Pannello destro: Mappa interattiva */}
         <aside className="lg:col-span-5 min-h-0 flex flex-col">
           <div className="flex items-center justify-between gap-2 mb-2 shrink-0">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
-              Mappa cliccabile dei 16 voivodati
+              Mappa cliccabile dei {voivodeships.length} {activeCountry.regionUnitPlural}
             </span>
             <button
               type="button"

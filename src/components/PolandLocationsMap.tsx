@@ -26,11 +26,7 @@ import {
   readStoredBasemap,
   writeStoredBasemap,
 } from '../config/mapConfig';
-import {
-  MAP_VIEWBOX,
-  VOIVODATE_SVG_PATHS,
-  projectLonLat,
-} from '../data/polandMapPaths';
+import { projectCountryLonLat, useOptionalGuide } from '../state/guideStore';
 import { IOS_FULLSCREEN_HINT, useFullscreen } from '../hooks/useFullscreen';
 
 export interface PolandMapMarker {
@@ -131,6 +127,8 @@ export function PolandLocationsMap({
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const markerInstanceMapRef = useRef<Map<string, L.Marker>>(new Map());
+  const guide = useOptionalGuide();
+  const mapData = guide?.mapData || null;
   const markersRef = useRef<PolandMapMarker[]>(markers);
   markersRef.current = markers;
 
@@ -186,7 +184,9 @@ export function PolandLocationsMap({
           : markersRef.current;
       const list = source.length > 0 ? source : markersRef.current;
       if (list.length === 0) {
-        map.setView([52.0, 19.3], 6);
+        const defCenter = mapData?.defaultCenter || [52.0, 19.3];
+        const defZoom = mapData?.defaultZoom || 6;
+        map.setView(defCenter, defZoom);
         return;
       }
       if (list.length === 1) {
@@ -200,7 +200,7 @@ export function PolandLocationsMap({
         maxZoom: targetIds && targetIds.length > 0 ? 13 : 11,
       });
     },
-    []
+    [mapData]
   );
 
   // Initialize Leaflet map
@@ -210,8 +210,8 @@ export function PolandLocationsMap({
     if (!el) return;
 
     const map = L.map(el, {
-      center: [52.05, 19.25],
-      zoom: 6,
+      center: mapData?.defaultCenter || [52.05, 19.25],
+      zoom: mapData?.defaultZoom || 6,
       minZoom: 5,
       maxZoom: 18,
       zoomControl: false,
@@ -546,22 +546,24 @@ export function PolandLocationsMap({
 
   const offlineProjectedMarkers = useMemo(
     () =>
-      markers.map((m) => {
-        const [x, y] = projectLonLat(m.lon, m.lat);
-        return { marker: m, x, y };
-      }),
-    [markers]
+      mapData
+        ? markers.map((m) => {
+            const [x, y] = projectCountryLonLat(mapData.projection, m.lon, m.lat);
+            return { marker: m, x, y };
+          })
+        : [],
+    [markers, mapData]
   );
 
   const offlinePolylinePoints = useMemo(() => {
-    if (!polyline || polyline.length < 2) return '';
+    if (!mapData || !polyline || polyline.length < 2) return '';
     return polyline
       .map(([lat, lon]) => {
-        const [x, y] = projectLonLat(lon, lat);
+        const [x, y] = projectCountryLonLat(mapData.projection, lon, lat);
         return `${x},${y}`;
       })
       .join(' ');
-  }, [polyline]);
+  }, [polyline, mapData]);
 
   const activeOfflineMarker =
     markers.find((m) => m.id === activeOfflineMarkerId) || null;
@@ -759,20 +761,21 @@ export function PolandLocationsMap({
         ) : (
           <div className="relative w-full h-full flex items-center justify-center bg-[#F4EFE4] p-2">
             <svg
-              viewBox={MAP_VIEWBOX}
+              viewBox={mapData?.viewBox || '0 0 800 760'}
               className="w-full h-full max-h-full select-none"
               role="img"
               aria-label={`${title} (mappa vettoriale offline)`}
             >
-              {Object.entries(VOIVODATE_SVG_PATHS).map(([vid, geom]) => (
-                <path
-                  key={vid}
-                  d={geom.path}
-                  fill="#FAF8F4"
-                  stroke="#C9BFAC"
-                  strokeWidth={1.25}
-                />
-              ))}
+              {mapData &&
+                Object.entries(mapData.regionPaths).map(([vid, geom]) => (
+                  <path
+                    key={vid}
+                    d={geom.path}
+                    fill="#FAF8F4"
+                    stroke="#C9BFAC"
+                    strokeWidth={1.25}
+                  />
+                ))}
               {offlinePolylinePoints && (
                 <polyline
                   points={offlinePolylinePoints}

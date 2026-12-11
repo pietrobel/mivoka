@@ -1,8 +1,5 @@
-import { VOIVODESHIPS } from '../data/voivodships';
-import { CITIES } from '../data/cities';
-import { PLACES } from '../data/places';
 import { PHOTO_ASSETS, resolveEntityMedia } from '../data/photos';
-import { PhotoAsset } from '../types/guide';
+import { City, PhotoAsset, Place, Voivodeship } from '../types/guide';
 
 export interface PhotoAuditReport {
   totalAssets: number;
@@ -37,7 +34,11 @@ export interface PhotoAuditReport {
 
 const VALID_IG_REGEX = /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9_.]{2,64}\/?$/;
 
-export function runPhotoAudit(): PhotoAuditReport {
+export function runPhotoAudit(
+  voivodeships: Voivodeship[] = [],
+  cities: City[] = [],
+  places: Place[] = []
+): PhotoAuditReport {
   const allAssets = Object.values(PHOTO_ASSETS);
   const offlineAssets = allAssets.filter((a) => Boolean(a.localData));
   const onlineOnlyAssets = allAssets.filter((a) => !a.localData);
@@ -47,7 +48,7 @@ export function runPhotoAudit(): PhotoAuditReport {
   const placesMissingPhoto: PhotoAuditReport['placesMissingPhoto'] = [];
   const instagramLinks: PhotoAuditReport['instagramLinks'] = [];
 
-  for (const v of VOIVODESHIPS) {
+  for (const v of voivodeships) {
     const media = resolveEntityMedia('voivodeship', v.id, v);
     if (!media.mainPhoto) {
       voivodeshipsMissingPhoto.push({ id: v.id, nameIt: v.nameIt });
@@ -63,7 +64,7 @@ export function runPhotoAudit(): PhotoAuditReport {
     }
   }
 
-  for (const c of CITIES) {
+  for (const c of cities) {
     const media = resolveEntityMedia('city', c.id, c);
     if (!media.mainPhoto) {
       citiesMissingPhoto.push({ id: c.id, nameIt: c.nameIt, namePl: c.namePl });
@@ -79,7 +80,7 @@ export function runPhotoAudit(): PhotoAuditReport {
     }
   }
 
-  for (const p of PLACES) {
+  for (const p of places) {
     const media = resolveEntityMedia('place', p.id, p);
     if (!media.mainPhoto) {
       placesMissingPhoto.push({
@@ -109,11 +110,11 @@ export function runPhotoAudit(): PhotoAuditReport {
     totalAssets: allAssets.length,
     offlineAssetsCount: offlineAssets.length,
     onlineOnlyAssetsCount: onlineOnlyAssets.length,
-    voivodeshipsCovered: VOIVODESHIPS.length - voivodeshipsMissingPhoto.length,
+    voivodeshipsCovered: voivodeships.length - voivodeshipsMissingPhoto.length,
     voivodeshipsMissingPhoto,
-    citiesCovered: CITIES.length - citiesMissingPhoto.length,
+    citiesCovered: cities.length - citiesMissingPhoto.length,
     citiesMissingPhoto,
-    placesCovered: PLACES.length - placesMissingPhoto.length,
+    placesCovered: places.length - placesMissingPhoto.length,
     placesMissingPhoto,
     priorityPlacesMissingPhoto,
     assetsWithoutAuthor: allAssets

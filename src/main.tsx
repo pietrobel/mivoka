@@ -1,8 +1,13 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-import {initPWAUpdater} from './utils/pwaUpdater';
+import { GuideProvider } from './state/guideStore';
+import { initPWAUpdater } from './utils/pwaUpdater';
 
 initPWAUpdater();
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(
+  <GuideProvider>
+    <App />
+  </GuideProvider>
+);

@@ -232,7 +232,154 @@ export interface TripState {
   days: TripDay[];
 }
 
+export type CountryId = 'polonia' | 'germania';
+
+export interface OfficialResource {
+  label: string;
+  url: string;
+}
+
+export interface PracticalSection {
+  id: string;
+  title: string;
+  summary: string;
+  details: string[];
+  table?: { col1: string; col2: string; col3?: string }[];
+  note?: string;
+}
+
+export interface MapLabelPlacement {
+  dx: number;
+  dy: number;
+  anchor: 'start' | 'end' | 'middle';
+}
+
+export interface CountryMapCapitalSpec {
+  id: string;
+  shortLabel?: string;
+  placement: MapLabelPlacement;
+}
+
+export interface CountryMapLandmarkSpec {
+  id: string;
+  label: string;
+  subtitle: string;
+  placement: MapLabelPlacement;
+  cityRouteId?: string;
+}
+
+export interface CountryMapSeaArea {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label: string;
+  labelX: number;
+  labelY: number;
+}
+
+export interface CountryMapNeighborLabel {
+  label: string;
+  x: number;
+  y: number;
+  rotate?: number;
+}
+
+export interface CountryMapData {
+  viewBox: string;
+  projection: {
+    originLon: number;
+    originLat: number;
+    cosLat: number;
+    scale: number;
+    offsetX: number;
+    offsetY: number;
+  };
+  defaultCenter: [number, number];
+  defaultZoom: number;
+  mapTitle: string;
+  mapAriaLabel: string;
+  regionPaths: Record<string, { path: string; labelX: number; labelY: number }>;
+  regionLabelPositions: Record<string, { x: number; y: number }>;
+  seaAreas: CountryMapSeaArea[];
+  neighborLabels: CountryMapNeighborLabel[];
+  capitals: CountryMapCapitalSpec[];
+  towns: CountryMapCapitalSpec[];
+  landmarks: CountryMapLandmarkSpec[];
+}
+
+export interface CountryDescriptor {
+  id: CountryId;
+  nameIt: string;
+  nativeName: string;
+  capital: string;
+  speechLang: string;
+  speechLabel: string;
+  localLabelShort: string;
+  regionUnitSingular: string;
+  regionUnitPlural: string;
+  regionNavLabel: string;
+  regionUnitNative: string;
+  subtitle: string;
+  tagline: string;
+  currency: string;
+  version: string;
+  packUrl: string;
+  printableUrl: string;
+  printableDownloadName: string;
+  featuredCityIds: string[];
+  featuredMapCityIds: string[];
+  sidebarCities: { id: string; label: string }[];
+  startingCityDefault: string;
+  estimatedSizeMb: number;
+  statsSummary: string;
+}
+
+export interface GuidePack {
+  countryId: CountryId;
+  version: string;
+  hash: string;
+  generatedAt: string;
+  voivodeships: Voivodeship[];
+  cities: City[];
+  places: Place[];
+  unescoSites: UnescoSite[];
+  itineraries: Itinerary[];
+  culturalEssays: CulturalEssay[];
+  practicalSections: PracticalSection[];
+  officialResources: OfficialResource[];
+  cityMapGeometries: Record<string, unknown>;
+  mapData: CountryMapData;
+}
+
+export interface RemoteGuideMeta {
+  countryId: CountryId;
+  version: string;
+  hash: string;
+  byteSize: number;
+  printableByteSize: number;
+  generatedAt: string;
+  counts: {
+    regions: number;
+    cities: number;
+    places: number;
+    unesco: number;
+    itineraries: number;
+  };
+}
+
+export interface InstalledGuideMeta {
+  countryId: CountryId;
+  version: string;
+  hash: string;
+  byteSize: number;
+  installedAt: string;
+  printableCached: boolean;
+}
+
 export type ViewRoute =
+  | { view: 'library' }
   | { view: 'home' }
   | { view: 'explore' }
   | { view: 'map'; highlightVoivodeshipId?: string; highlightItineraryId?: string }

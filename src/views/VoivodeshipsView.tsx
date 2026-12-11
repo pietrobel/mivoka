@@ -1,52 +1,107 @@
 import React, { useEffect, useState } from 'react';
 import { Heart, MapPin, Printer } from 'lucide-react';
-import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
-import { CITY_BY_ID } from '../data/cities';
-import { getPlacesByVoivodeship } from '../data/places';
-import { UNESCO_SITES } from '../data/unesco';
-import { ITINERARIES } from '../data/itineraries';
-import { ViewRoute } from '../types/guide';
+import { City, Place, ViewRoute } from '../types/guide';
 import {
   CategoryMetadata,
   StarBadge,
   UnescoInsignia,
   VerificationNotice,
 } from '../components/EditorialBadges';
-import { MAP_VIEWBOX, VOIVODATE_SVG_PATHS } from '../data/polandMapPaths';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { resolveEntityMedia } from '../data/photos';
+import { useGuide } from '../state/guideStore';
 import {
   PolishNameInline,
   PolishSpeakerButton,
 } from '../components/PolishNameBadge';
+
+function normalizeLookup(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function resolveHistoricTownRoute(
+  nameIt: string,
+  namePl: string | undefined,
+  regionCities: City[],
+  regionPlaces: Place[],
+  allCities: City[]
+): { route: ViewRoute; label: string } | null {
+  const candidates = [nameIt, namePl].filter(Boolean).map((v) => normalizeLookup(v!));
+  const cityPool = [...regionCities, ...allCities];
+
+  for (const cand of candidates) {
+    const firstWord = cand.split(/[\s/()]+/)[0];
+    const placeMatch =
+      regionPlaces.find((p) => {
+        const pn = normalizeLookup(p.nameIt);
+        return (
+          pn.startsWith(`${cand}:`) ||
+          pn.startsWith(`${cand} (`) ||
+          (firstWord.length > 3 && pn.startsWith(`${firstWord}:`))
+        );
+      }) || regionPlaces.find((p) => normalizeLookup(p.nameIt).includes(cand));
+    if (placeMatch) {
+      return {
+        route: { view: 'place', placeId: placeMatch.id },
+        label: 'Apri scheda →',
+      };
+    }
+
+    const cityMatch = cityPool.find((c) => {
+      const ci = normalizeLookup(c.nameIt);
+      const cp = normalizeLookup(c.namePl);
+      return ci === cand || cp === cand || ci.includes(cand) || cp.includes(cand);
+    });
+    if (cityMatch) {
+      return {
+        route: { view: 'city', cityId: cityMatch.id },
+        label: 'Apri località →',
+      };
+    }
+  }
+  return null;
+}
 
 export function VoivodeshipsIndexView({
   onNavigate,
 }: {
   onNavigate: (route: ViewRoute) => void;
 }) {
+  const { activeCountry, voivodeships, getPlacesByVoivodeship } = useGuide();
+  const unitSingularCap =
+    activeCountry.regionUnitSingular.charAt(0).toUpperCase() +
+    activeCountry.regionUnitSingular.slice(1);
+  const unitPluralCap =
+    activeCountry.regionUnitPlural.charAt(0).toUpperCase() +
+    activeCountry.regionUnitPlural.slice(1);
+
   return (
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
       <header className="shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
-            Suddivisione amministrativa e geografica
+            Suddivisione amministrativa e geografica · {activeCountry.nameIt}
           </p>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-            I 16 Voivodati della Polonia
+            I {voivodeships.length} {unitPluralCap} della {activeCountry.nameIt}
           </h1>
           <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-            Ogni voivodato (województwo) dispone di una monografia con geografia, storia, città, luoghi, UNESCO, parchi e itinerari.
+            Ogni {activeCountry.regionUnitSingular} ({activeCountry.regionUnitNative}) dispone di una monografia con geografia, storia, città, luoghi, UNESCO, parchi e itinerari.
           </p>
         </div>
         <span className="text-xs font-semibold text-[#5C554E] shrink-0 tabular-nums">
-          16 regioni amministrative
+          {voivodeships.length} regioni amministrative
         </span>
       </header>
 
       <div className="flex-1 min-h-0 lg:overflow-y-auto mivoka-scroll pr-1">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 content-start">
-          {VOIVODESHIPS.map((v, idx) => {
+          {voivodeships.map((v, idx) => {
             const regionPlaces = getPlacesByVoivodeship(v.id);
             const localityCount = new Set([
               ...v.mainCities,
@@ -60,7 +115,7 @@ export function VoivodeshipsIndexView({
                 <div>
                   <div className="flex items-center justify-between text-[11px] text-[#5C554E]">
                     <span className="tabular-nums font-medium truncate">
-                      {String(idx + 1).padStart(2, '0')} · Voivodato
+                      {String(idx + 1).padStart(2, '0')} · {unitSingularCap}
                     </span>
                     <span className="tabular-nums shrink-0">
                       {v.areaKm2.toLocaleString('it-IT')} km²
@@ -121,52 +176,70 @@ export function VoivodeshipDetailView({
   isFavorite,
   onToggleFavorite,
 }: VoivodeshipDetailViewProps) {
+  const {
+    activeCountry,
+    voivodeships,
+    voivodeshipById,
+    cities: allCities,
+    cityById,
+    unescoSites: allUnescoSites,
+    itineraries,
+    mapData,
+    getPlacesByVoivodeship,
+  } = useGuide();
+
   const [activeTab, setActiveTab] = useState<VoivTab>('overview');
 
   useEffect(() => {
     setActiveTab('overview');
   }, [voivodeshipId]);
 
-  const voiv = VOIVODESHIP_BY_ID[voivodeshipId];
+  const unitSingularCap =
+    activeCountry.regionUnitSingular.charAt(0).toUpperCase() +
+    activeCountry.regionUnitSingular.slice(1);
+
+  const voiv = voivodeshipById[voivodeshipId];
   if (!voiv) {
     return (
       <div className="py-12 text-center">
-        <p className="text-base text-[#5C554E]">Voivodato non trovato.</p>
+        <p className="text-base text-[#5C554E]">
+          {unitSingularCap} non trovato nella guida della {activeCountry.nameIt}.
+        </p>
         <button
           type="button"
           onClick={() => onNavigate({ view: 'voivodeships' })}
           className="mt-4 text-sm font-semibold text-[#8B1E2B] hover:underline"
         >
-          Torna all’elenco dei voivodati
+          Torna all’elenco ({voivodeships.length} {activeCountry.regionUnitPlural})
         </button>
       </div>
     );
   }
 
-  const voivIndex = VOIVODESHIPS.findIndex((v) => v.id === voiv.id);
+  const voivIndex = voivodeships.findIndex((v) => v.id === voiv.id);
   const prevVoiv =
-    voivIndex > 0 ? VOIVODESHIPS[voivIndex - 1] : VOIVODESHIPS[VOIVODESHIPS.length - 1];
+    voivIndex > 0 ? voivodeships[voivIndex - 1] : voivodeships[voivodeships.length - 1];
   const nextVoiv =
-    voivIndex >= 0 && voivIndex < VOIVODESHIPS.length - 1
-      ? VOIVODESHIPS[voivIndex + 1]
-      : VOIVODESHIPS[0];
+    voivIndex >= 0 && voivIndex < voivodeships.length - 1
+      ? voivodeships[voivIndex + 1]
+      : voivodeships[0];
 
   const places = getPlacesByVoivodeship(voiv.id);
   const allCityIdsInVoiv = Array.from(
     new Set([...voiv.mainCities, ...places.map((p) => p.cityId)])
   );
   const cities = allCityIdsInVoiv
-    .map((id) => CITY_BY_ID[id])
+    .map((id) => cityById[id])
     .filter(Boolean);
   const placesByCityId = cities.map((c) => ({
     city: c,
     items: places.filter((p) => p.cityId === c.id),
   }));
-  const unescoSites = UNESCO_SITES.filter((u) =>
+  const unescoSites = allUnescoSites.filter((u) =>
     u.voivodeshipIds.includes(voiv.id)
   );
   const recItineraries = voiv.recommendedItineraryIds
-    .map((id) => ITINERARIES.find((it) => it.id === id))
+    .map((id) => itineraries.find((it) => it.id === id))
     .filter(Boolean);
   const media = resolveEntityMedia('voivodeship', voiv.id, voiv);
 
@@ -175,9 +248,9 @@ export function VoivodeshipDetailView({
       {/* Intestazione dedicata alla stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
-          <span>Mivoka — Guida Turistica della Polonia</span>
+          <span>Mivoka — Guida Turistica della {activeCountry.nameIt}</span>
           <span>
-            Voivodato: {voiv.nameIt} ({voiv.namePl})
+            {unitSingularCap}: {voiv.nameIt} ({voiv.namePl})
           </span>
         </div>
       </div>
@@ -191,7 +264,7 @@ export function VoivodeshipDetailView({
               onClick={() => onNavigate({ view: 'voivodeships' })}
               className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
             >
-              Tutti i voivodati
+              Tutti i {activeCountry.regionUnitPlural}
             </button>
             <span aria-hidden="true">/</span>
             <button
@@ -364,54 +437,56 @@ export function VoivodeshipDetailView({
             />
 
             {/* Mini-mappa di localizzazione geografica */}
-            <div className="bg-white border border-[#E2DBD0] rounded-sm p-3 print-break-avoid grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-              <div className="sm:col-span-6">
-                <svg
-                  viewBox={MAP_VIEWBOX}
-                  className="w-full h-auto max-h-[165px]"
-                  role="img"
-                  aria-label={`Posizione di ${voiv.nameIt} in Polonia`}
-                >
-                  {VOIVODESHIPS.map((region) => {
-                    const geom = VOIVODATE_SVG_PATHS[region.id];
-                    if (!geom) return null;
-                    const isCurrent = region.id === voiv.id;
-                    return (
-                      <path
-                        key={region.id}
-                        d={geom.path}
-                        fill={isCurrent ? '#8B1E2B' : '#EFECE4'}
-                        stroke={isCurrent ? '#6D1520' : '#C5BDB0'}
-                        strokeWidth={isCurrent ? 1.8 : 0.9}
-                        className="cursor-pointer"
-                        onClick={() =>
-                          onNavigate({ view: 'voivodeship', voivodeshipId: region.id })
-                        }
-                      >
-                        <title>{region.nameIt}</title>
-                      </path>
-                    );
-                  })}
-                </svg>
+            {mapData && (
+              <div className="bg-white border border-[#E2DBD0] rounded-sm p-3 print-break-avoid grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div className="sm:col-span-6">
+                  <svg
+                    viewBox={mapData.viewBox}
+                    className="w-full h-auto max-h-[165px]"
+                    role="img"
+                    aria-label={`Posizione di ${voiv.nameIt} in ${activeCountry.nameIt}`}
+                  >
+                    {voivodeships.map((region) => {
+                      const geom = mapData.regionPaths[region.id];
+                      if (!geom) return null;
+                      const isCurrent = region.id === voiv.id;
+                      return (
+                        <path
+                          key={region.id}
+                          d={geom.path}
+                          fill={isCurrent ? '#8B1E2B' : '#EFECE4'}
+                          stroke={isCurrent ? '#6D1520' : '#C5BDB0'}
+                          strokeWidth={isCurrent ? 1.8 : 0.9}
+                          className="cursor-pointer"
+                          onClick={() =>
+                            onNavigate({ view: 'voivodeship', voivodeshipId: region.id })
+                          }
+                        >
+                          <title>{region.nameIt}</title>
+                        </path>
+                      );
+                    })}
+                  </svg>
+                </div>
+                <div className="sm:col-span-6 space-y-1.5 text-xs text-[#433E39]">
+                  <p className="font-semibold uppercase tracking-wider text-[10px] text-[#5C554E]">
+                    Collocazione geografica
+                  </p>
+                  <p className="leading-relaxed">
+                    Clicca su un {activeCountry.regionUnitSingular} confinante nella cartina per spostarti direttamente nella sua monografia regionale.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate({ view: 'map', highlightVoivodeshipId: voiv.id })
+                    }
+                    className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                  >
+                    Apri nell’Atlante interattivo →
+                  </button>
+                </div>
               </div>
-              <div className="sm:col-span-6 space-y-1.5 text-xs text-[#433E39]">
-                <p className="font-semibold uppercase tracking-wider text-[10px] text-[#5C554E]">
-                  Collocazione geografica
-                </p>
-                <p className="leading-relaxed">
-                  Clicca su un voivodato confinante nella cartina per spostarti direttamente nella sua monografia regionale.
-                </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ view: 'map', highlightVoivodeshipId: voiv.id })
-                  }
-                  className="no-print text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                >
-                  Apri nell’Atlante interattivo →
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
@@ -466,27 +541,59 @@ export function VoivodeshipDetailView({
               Centri storici e borghi di interesse
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {voiv.historicTowns.map((town) => (
-                <div
-                  key={town.nameIt}
-                  className="bg-white border border-[#E2DBD0] rounded-sm p-3.5"
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#8B1E2B] shrink-0" aria-hidden="true" />
-                    <h3 className="font-editorial font-bold text-sm sm:text-base text-[#1C1917]">
-                      {town.nameIt}
-                    </h3>
-                    <PolishNameInline
-                      namePl={town.namePl || town.nameIt}
-                      nameIt={town.nameIt}
-                      size="xs"
-                    />
+              {voiv.historicTowns.map((town) => {
+                const target = resolveHistoricTownRoute(
+                  town.nameIt,
+                  town.namePl,
+                  cities,
+                  places,
+                  allCities
+                );
+                return (
+                  <div
+                    key={town.nameIt}
+                    className={`bg-white border border-[#E2DBD0] rounded-sm p-3.5 flex flex-col justify-between gap-2 ${
+                      target ? 'hover:border-[#8B1E2B] transition-colors' : ''
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-[#8B1E2B] shrink-0" aria-hidden="true" />
+                        {target ? (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate(target.route)}
+                            className="font-editorial font-bold text-sm sm:text-base text-[#1C1917] hover:text-[#8B1E2B] text-left cursor-pointer"
+                          >
+                            {town.nameIt}
+                          </button>
+                        ) : (
+                          <h3 className="font-editorial font-bold text-sm sm:text-base text-[#1C1917]">
+                            {town.nameIt}
+                          </h3>
+                        )}
+                        <PolishNameInline
+                          namePl={town.namePl || town.nameIt}
+                          nameIt={town.nameIt}
+                          size="xs"
+                        />
+                      </div>
+                      <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
+                        {town.note}
+                      </p>
+                    </div>
+                    {target && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(target.route)}
+                        className="no-print text-left text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                      >
+                        {target.label}
+                      </button>
+                    )}
                   </div>
-                  <p className="text-xs sm:text-sm text-[#433E39] mt-1 leading-relaxed">
-                    {town.note}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -564,6 +671,9 @@ export function VoivodeshipDetailView({
                           <span aria-hidden="true">·</span>
                           <CategoryMetadata categories={p.categories} />
                         </div>
+                        <p className="text-xs text-[#433E39] mt-1 leading-relaxed line-clamp-2">
+                          {p.description.presentation}
+                        </p>
                         {p.verificationNote && (
                           <p className="text-xs text-[#7C4A03] mt-1">
                             Nota: {p.verificationNote}
@@ -591,7 +701,7 @@ export function VoivodeshipDetailView({
           {voiv.crossRefs && voiv.crossRefs.length > 0 && (
             <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 space-y-2 text-xs">
               <p className="font-semibold uppercase tracking-wider text-[#5C554E]">
-                Rimandi geografici in altri voivodati
+                Rimandi geografici in altri {activeCountry.regionUnitPlural}
               </p>
               <ul className="space-y-1.5">
                 {voiv.crossRefs.map((ref, idx) => (

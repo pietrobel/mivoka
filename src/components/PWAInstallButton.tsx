@@ -16,8 +16,10 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { COUNTRIES } from '../data/countries';
 import { DetectedPlatform, usePWAInstall } from '../hooks/usePWAInstall';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useOptionalGuide } from '../state/guideStore';
 import { usePWAUpdate } from '../utils/pwaUpdater';
 import { PWAUpdateButton } from './PWAUpdateButton';
 
@@ -58,6 +60,8 @@ export function PWAInstallButton({
     install,
   } = usePWAInstall();
 
+  const guide = useOptionalGuide();
+  const activeCountry = guide?.activeCountry || COUNTRIES[0];
   const { printableCached, lastCheckedAt } = usePWAUpdate();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -111,10 +115,10 @@ export function PWAInstallButton({
     setSharingFile(true);
     setDownloadFeedback(null);
     try {
-      const res = await fetch('/mivoka-guida-da-stampare.html');
+      const res = await fetch(activeCountry.printableUrl);
       if (!res.ok) throw new Error('fetch-failed');
       const blob = await res.blob();
-      const file = new File([blob], 'Mivoka-Guida-Polonia-Completa.html', {
+      const file = new File([blob], activeCountry.printableDownloadName, {
         type: 'text/html',
       });
 
@@ -124,8 +128,8 @@ export function PWAInstallButton({
         navigator.canShare({ files: [file] })
       ) {
         await navigator.share({
-          title: 'Mivoka — Guida Polonia Offline',
-          text: 'Guida turistica della Polonia consultabile offline.',
+          title: `Mivoka — Guida ${activeCountry.nameIt} Offline`,
+          text: `Guida turistica della ${activeCountry.nameIt} consultabile offline.`,
           files: [file],
         });
         setDownloadFeedback(
@@ -557,8 +561,8 @@ export function PWAInstallButton({
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <a
-                    href="/mivoka-guida-da-stampare.html"
-                    download="Mivoka-Guida-Polonia-Completa.html"
+                    href={activeCountry.printableUrl}
+                    download={activeCountry.printableDownloadName}
                     target={isInIframe ? '_blank' : undefined}
                     rel="noopener noreferrer"
                     onClick={() => {
@@ -571,7 +575,7 @@ export function PWAInstallButton({
                     className="touch-target flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-sm bg-[#1C1917] text-white hover:bg-[#3A3530] transition-colors cursor-pointer"
                   >
                     <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Scarica Guida (.html)</span>
+                    <span>Scarica Guida {activeCountry.nameIt} (.html)</span>
                   </a>
 
                   {supportsShareApi && (

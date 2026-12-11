@@ -36,8 +36,12 @@ import { PLACES_V16B } from './catalog/v16b_slaskie';
 import { PLACES_V17A } from './catalog/v17a_cracovia_varsavia_espansione';
 import { PLACES_V17B } from './catalog/v17b_danzica_breslavia_altre_espansione';
 import { PLACES_V18_FRANCESCANI_MONUMENTI } from './catalog/v18_chiese_francescani_monumenti';
+import { PLACES_V19_BORGHI_APPROFONDIMENTI } from './catalog/v19_borghi_storici_approfondimenti';
+import { CITIES } from './cities';
+import { VOIVODESHIPS } from './voivodships';
+import { applyPlaceEnrichments } from './placeEnrichments';
 
-export const PLACES: Place[] = [
+const RAW_PLACES: Place[] = [
   ...PLACES_V01A,
   ...PLACES_V01B1,
   ...PLACES_V01B2,
@@ -75,7 +79,10 @@ export const PLACES: Place[] = [
   ...PLACES_V17A,
   ...PLACES_V17B,
   ...PLACES_V18_FRANCESCANI_MONUMENTI,
+  ...PLACES_V19_BORGHI_APPROFONDIMENTI,
 ];
+
+export const PLACES: Place[] = applyPlaceEnrichments(RAW_PLACES, CITIES, VOIVODESHIPS);
 
 export const PLACE_BY_ID: Record<string, Place> = Object.fromEntries(
   PLACES.map((p) => [p.id, p])

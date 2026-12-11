@@ -14,11 +14,7 @@ import {
   Train,
   Trees,
 } from 'lucide-react';
-import { UNESCO_SITES } from '../data/unesco';
-import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
-import { PLACES, PLACE_BY_ID } from '../data/places';
-import { CULTURAL_ESSAYS } from '../data/culture';
-import { CITY_BY_ID } from '../data/cities';
+import { useGuide } from '../state/guideStore';
 import { resolveEntityMedia } from '../data/photos';
 import { ViewRoute } from '../types/guide';
 import {
@@ -58,33 +54,33 @@ export function UnescoView({
   initialSiteId?: string;
   onNavigate: (route: ViewRoute) => void;
 }) {
+  const { activeCountry, unescoSites, placeById, cityById, voivodeshipById } =
+    useGuide();
   const [kindFilter, setKindFilter] = useState<'tutti' | 'culturale' | 'naturale'>('tutti');
   const [selectedId, setSelectedId] = useState<string>(
-    initialSiteId || UNESCO_SITES[0]?.id || ''
+    initialSiteId || unescoSites[0]?.id || ''
   );
   const [focusTrigger, setFocusTrigger] = useState(0);
   const [mobileShowDetail, setMobileShowDetail] = useState(Boolean(initialSiteId));
   const detailPaneRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (initialSiteId) {
-      setKindFilter('tutti');
-      setSelectedId(initialSiteId);
-      setMobileShowDetail(true);
-      setFocusTrigger((t) => t + 1);
-    }
-  }, [initialSiteId]);
+    setKindFilter('tutti');
+    setSelectedId(initialSiteId || unescoSites[0]?.id || '');
+    setMobileShowDetail(Boolean(initialSiteId));
+    setFocusTrigger((t) => t + 1);
+  }, [activeCountry.id, initialSiteId, unescoSites]);
 
   const filtered = useMemo(
     () =>
-      UNESCO_SITES.filter(
+      unescoSites.filter(
         (s) => kindFilter === 'tutti' || s.kind === kindFilter
       ),
-    [kindFilter]
+    [unescoSites, kindFilter]
   );
 
   const activeSite =
-    filtered.find((s) => s.id === selectedId) || filtered[0] || UNESCO_SITES[0];
+    filtered.find((s) => s.id === selectedId) || filtered[0] || unescoSites[0];
 
   const handleSelectSite = (siteId: string) => {
     setSelectedId(siteId);
@@ -96,11 +92,11 @@ export function UnescoView({
   const mapMarkers = useMemo<PolandMapMarker[]>(() => {
     const out: PolandMapMarker[] = [];
     for (const site of filtered) {
-      const siteNumber = UNESCO_SITES.findIndex((u) => u.id === site.id) + 1;
+      const siteNumber = unescoSites.findIndex((u) => u.id === site.id) + 1;
       for (const pid of site.linkedPlaceIds) {
-        const place = PLACE_BY_ID[pid];
+        const place = placeById[pid];
         if (!place) continue;
-        const city = CITY_BY_ID[place.cityId];
+        const city = cityById[place.cityId];
         const starsLabel =
           place.stars === 2 ? '★★' : place.stars === 1 ? '★' : '';
         out.push({
@@ -124,7 +120,7 @@ export function UnescoView({
       }
     }
     return out;
-  }, [activeSite?.id, filtered, onNavigate]);
+  }, [activeSite?.id, filtered, unescoSites, placeById, cityById, onNavigate]);
 
   return (
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
@@ -135,26 +131,26 @@ export function UnescoView({
             <span>Lista del Patrimonio Mondiale</span>
           </div>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-            Patrimonio UNESCO della Polonia (17 siti)
+            Patrimonio UNESCO · {activeCountry.nameIt} ({unescoSites.length} siti)
           </h1>
           <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-            Beni culturali e naturali riconosciuti dall’UNESCO sul territorio polacco, incluse le proprietà transnazionali.
+            Beni culturali e naturali riconosciuti dall’UNESCO in {activeCountry.nameIt}, incluse le proprietà transnazionali.
           </p>
         </div>
 
         <div className="inline-flex flex-wrap border border-[#D8D0C3] rounded-sm overflow-hidden bg-[#FAF8F4] shrink-0">
           {[
-            { id: 'tutti', label: `Tutti (${UNESCO_SITES.length})` },
+            { id: 'tutti', label: `Tutti (${unescoSites.length})` },
             {
               id: 'culturale',
               label: `Culturale (${
-                UNESCO_SITES.filter((s) => s.kind === 'culturale').length
+                unescoSites.filter((s) => s.kind === 'culturale').length
               })`,
             },
             {
               id: 'naturale',
               label: `Naturale (${
-                UNESCO_SITES.filter((s) => s.kind === 'naturale').length
+                unescoSites.filter((s) => s.kind === 'naturale').length
               })`,
             },
           ].map((tab, idx) => (
@@ -214,7 +210,7 @@ export function UnescoView({
         >
           {filtered.map((site) => {
             const active = site.id === activeSite?.id;
-            const siteNumber = UNESCO_SITES.findIndex((u) => u.id === site.id) + 1;
+            const siteNumber = unescoSites.findIndex((u) => u.id === site.id) + 1;
             return (
               <div
                 key={site.id}
@@ -328,7 +324,7 @@ export function UnescoView({
                       }
                       className="text-xs font-medium text-[#8B1E2B] hover:underline cursor-pointer"
                     >
-                      {VOIVODESHIP_BY_ID[vid]?.nameIt}
+                      {voivodeshipById[vid]?.nameIt}
                     </button>
                   ))}
                 </div>
@@ -375,7 +371,7 @@ export function UnescoView({
                     Schede collegate:
                   </span>
                   {activeSite.linkedPlaceIds.map((pid) => {
-                    const p = PLACE_BY_ID[pid];
+                    const p = placeById[pid];
                     if (!p) return null;
                     return (
                       <button
@@ -414,9 +410,11 @@ export function NatureView({
   initialPlaceId?: string;
   onNavigate: (route: ViewRoute) => void;
 }) {
+  const { activeCountry, places, voivodeships, voivodeshipById, cityById } =
+    useGuide();
   const allNaturePlaces = useMemo(
-    () => PLACES.filter((p) => p.categories.includes('ambientale')),
-    []
+    () => places.filter((p) => p.categories.includes('ambientale')),
+    [places]
   );
   const [voivFilter, setVoivFilter] = useState<string>(
     initialVoivodeshipId || 'all'
@@ -433,17 +431,13 @@ export function NatureView({
   const detailPaneRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (initialVoivodeshipId) {
-      setVoivFilter(initialVoivodeshipId);
-      setTypeFilter('all');
-      setSearchQuery('');
-    }
-    if (initialPlaceId) {
-      setSelectedPlaceId(initialPlaceId);
-      setMobileShowDetail(true);
-      setFocusTrigger((t) => t + 1);
-    }
-  }, [initialVoivodeshipId, initialPlaceId]);
+    setVoivFilter(initialVoivodeshipId || 'all');
+    setTypeFilter('all');
+    setSearchQuery('');
+    setSelectedPlaceId(initialPlaceId || allNaturePlaces[0]?.id || '');
+    setMobileShowDetail(Boolean(initialPlaceId));
+    setFocusTrigger((t) => t + 1);
+  }, [activeCountry.id, initialVoivodeshipId, initialPlaceId, allNaturePlaces]);
 
   const placesByVoiv = useMemo(
     () =>
@@ -477,7 +471,7 @@ export function NatureView({
         return false;
       }
       if (q) {
-        const city = CITY_BY_ID[p.cityId];
+        const city = cityById[p.cityId];
         const hay = normalizeSearch(
           `${p.nameIt} ${p.namePl} ${p.zone} ${city?.nameIt || ''} ${
             p.description.presentation
@@ -487,16 +481,16 @@ export function NatureView({
       }
       return true;
     });
-  }, [placesByVoiv, typeFilter, searchQuery]);
+  }, [placesByVoiv, typeFilter, searchQuery, cityById]);
 
   const activePlace =
     naturePlaces.find((p) => p.id === selectedPlaceId) ||
     naturePlaces[0] ||
     null;
   const activeVoiv = activePlace
-    ? VOIVODESHIP_BY_ID[activePlace.voivodeshipId]
+    ? voivodeshipById[activePlace.voivodeshipId]
     : null;
-  const activeCity = activePlace ? CITY_BY_ID[activePlace.cityId] : null;
+  const activeCity = activePlace ? cityById[activePlace.cityId] : null;
 
   const handleSelectPlace = (placeId: string, openOnMobile = true) => {
     setSelectedPlaceId(placeId);
@@ -509,8 +503,8 @@ export function NatureView({
 
   const mapMarkers = useMemo<PolandMapMarker[]>(() => {
     return naturePlaces.map((p) => {
-      const city = CITY_BY_ID[p.cityId];
-      const voiv = VOIVODESHIP_BY_ID[p.voivodeshipId];
+      const city = cityById[p.cityId];
+      const voiv = voivodeshipById[p.voivodeshipId];
       const starsLabel = p.stars === 2 ? '★★' : p.stars === 1 ? '★' : '';
       return {
         id: p.id,
@@ -535,7 +529,7 @@ export function NatureView({
           : undefined,
       };
     });
-  }, [activePlace?.id, naturePlaces, onNavigate]);
+  }, [activePlace?.id, naturePlaces, cityById, voivodeshipById, onNavigate]);
 
   const activeMedia = activePlace
     ? resolveEntityMedia('place', activePlace.id, activePlace)
@@ -551,10 +545,10 @@ export function NatureView({
               <span>Parchi nazionali, paesaggistici, riserve, montagne, laghi e coste</span>
             </div>
             <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-              Turismo Naturalistico in Polonia ({naturePlaces.length})
+              Turismo Naturalistico · {activeCountry.nameIt} ({naturePlaces.length})
             </h1>
             <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-              Parchi nazionali, riserve naturali, massicci montani, dune baltiche, laghi della Masuria e giardini storici: dai Monti Tatra a Białowieża.
+              Parchi nazionali, riserve naturali, massicci montani, coste, laghi e giardini storici nella guida {activeCountry.nameIt}.
             </p>
           </div>
 
@@ -575,8 +569,8 @@ export function NatureView({
             </div>
 
             <div className="flex items-center gap-1.5">
-              <label htmlFor="nature-voiv-filter" className="text-xs text-[#5C554E]">
-                Voivodato:
+              <label htmlFor="nature-voiv-filter" className="text-xs text-[#5C554E] capitalize">
+                {activeCountry.regionUnitSingular}:
               </label>
               <select
                 id="nature-voiv-filter"
@@ -585,9 +579,9 @@ export function NatureView({
                 className="touch-target lg:min-h-[2rem] text-xs bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm px-2.5 py-1 text-[#1C1917]"
               >
                 <option value="all">
-                  Tutti i voivodati ({allNaturePlaces.length})
+                  Tutti i {activeCountry.regionUnitPlural} ({allNaturePlaces.length})
                 </option>
-                {VOIVODESHIPS.map((v) => {
+                {voivodeships.map((v) => {
                   const count = allNaturePlaces.filter(
                     (p) => p.voivodeshipId === v.id
                   ).length;
@@ -704,7 +698,7 @@ export function NatureView({
             </div>
           ) : (
             naturePlaces.map((place) => {
-              const voiv = VOIVODESHIP_BY_ID[place.voivodeshipId];
+              const voiv = voivodeshipById[place.voivodeshipId];
               const active = place.id === activePlace?.id;
               return (
                 <div
@@ -748,7 +742,7 @@ export function NatureView({
                     />
                   </div>
                   <div className="text-[11px] text-[#5C554E] truncate mt-0.5">
-                    {CITY_BY_ID[place.cityId]?.nameIt || place.zone}
+                    {cityById[place.cityId]?.nameIt || place.zone}
                   </div>
                 </div>
               );
@@ -1117,8 +1111,9 @@ export function CultureView({
   initialEssayId?: string;
   onNavigate: (route: ViewRoute) => void;
 }) {
+  const { activeCountry, culturalEssays, cityById, placeById } = useGuide();
   const [activeId, setActiveId] = useState(
-    initialEssayId || CULTURAL_ESSAYS[0].id
+    initialEssayId || culturalEssays[0]?.id || ''
   );
   const [mobileShowDetail, setMobileShowDetail] = useState(
     Boolean(initialEssayId)
@@ -1126,14 +1121,12 @@ export function CultureView({
   const detailPaneRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (initialEssayId) {
-      setActiveId(initialEssayId);
-      setMobileShowDetail(true);
-    }
-  }, [initialEssayId]);
+    setActiveId(initialEssayId || culturalEssays[0]?.id || '');
+    setMobileShowDetail(Boolean(initialEssayId));
+  }, [activeCountry.id, initialEssayId, culturalEssays]);
 
   const essay =
-    CULTURAL_ESSAYS.find((e) => e.id === activeId) || CULTURAL_ESSAYS[0];
+    culturalEssays.find((e) => e.id === activeId) || culturalEssays[0];
 
   const handleSelectEssay = (essayId: string) => {
     setActiveId(essayId);
@@ -1149,10 +1142,10 @@ export function CultureView({
           <span>Approfondimenti storici e culturali</span>
         </div>
         <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-          Comprendere la Polonia
+          Comprendere {activeCountry.nameIt}
         </h1>
         <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-          Saggi per leggere le stratificazioni storiche, architettoniche e religiose polacche, distinguendo fatti documentati e leggende.
+          Saggi per leggere le stratificazioni storiche, architettoniche e religiose del Paese, distinguendo fatti documentati e tradizioni.
         </p>
       </header>
 
@@ -1167,7 +1160,7 @@ export function CultureView({
               : 'text-[#292524] hover:bg-[#FAF8F4]'
           }`}
         >
-          Temi culturali ({CULTURAL_ESSAYS.length})
+          Temi culturali ({culturalEssays.length})
         </button>
         <button
           type="button"
@@ -1178,7 +1171,7 @@ export function CultureView({
               : 'text-[#292524] hover:bg-[#FAF8F4]'
           }`}
         >
-          {essay.topic}
+          {essay?.topic || 'Saggio'}
         </button>
       </div>
 
@@ -1189,8 +1182,8 @@ export function CultureView({
             mobileShowDetail ? 'hidden lg:block' : 'block'
           }`}
         >
-          {CULTURAL_ESSAYS.map((item) => {
-            const active = item.id === essay.id;
+          {culturalEssays.map((item) => {
+            const active = item.id === essay?.id;
             return (
               <button
                 key={item.id}
@@ -1213,109 +1206,111 @@ export function CultureView({
           })}
         </nav>
 
-        <article
-          ref={detailPaneRef}
-          className={`lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 space-y-5 ${
-            mobileShowDetail ? 'block' : 'hidden lg:block'
-          }`}
-        >
-          <div className="lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileShowDetail(false)}
-              className="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#FAF8F4] border border-[#D8D0C3] text-[#8B1E2B] rounded-sm hover:bg-white cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Torna ai temi culturali ({CULTURAL_ESSAYS.length})</span>
-            </button>
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
-              {essay.topic} · {essay.eraOrTheme}
-            </p>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1">
-              {essay.title}
-            </h2>
-            <p className="text-sm sm:text-base text-[#433E39] mt-2 leading-relaxed font-medium">
-              {essay.lead}
-            </p>
-          </div>
-
-          <div className="space-y-4 border-t border-[#E2DBD0] pt-4">
-            {essay.paragraphs.map((p, idx) => (
-              <p
-                key={idx}
-                className={`text-sm sm:text-base text-[#292524] leading-relaxed ${
-                  idx === 0 ? 'drop-cap' : ''
-                }`}
+        {essay && (
+          <article
+            ref={detailPaneRef}
+            className={`lg:col-span-8 lg:h-full lg:overflow-y-auto mivoka-scroll bg-white border border-[#E2DBD0] rounded-sm p-5 sm:p-6 space-y-5 ${
+              mobileShowDetail ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <div className="lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileShowDetail(false)}
+                className="touch-target inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#FAF8F4] border border-[#D8D0C3] text-[#8B1E2B] rounded-sm hover:bg-white cursor-pointer"
               >
-                {p}
-              </p>
-            ))}
-          </div>
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Torna ai temi culturali ({culturalEssays.length})</span>
+              </button>
+            </div>
 
-          {essay.factsVsLegends && essay.factsVsLegends.length > 0 && (
-            <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 space-y-3">
-              <h3 className="font-editorial text-base font-bold text-[#1C1917]">
-                Storia documentata e leggende locali a confronto
-              </h3>
-              {essay.factsVsLegends.map((item, idx) => (
-                <div
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#8B1E2B]">
+                {essay.topic} · {essay.eraOrTheme}
+              </p>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-1">
+                {essay.title}
+              </h2>
+              <p className="text-sm sm:text-base text-[#433E39] mt-2 leading-relaxed font-medium">
+                {essay.lead}
+              </p>
+            </div>
+
+            <div className="space-y-4 border-t border-[#E2DBD0] pt-4">
+              {essay.paragraphs.map((p, idx) => (
+                <p
                   key={idx}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm pt-2 border-t border-[#E2DBD0] first:border-t-0 first:pt-0"
+                  className={`text-sm sm:text-base text-[#292524] leading-relaxed ${
+                    idx === 0 ? 'drop-cap' : ''
+                  }`}
                 >
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1F4D36] mb-1">
-                      Fatto storico documentato
-                    </p>
-                    <p className="text-[#292524] leading-relaxed">{item.fact}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A6B16] mb-1">
-                      Tradizione / Leggenda
-                    </p>
-                    <p className="text-[#292524] leading-relaxed">{item.legend}</p>
-                  </div>
-                </div>
+                  {p}
+                </p>
               ))}
             </div>
-          )}
 
-          <div className="border-t border-[#E2DBD0] pt-3 flex flex-wrap gap-3 text-xs">
-            <span className="font-semibold text-[#5C554E]">
-              Località collegate:
-            </span>
-            {essay.relatedCityIds.map((cid) => {
-              const c = CITY_BY_ID[cid];
-              if (!c) return null;
-              return (
-                <button
-                  key={cid}
-                  type="button"
-                  onClick={() => onNavigate({ view: 'city', cityId: cid })}
-                  className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
-                >
-                  {c.nameIt}
-                </button>
-              );
-            })}
-            {essay.relatedPlaceIds.slice(0, 3).map((pid) => {
-              const p = PLACE_BY_ID[pid];
-              if (!p) return null;
-              return (
-                <button
-                  key={pid}
-                  type="button"
-                  onClick={() => onNavigate({ view: 'place', placeId: pid })}
-                  className="font-medium text-[#433E39] hover:text-[#8B1E2B] hover:underline cursor-pointer"
-                >
-                  · {p.nameIt}
-                </button>
-              );
-            })}
-          </div>
-        </article>
+            {essay.factsVsLegends && essay.factsVsLegends.length > 0 && (
+              <div className="bg-[#FAF8F4] border border-[#E2DBD0] rounded-sm p-4 space-y-3">
+                <h3 className="font-editorial text-base font-bold text-[#1C1917]">
+                  Storia documentata e leggende locali a confronto
+                </h3>
+                {essay.factsVsLegends.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm pt-2 border-t border-[#E2DBD0] first:border-t-0 first:pt-0"
+                  >
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1F4D36] mb-1">
+                        Fatto storico documentato
+                      </p>
+                      <p className="text-[#292524] leading-relaxed">{item.fact}</p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9A6B16] mb-1">
+                        Tradizione / Leggenda
+                      </p>
+                      <p className="text-[#292524] leading-relaxed">{item.legend}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="border-t border-[#E2DBD0] pt-3 flex flex-wrap gap-3 text-xs">
+              <span className="font-semibold text-[#5C554E]">
+                Località collegate:
+              </span>
+              {essay.relatedCityIds.map((cid) => {
+                const c = cityById[cid];
+                if (!c) return null;
+                return (
+                  <button
+                    key={cid}
+                    type="button"
+                    onClick={() => onNavigate({ view: 'city', cityId: cid })}
+                    className="font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
+                  >
+                    {c.nameIt}
+                  </button>
+                );
+              })}
+              {essay.relatedPlaceIds.slice(0, 3).map((pid) => {
+                const p = placeById[pid];
+                if (!p) return null;
+                return (
+                  <button
+                    key={pid}
+                    type="button"
+                    onClick={() => onNavigate({ view: 'place', placeId: pid })}
+                    className="font-medium text-[#433E39] hover:text-[#8B1E2B] hover:underline cursor-pointer"
+                  >
+                    · {p.nameIt}
+                  </button>
+                );
+              })}
+            </div>
+          </article>
+        )}
       </div>
     </div>
   );

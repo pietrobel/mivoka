@@ -1,8 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Award, BookOpen, Search, Trees } from 'lucide-react';
-import { CITIES, CITY_BY_ID } from '../data/cities';
-import { PLACES } from '../data/places';
-import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { useGuide } from '../state/guideStore';
 import { CategoryType, StarRating, ViewRoute } from '../types/guide';
 import { matchesSearchQuery } from '../utils/searchMatch';
 import {
@@ -20,6 +18,16 @@ interface ExploreViewProps {
 }
 
 export function ExploreView({ onNavigate }: ExploreViewProps) {
+  const {
+    activeCountry,
+    voivodeships,
+    voivodeshipById,
+    cities,
+    cityById,
+    places,
+    unescoSites,
+  } = useGuide();
+
   const [query, setQuery] = useState('');
   const [selectedVoiv, setSelectedVoiv] = useState<string>('');
   const [selectedCategories, setSelectedCategories] = useState<CategoryType[]>([]);
@@ -27,6 +35,11 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
   const [onlyUnesco, setOnlyUnesco] = useState(false);
 
   const [exploreTab, setExploreTab] = useState<'results' | 'az'>('results');
+
+  useEffect(() => {
+    setSelectedVoiv('');
+    setQuery('');
+  }, [activeCountry.id]);
 
   const toggleCategory = (cat: CategoryType) => {
     setSelectedCategories((prev) =>
@@ -44,58 +57,71 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
 
   const filteredPlaces = useMemo(() => {
     const trimmedQuery = query.trim();
-    return PLACES.filter((p) => {
-      if (selectedVoiv && p.voivodeshipId !== selectedVoiv) return false;
-      if (
-        selectedCategories.length > 0 &&
-        !selectedCategories.every((cat) => p.categories.includes(cat))
-      ) {
-        return false;
-      }
-      if (selectedStar !== null && p.stars !== selectedStar) return false;
-      if (onlyUnesco && !p.unesco) return false;
-      if (trimmedQuery) {
-        const city = CITY_BY_ID[p.cityId];
-        const voiv = VOIVODESHIP_BY_ID[p.voivodeshipId];
-        const matched = matchesSearchQuery(trimmedQuery, [
-          p.nameIt,
-          p.namePl,
-          p.zone,
-          city?.nameIt,
-          city?.namePl,
-          voiv?.nameIt,
-          voiv?.namePl,
-          p.description.presentation,
-          p.unesco?.officialName,
-        ]);
-        if (!matched) return false;
-      }
-      return true;
-    }).sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
-  }, [query, selectedVoiv, selectedCategories, selectedStar, onlyUnesco]);
+    return places
+      .filter((p) => {
+        if (selectedVoiv && p.voivodeshipId !== selectedVoiv) return false;
+        if (
+          selectedCategories.length > 0 &&
+          !selectedCategories.every((cat) => p.categories.includes(cat))
+        ) {
+          return false;
+        }
+        if (selectedStar !== null && p.stars !== selectedStar) return false;
+        if (onlyUnesco && !p.unesco) return false;
+        if (trimmedQuery) {
+          const city = cityById[p.cityId];
+          const voiv = voivodeshipById[p.voivodeshipId];
+          const matched = matchesSearchQuery(trimmedQuery, [
+            p.nameIt,
+            p.namePl,
+            p.zone,
+            city?.nameIt,
+            city?.namePl,
+            voiv?.nameIt,
+            voiv?.namePl,
+            p.description.presentation,
+            p.unesco?.officialName,
+          ]);
+          if (!matched) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
+  }, [
+    places,
+    cityById,
+    voivodeshipById,
+    query,
+    selectedVoiv,
+    selectedCategories,
+    selectedStar,
+    onlyUnesco,
+  ]);
 
   const filteredCities = useMemo(() => {
     const trimmedQuery = query.trim();
-    return CITIES.filter((c) => {
-      if (selectedVoiv && c.voivodeshipId !== selectedVoiv) return false;
-      if (trimmedQuery) {
-        const voiv = VOIVODESHIP_BY_ID[c.voivodeshipId];
-        const matched = matchesSearchQuery(trimmedQuery, [
-          c.nameIt,
-          c.namePl,
-          voiv?.nameIt,
-          voiv?.namePl,
-          c.overview,
-        ]);
-        if (!matched) return false;
-      }
-      return true;
-    }).sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
-  }, [query, selectedVoiv]);
+    return cities
+      .filter((c) => {
+        if (selectedVoiv && c.voivodeshipId !== selectedVoiv) return false;
+        if (trimmedQuery) {
+          const voiv = voivodeshipById[c.voivodeshipId];
+          const matched = matchesSearchQuery(trimmedQuery, [
+            c.nameIt,
+            c.namePl,
+            voiv?.nameIt,
+            voiv?.namePl,
+            c.overview,
+          ]);
+          if (!matched) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
+  }, [cities, voivodeshipById, query, selectedVoiv]);
 
   const alphaPlaces = useMemo(() => {
-    const groups: Record<string, typeof PLACES> = {};
-    const sorted = [...PLACES].sort((a, b) =>
+    const groups: Record<string, typeof places> = {};
+    const sorted = [...places].sort((a, b) =>
       a.nameIt.localeCompare(b.nameIt, 'it')
     );
     for (const p of sorted) {
@@ -104,7 +130,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
       groups[letter].push(p);
     }
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, 'it'));
-  }, []);
+  }, [places]);
 
   return (
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
@@ -115,7 +141,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
             Ricerca, filtri combinabili e indice geografico
           </p>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917]">
-            Esplora la Polonia
+            Esplora la {activeCountry.nameIt}
           </h1>
         </div>
 
@@ -126,7 +152,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white border border-[#D8D0C3] hover:border-[#1E3A5F] text-[#1E3A5F] rounded-sm transition-colors cursor-pointer"
           >
             <Award className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>UNESCO (17)</span>
+            <span>UNESCO ({unescoSites.length})</span>
           </button>
           <button
             type="button"
@@ -162,14 +188,14 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                 setQuery(e.target.value);
                 if (exploreTab !== 'results') setExploreTab('results');
               }}
-              placeholder="Cerca località, monumenti, castelli, parchi (italiano o polacco)..."
+              placeholder={`Cerca località, monumenti, castelli, parchi (italiano o ${activeCountry.speechLabel})...`}
               className="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#8B1E2B]"
             />
           </div>
 
           <div className="md:col-span-3">
             <label htmlFor="explore-voiv-select" className="sr-only">
-              Filtra per voivodato
+              Filtra per {activeCountry.regionUnitSingular}
             </label>
             <select
               id="explore-voiv-select"
@@ -180,8 +206,10 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
               }}
               className="w-full py-1.5 px-2.5 text-xs sm:text-sm bg-[#FAF8F4] border border-[#D8D0C3] rounded-sm text-[#1C1917] focus:outline-none focus:border-[#8B1E2B]"
             >
-              <option value="">Tutti i 16 voivodati</option>
-              {VOIVODESHIPS.map((v) => (
+              <option value="">
+                Tutti i {voivodeships.length} {activeCountry.regionUnitPlural}
+              </option>
+              {voivodeships.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.nameIt} ({v.namePl})
                 </option>
@@ -329,7 +357,7 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                         className="text-left bg-white border border-[#E2DBD0] hover:border-[#8B1E2B] rounded-sm p-3 transition-colors cursor-pointer"
                       >
                         <div className="text-[11px] text-[#5C554E] truncate">
-                          {VOIVODESHIP_BY_ID[city.voivodeshipId]?.nameIt}
+                          {voivodeshipById[city.voivodeshipId]?.nameIt}
                         </div>
                         <div className="font-editorial text-base font-bold text-[#1C1917] mt-0.5 flex flex-wrap items-baseline gap-1.5">
                           <span>{city.nameIt}</span>
@@ -392,22 +420,25 @@ export function ExploreView({ onNavigate }: ExploreViewProps) {
                           )}
                         </div>
                         <div className="text-xs text-[#5C554E] flex flex-wrap items-center gap-1.5">
-                          {CITY_BY_ID[place.cityId] && (
+                          {cityById[place.cityId] && (
                             <>
                               <span className="font-medium text-[#292524]">
-                                {CITY_BY_ID[place.cityId]?.nameIt}
+                                {cityById[place.cityId]?.nameIt}
                               </span>
                               <span aria-hidden="true">·</span>
                             </>
                           )}
                           <span>
-                            {VOIVODESHIP_BY_ID[place.voivodeshipId]?.nameIt}
+                            {voivodeshipById[place.voivodeshipId]?.nameIt}
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{PLACE_TYPE_LABELS[place.type]}</span>
                           <span aria-hidden="true">·</span>
                           <CategoryMetadata categories={place.categories} />
                         </div>
+                        <p className="text-xs text-[#433E39] leading-relaxed line-clamp-2 pt-0.5">
+                          {place.description.presentation}
+                        </p>
                       </div>
                       <div className="shrink-0">
                         <StarBadge stars={place.stars} compact />

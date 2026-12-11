@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { CITIES, CITY_BY_ID } from '../data/cities';
-import { PLACES } from '../data/places';
-import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { useGuide } from '../state/guideStore';
 import { CategoryType, StarRating, ViewRoute } from '../types/guide';
 import { matchesSearchQuery } from '../utils/searchMatch';
 import {
@@ -21,6 +19,14 @@ interface SearchModalProps {
 }
 
 export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
+  const {
+    activeCountry,
+    voivodeships,
+    voivodeshipById,
+    cities,
+    cityById,
+    places,
+  } = useGuide();
   const [query, setQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<CategoryType[]>([]);
   const [selectedStar, setSelectedStar] = useState<StarRating | null>(null);
@@ -39,7 +45,7 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
 
     const matchedVoiv = hasFilter
       ? []
-      : VOIVODESHIPS.filter((v) => {
+      : voivodeships.filter((v) => {
           if (!trimmedQuery) return false;
           return matchesSearchQuery(trimmedQuery, [
             v.nameIt,
@@ -50,9 +56,9 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
 
     const matchedCities = hasFilter
       ? []
-      : CITIES.filter((c) => {
+      : cities.filter((c) => {
           if (!trimmedQuery) return false;
-          const voiv = VOIVODESHIP_BY_ID[c.voivodeshipId];
+          const voiv = voivodeshipById[c.voivodeshipId];
           return matchesSearchQuery(trimmedQuery, [
             c.nameIt,
             c.namePl,
@@ -62,10 +68,10 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
           ]);
         });
 
-    const matchedPlaces = PLACES.filter((p) => {
+    const matchedPlaces = places.filter((p) => {
       if (trimmedQuery) {
-        const city = CITY_BY_ID[p.cityId];
-        const voiv = VOIVODESHIP_BY_ID[p.voivodeshipId];
+        const city = cityById[p.cityId];
+        const voiv = voivodeshipById[p.voivodeshipId];
         const textMatch = matchesSearchQuery(trimmedQuery, [
           p.nameIt,
           p.namePl,
@@ -97,7 +103,17 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
     });
 
     return { matchedVoiv, matchedCities, matchedPlaces };
-  }, [query, selectedCategories, selectedStar, onlyUnesco]);
+  }, [
+    query,
+    selectedCategories,
+    selectedStar,
+    onlyUnesco,
+    voivodeships,
+    voivodeshipById,
+    cities,
+    cityById,
+    places,
+  ]);
 
   if (!open) return null;
 
@@ -125,7 +141,7 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cerca città, monumenti, castelli, parchi o siti UNESCO (in italiano o polacco)..."
+            placeholder={`Cerca città, monumenti, castelli, parchi o siti UNESCO (in italiano o ${activeCountry.speechLabel})...`}
             className="w-full bg-transparent text-sm sm:text-base text-[#1C1917] placeholder:text-[#787067] focus:outline-none"
           />
           <button
@@ -201,8 +217,18 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
           selectedStar === null &&
           !onlyUnesco ? (
             <div className="text-sm text-[#5C554E] py-4 text-center">
-              Digita un nome italiano o polacco (ad es. <em>Cracovia</em>, <em>Wrocław</em>,{' '}
-              <em>Białowieża</em>, <em>Wawel</em>, <em>Malbork</em>) oppure attiva uno dei filtri sopra.
+              Digita un nome italiano o in lingua {activeCountry.speechLabel} (es.{' '}
+              {activeCountry.id === 'germania' ? (
+                <>
+                  <em>Berlino</em>, <em>München</em>, <em>Neuschwanstein</em>, <em>Colonia</em>
+                </>
+              ) : (
+                <>
+                  <em>Cracovia</em>, <em>Wrocław</em>, <em>Białowieża</em>, <em>Wawel</em>,{' '}
+                  <em>Malbork</em>
+                </>
+              )}
+              ) oppure attiva uno dei filtri sopra.
             </div>
           ) : results.matchedVoiv.length === 0 &&
             results.matchedCities.length === 0 &&
@@ -215,7 +241,9 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
               {results.matchedVoiv.length > 0 && (
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
-                    Voivodati ({results.matchedVoiv.length})
+                    {activeCountry.regionUnitPlural.charAt(0).toUpperCase() +
+                      activeCountry.regionUnitPlural.slice(1)}{' '}
+                    ({results.matchedVoiv.length})
                   </p>
                   <div className="divide-y divide-[#E2DBD0] bg-white border border-[#E2DBD0] rounded-sm">
                     {results.matchedVoiv.map((v) => (
@@ -284,7 +312,7 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                             size="xs"
                           />
                           <span className="text-xs text-[#5C554E]">
-                            · {VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}
+                            · {voivodeshipById[c.voivodeshipId]?.nameIt}
                           </span>
                         </div>
                         <span className="text-xs text-[#8B1E2B] font-medium shrink-0">
@@ -337,15 +365,15 @@ export function SearchModal({ open, onClose, onNavigate }: SearchModalProps) {
                             )}
                           </div>
                           <div className="text-xs text-[#5C554E] mt-0.5 flex flex-wrap items-center gap-2">
-                            {CITY_BY_ID[p.cityId] && (
+                            {cityById[p.cityId] && (
                               <>
                                 <span className="font-medium text-[#292524]">
-                                  {CITY_BY_ID[p.cityId]?.nameIt}
+                                  {cityById[p.cityId]?.nameIt}
                                 </span>
                                 <span aria-hidden="true">·</span>
                               </>
                             )}
-                            <span>{VOIVODESHIP_BY_ID[p.voivodeshipId]?.nameIt}</span>
+                            <span>{voivodeshipById[p.voivodeshipId]?.nameIt}</span>
                             <span aria-hidden="true">·</span>
                             <CategoryMetadata categories={p.categories} />
                           </div>

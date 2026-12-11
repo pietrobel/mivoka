@@ -1,18 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { VOIVODESHIP_BY_ID } from '../src/data/voivodships';
-import { CITIES, CITY_BY_ID } from '../src/data/cities';
-import { PLACES, PLACE_BY_ID, getPlacesByCity } from '../src/data/places';
-import { UNESCO_SITES } from '../src/data/unesco';
-import { PRACTICAL_SECTIONS } from '../src/data/practicalInfo';
-import { CULTURAL_ESSAYS } from '../src/data/culture';
-import { MAP_VIEWBOX, VOIVODATE_SVG_PATHS } from '../src/data/polandMapPaths';
-import type { CategoryType, City, Place, PlaceType, StarRating, Voivodeship } from '../src/types/guide';
+import { pathToFileURL } from 'node:url';
+import type {
+  CategoryType,
+  City,
+  CountryDescriptor,
+  CountryMapData,
+  GuidePack,
+  Place,
+  PlaceType,
+  StarRating,
+  Voivodeship,
+} from '../src/types/guide';
 
 /**
- * Ordine canonico 01-16 coerente con mivoka_luoghi_polonia.md
+ * Ordine canonico 01-16 per la Polonia
  */
-const VOIVODESHIP_ORDER: readonly string[] = [
+const POLAND_VOIVODESHIP_ORDER: readonly string[] = [
   'bassa-slesia',          // 01
   'piccola-polonia',       // 02
   'santacroce',            // 03
@@ -62,6 +66,11 @@ function esc(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+function capFirst(value: string): string {
+  if (!value) return '';
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 function renderStars(stars: StarRating): string {
   if (stars === 2) {
     return `<span class="stars stars-2" title="Da non perdere" aria-label="Due stelle: da non perdere">★★</span>`;
@@ -82,7 +91,6 @@ function renderCategories(categories: CategoryType[]): string {
 }
 
 function getVoivodeshipIntroParagraphs(v: Voivodeship): string[] {
-  // 80-120 parole usando esclusivamente i testi ufficiali di Mivoka senza riscrittura
   const parts: string[] = [v.summary];
   let count = v.summary.split(/\s+/).filter(Boolean).length;
   for (const para of v.geographyAndHistory) {
@@ -101,7 +109,13 @@ interface ZoneBucket {
   crossRefs: { place: Place; primaryCity?: City; primaryVoiv?: Voivodeship }[];
 }
 
-function buildCityZones(city: City): ZoneBucket[] {
+function buildCityZones(
+  city: City,
+  placeById: Record<string, Place>,
+  cityById: Record<string, City>,
+  voivById: Record<string, Voivodeship>,
+  placesByCity: Record<string, Place[]>
+): ZoneBucket[] {
   const seen = new Set<string>();
   const buckets: ZoneBucket[] = [];
 
@@ -109,7 +123,7 @@ function buildCityZones(city: City): ZoneBucket[] {
     const zPlaces: Place[] = [];
     const crossRefs: { place: Place; primaryCity?: City; primaryVoiv?: Voivodeship }[] = [];
     for (const pid of z.placeIds) {
-      const p = PLACE_BY_ID[pid];
+      const p = placeById[pid];
       if (!p) continue;
       if (p.cityId === city.id) {
         if (!seen.has(p.id)) {
@@ -119,8 +133,8 @@ function buildCityZones(city: City): ZoneBucket[] {
       } else {
         crossRefs.push({
           place: p,
-          primaryCity: CITY_BY_ID[p.cityId],
-          primaryVoiv: VOIVODESHIP_BY_ID[CITY_BY_ID[p.cityId]?.voivodeshipId || p.voivodeshipId],
+          primaryCity: cityById[p.cityId],
+          primaryVoiv: voivById[cityById[p.cityId]?.voivodeshipId || p.voivodeshipId],
         });
       }
     }
@@ -136,7 +150,7 @@ function buildCityZones(city: City): ZoneBucket[] {
   }
 
   const extraByZone = new Map<string, Place[]>();
-  for (const p of getPlacesByCity(city.id)) {
+  for (const p of placesByCity[city.id] || []) {
     if (seen.has(p.id)) continue;
     seen.add(p.id);
     const list = extraByZone.get(p.zone) || [];
@@ -175,9 +189,7 @@ function renderPlaceCard(place: Place, indexInCity: number): string {
       : '';
 
   const galleryNotes =
-    (!place.highlights || place.highlights.length < 3) &&
-    place.galleryNotes &&
-    place.galleryNotes.length > 0
+    place.galleryNotes && place.galleryNotes.length > 0
       ? `
         <div class="place-highlights">
           <h4>Dettagli artistici e ambientali</h4>
@@ -276,29 +288,53 @@ function renderPlaceCard(place: Place, indexInCity: number): string {
     </article>`;
 }
 
-function renderCoverArtworkSvg(): string {
-  // Grande composizione geometrica a blocchi di colore ispirata alla bandiera polacca (bianco e rosso) con accenti caldi
+function renderCoverArtworkSvg(country: CountryDescriptor): string {
+  if (country.id === 'germania') {
+    return `
+  <svg class="cover-art" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrazione geometrica ispirata all'architettura tedesca e ai colori nazionali">
+    <rect width="640" height="360" fill="#FAF7F2"/>
+    <rect x="0" y="0" width="640" height="118" fill="#1C1917"/>
+    <rect x="36" y="24" width="170" height="72" fill="#2C2722"/>
+    <rect x="224" y="24" width="192" height="72" fill="#1E3A5F"/>
+    <circle cx="320" cy="60" r="24" fill="#D99B26"/>
+    <rect x="434" y="24" width="170" height="72" fill="#2C2722"/>
+    <rect x="0" y="118" width="640" height="118" fill="#8B1E2B"/>
+    <rect x="36" y="138" width="150" height="78" fill="#6F1420"/>
+    <rect x="206" y="138" width="228" height="78" fill="#9E1B2B"/>
+    <rect x="454" y="138" width="150" height="78" fill="#6F1420"/>
+    <!-- Profilo stilizzato della Porta di Brandeburgo / graticcio Bauhaus -->
+    <rect x="242" y="150" width="12" height="66" fill="#FAF7F2" opacity="0.92"/>
+    <rect x="272" y="150" width="12" height="66" fill="#FAF7F2" opacity="0.92"/>
+    <rect x="302" y="150" width="12" height="66" fill="#FAF7F2" opacity="0.92"/>
+    <rect x="332" y="150" width="12" height="66" fill="#FAF7F2" opacity="0.92"/>
+    <rect x="362" y="150" width="12" height="66" fill="#FAF7F2" opacity="0.92"/>
+    <rect x="392" y="150" width="12" height="66" fill="#FAF7F2" opacity="0.92"/>
+    <rect x="234" y="142" width="178" height="10" fill="#D99B26"/>
+    <rect x="0" y="236" width="640" height="124" fill="#D99B26"/>
+    <rect x="36" y="256" width="260" height="82" fill="#C2841B"/>
+    <rect x="314" y="256" width="144" height="82" fill="#E3AF4D"/>
+    <rect x="476" y="256" width="128" height="82" fill="#B57916"/>
+    <circle cx="540" cy="297" r="24" fill="#1C1917" opacity="0.9"/>
+    <circle cx="540" cy="297" r="10" fill="#FAF7F2"/>
+  </svg>`;
+  }
+
   return `
   <svg class="cover-art" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustrazione geometrica a blocchi di colore ispirata alla bandiera polacca">
     <rect width="640" height="360" fill="#FAF7F2"/>
-    <!-- Metà superiore bianca con blocchi caldi sabbia/oro e blu profondo -->
     <rect x="0" y="0" width="640" height="176" fill="#FFFFFF"/>
     <rect x="36" y="28" width="168" height="120" fill="#F4EDE2"/>
     <rect x="220" y="28" width="196" height="120" fill="#1E3A5F"/>
     <circle cx="318" cy="88" r="38" fill="#D99B26"/>
     <rect x="432" y="28" width="172" height="54" fill="#E8DFD1"/>
     <rect x="432" y="94" width="172" height="54" fill="#D99B26" opacity="0.88"/>
-    <!-- Profilo stilizzato baltico-carpatico nella fascia superiore -->
     <polygon points="36,148 92,76 146,148" fill="#8B1E2B" opacity="0.16"/>
     <polygon points="104,148 158,92 204,148" fill="#1E3A5F" opacity="0.18"/>
-    <!-- Linea di separazione netta della bandiera -->
     <rect x="0" y="176" width="640" height="6" fill="#D99B26"/>
-    <!-- Metà inferiore rosso cremisi polacco con blocchi caldi -->
     <rect x="0" y="182" width="640" height="178" fill="#9E1B2B"/>
     <rect x="36" y="206" width="244" height="126" fill="#8B1E2B"/>
     <rect x="296" y="206" width="152" height="126" fill="#B92536"/>
     <rect x="464" y="206" width="140" height="126" fill="#6F1420"/>
-    <!-- Accent architettonico (guglia e arco stilizzato) -->
     <rect x="92" y="232" width="26" height="100" fill="#FAF7F2" opacity="0.92"/>
     <polygon points="88,232 105,208 122,232" fill="#D99B26"/>
     <rect x="132" y="250" width="96" height="82" fill="#FAF7F2" opacity="0.18"/>
@@ -308,55 +344,82 @@ function renderCoverArtworkSvg(): string {
   </svg>`;
 }
 
-function renderVoivodeshipMapSvg(orderedVoivs: { num: string; v: Voivodeship }[]): string {
-  const numById = new Map(orderedVoivs.map((item) => [item.v.id, item.num]));
+function renderVoivodeshipMapSvg(
+  country: CountryDescriptor,
+  mapData: CountryMapData,
+  orderedVoivs: { num: string; v: Voivodeship }[]
+): string {
   const regionsSvg = orderedVoivs
     .map(({ num, v }) => {
-      const geo = VOIVODATE_SVG_PATHS[v.id];
+      const geo = mapData.regionPaths[v.id];
       if (!geo) return '';
+      const labelPos = mapData.regionLabelPositions[v.id] || { x: geo.labelX, y: geo.labelY };
       const isHighlight = Number(num) % 2 === 1;
       const fill = isHighlight ? '#F3ECE1' : '#E7DEC9';
       return `
         <g>
           <path d="${esc(geo.path)}" fill="${fill}" stroke="#1E3A5F" stroke-width="1.6" stroke-linejoin="round"/>
-          <circle cx="${geo.labelX}" cy="${geo.labelY - 4}" r="13" fill="#8B1E2B"/>
-          <text x="${geo.labelX}" y="${geo.labelY}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">${esc(num)}</text>
-          <text x="${geo.labelX}" y="${geo.labelY + 18}" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">${esc(v.nameIt)}</text>
+          <circle cx="${labelPos.x}" cy="${labelPos.y - 4}" r="11.5" fill="#8B1E2B"/>
+          <text x="${labelPos.x}" y="${labelPos.y}" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">${esc(num)}</text>
+          <text x="${labelPos.x}" y="${labelPos.y + 17}" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#1C1917">${esc(v.nameIt)}</text>
         </g>`;
     })
     .join('\n');
 
   return `
-  <svg class="poland-map-svg" viewBox="${esc(MAP_VIEWBOX)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa semplificata dei 16 voivodati della Polonia">
+  <svg class="poland-map-svg" viewBox="${esc(mapData.viewBox)}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa semplificata dei ${orderedVoivs.length} ${esc(country.regionUnitPlural)} di ${esc(country.nameIt)}">
     <rect x="0" y="0" width="800" height="760" fill="#FAFAF7" stroke="#D8D0C3" stroke-width="2"/>
     ${regionsSvg}
     <g transform="translate(24, 24)">
-      <rect x="0" y="0" width="210" height="44" fill="#FFFFFF" stroke="#D8D0C3" stroke-width="1"/>
-      <text x="12" y="18" font-family="sans-serif" font-size="11" font-weight="700" fill="#1E3A5F">MIVOKA — I 16 VOIVODATI</text>
-      <text x="12" y="34" font-family="sans-serif" font-size="10" fill="#5C554E">Numerazione 01–16 come nell’Indice</text>
+      <rect x="0" y="0" width="236" height="44" fill="#FFFFFF" stroke="#D8D0C3" stroke-width="1"/>
+      <text x="12" y="18" font-family="sans-serif" font-size="11" font-weight="700" fill="#1E3A5F">MIVOKA — I ${orderedVoivs.length} ${esc(country.regionUnitPlural.toUpperCase())}</text>
+      <text x="12" y="34" font-family="sans-serif" font-size="10" fill="#5C554E">Numerazione 01–${orderedVoivs.length} come nell’Indice</text>
     </g>
   </svg>`;
 }
 
-function generate(): void {
-  const orderedVoivs: { num: string; v: Voivodeship }[] = VOIVODESHIP_ORDER.map((id, idx) => {
-    const v = VOIVODESHIP_BY_ID[id];
+export function renderPrintableGuideHtml(country: CountryDescriptor, pack: GuidePack): string {
+  const voivById: Record<string, Voivodeship> = Object.fromEntries(
+    pack.voivodeships.map((v) => [v.id, v])
+  );
+  const cityById: Record<string, City> = Object.fromEntries(
+    pack.cities.map((c) => [c.id, c])
+  );
+  const placeById: Record<string, Place> = Object.fromEntries(
+    pack.places.map((p) => [p.id, p])
+  );
+  const placesByCity: Record<string, Place[]> = {};
+  for (const p of pack.places) {
+    (placesByCity[p.cityId] ||= []).push(p);
+  }
+
+  const regionOrder =
+    country.id === 'polonia'
+      ? [
+          ...POLAND_VOIVODESHIP_ORDER.filter((id) => Boolean(voivById[id])),
+          ...pack.voivodeships
+            .map((v) => v.id)
+            .filter((id) => !POLAND_VOIVODESHIP_ORDER.includes(id)),
+        ]
+      : pack.voivodeships.map((v) => v.id);
+
+  const orderedVoivs: { num: string; v: Voivodeship }[] = regionOrder.map((id, idx) => {
+    const v = voivById[id];
     if (!v) {
-      throw new Error(`Voivodeship not found: ${id}`);
+      throw new Error(`Region not found: ${id}`);
     }
     return { num: String(idx + 1).padStart(2, '0'), v };
   });
 
-  // Verifica integrità dati prima della generazione
-  const allCitiesSet = new Set(CITIES.map((c) => c.id));
+  const allCitiesSet = new Set(pack.cities.map((c) => c.id));
   const includedCityIds = new Set<string>();
   const includedPlaceIds = new Set<string>();
 
   const voivSectionsData = orderedVoivs.map(({ num, v }) => {
-    const citiesInVoiv = CITIES.filter((c) => c.voivodeshipId === v.id);
+    const citiesInVoiv = pack.cities.filter((c) => c.voivodeshipId === v.id);
     const cityBlocks = citiesInVoiv.map((city) => {
       includedCityIds.add(city.id);
-      const zones = buildCityZones(city);
+      const zones = buildCityZones(city, placeById, cityById, voivById, placesByCity);
       let cityPlaceCounter = 0;
       const zoneBlocks = zones.map((zb) => {
         const renderedPlaces = zb.places.map((p) => {
@@ -383,24 +446,38 @@ function generate(): void {
   if (includedCityIds.size !== allCitiesSet.size) {
     throw new Error(`City count mismatch: ${includedCityIds.size} vs ${allCitiesSet.size}`);
   }
-  if (includedPlaceIds.size !== PLACES.length) {
-    throw new Error(`Place count mismatch: ${includedPlaceIds.size} vs ${PLACES.length}`);
+  if (includedPlaceIds.size !== pack.places.length) {
+    throw new Error(`Place count mismatch: ${includedPlaceIds.size} vs ${pack.places.length}`);
   }
 
-  // Indice analitico alfabetico di tutti i luoghi
-  const alphabeticalPlaces = [...PLACES].sort((a, b) =>
+  const alphabeticalPlaces = [...pack.places].sort((a, b) =>
     a.nameIt.localeCompare(b.nameIt, 'it', { sensitivity: 'base' })
   );
 
-  const historyEssay = CULTURAL_ESSAYS.find((e) => e.id === 'storia-dinastie-polonia');
-  const modernEssay = CULTURAL_ESSAYS.find((e) => e.id === 'seconda-guerra-solidarnosc');
-  const currencySec = PRACTICAL_SECTIONS.find((s) => s.id === 'valuta-pagamenti');
-  const langSec = PRACTICAL_SECTIONS.find((s) => s.id === 'lingua-frasi');
-  const trainSec = PRACTICAL_SECTIONS.find((s) => s.id === 'trasporti-ferroviari');
-  const roadSec = PRACTICAL_SECTIONS.find((s) => s.id === 'autobus-urbani-taxi');
-  const rulesSec = PRACTICAL_SECTIONS.find((s) => s.id === 'emergenze-festivita-orari');
+  const isGermany = country.id === 'germania';
+  const historyEssay = isGermany
+    ? pack.culturalEssays[0]
+    : pack.culturalEssays.find((e) => e.id === 'storia-dinastie-polonia') || pack.culturalEssays[0];
+  const modernEssay = isGermany
+    ? pack.culturalEssays[1]
+    : pack.culturalEssays.find((e) => e.id === 'seconda-guerra-solidarnosc') || pack.culturalEssays[1];
 
-  // Costruzione HTML delle 16 sezioni voivodato
+  const currencySec =
+    pack.practicalSections.find((s) => s.id.includes('valuta') || s.id.includes('euro')) ||
+    pack.practicalSections[0];
+  const langSec =
+    pack.practicalSections.find((s) => s.id.includes('lingua')) ||
+    pack.practicalSections.find((s) => Boolean(s.table));
+  const trainSec = pack.practicalSections.find((s) => s.id.includes('treni') || s.id.includes('ferroviari'));
+  const roadSec = pack.practicalSections.find(
+    (s) => s.id.includes('autobus') || s.id.includes('mobilita') || s.id.includes('auto')
+  );
+  const rulesSec = pack.practicalSections.find((s) => s.id.includes('emergenz'));
+
+  const unitLabelUpper = country.regionUnitSingular.toUpperCase();
+  const unitLabelCap = capFirst(country.regionUnitSingular);
+  const unitPluralCap = capFirst(country.regionUnitPlural);
+
   const voivHtml = voivSectionsData
     .map(({ num, v, cityBlocks, totalPlacesInVoiv }) => {
       const introParagraphs = getVoivodeshipIntroParagraphs(v);
@@ -442,13 +519,11 @@ function generate(): void {
                   <span class="city-name-pl"><em>${esc(city.namePl)}</em></span>
                 </div>
                 <div class="city-meta">
-                  <span>Voivodato: ${esc(v.nameIt)} (${esc(num)})</span>
+                  <span>${esc(unitLabelCap)}: ${esc(v.nameIt)} (${esc(num)})</span>
                   <span class="sep">·</span>
                   <span>Durata consigliata: ${esc(city.recommendedDuration)}</span>
                   <span class="sep">·</span>
                   <span>Luoghi schedati: ${placeCount}</span>
-                  <span class="sep">·</span>
-                  <span>Abitanti: dato demografico da verificare sul sito ufficiale</span>
                 </div>
                 <p class="city-overview">${esc(city.overview)}</p>
                 <p class="city-geography"><strong>Geografia e contesto:</strong> ${esc(city.geography)}</p>
@@ -474,7 +549,7 @@ function generate(): void {
       return `
         <section class="voiv-section" id="voiv-${esc(num)}" data-voiv-title="${esc(num)} · ${esc(v.nameIt)} (${esc(v.namePl)})">
           <div class="voiv-banner">
-            <div class="voiv-banner-kicker">VOIVODATO ${esc(num)} DI 16 · ${esc(v.namePl.toUpperCase())}</div>
+            <div class="voiv-banner-kicker">${esc(unitLabelUpper)} ${esc(num)} DI ${orderedVoivs.length} · ${esc(v.namePl.toUpperCase())}</div>
             <h1 class="voiv-banner-title">${esc(v.nameIt)} <span class="voiv-banner-pl">— <em>${esc(v.namePl)}</em></span></h1>
             <div class="voiv-banner-meta">
               <span><strong>Capoluogo:</strong> ${esc(v.capital)}</span>
@@ -512,7 +587,7 @@ function generate(): void {
 
   const analyticalIndexHtml = alphabeticalPlaces
     .map((p) => {
-      const c = CITY_BY_ID[p.cityId];
+      const c = cityById[p.cityId];
       return `
         <li class="analitico-item">
           <a href="#place-${esc(p.id)}" class="analitico-link">
@@ -525,8 +600,9 @@ function generate(): void {
     })
     .join('\n');
 
-  const unescoListHtml = UNESCO_SITES.map(
-    (u, idx) => `
+  const unescoListHtml = pack.unescoSites
+    .map(
+      (u, idx) => `
       <li class="unesco-site-item">
         <div class="unesco-site-head">
           <span class="unesco-site-num">${idx + 1}.</span>
@@ -537,15 +613,16 @@ function generate(): void {
         <p>${esc(u.description)} ${esc(u.reason)}</p>
         ${u.transnational ? `<p class="unesco-trans"><strong>Nota:</strong> ${esc(u.transnational)}</p>` : ''}
       </li>`
-  ).join('\n');
+    )
+    .join('\n');
 
   const html = `<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mivoka — Guida da stampare</title>
-  <meta name="description" content="Edizione stampabile A4 completa della guida turistica Mivoka sulla Polonia in lingua italiana." />
+  <title>Mivoka — ${esc(country.nameIt)} · Guida da stampare</title>
+  <meta name="description" content="Edizione stampabile A4 completa della guida turistica Mivoka su ${esc(country.nameIt)} in lingua italiana." />
   <style>
     :root {
       --bg-screen: #E9E4DA;
@@ -1591,7 +1668,7 @@ function generate(): void {
         color: #575049;
       }
       @bottom-center {
-        content: "Mivoka — Polonia · Pag. " counter(page) " / " counter(pages);
+        content: "Mivoka — ${esc(country.nameIt)} · Pag. " counter(page) " / " counter(pages);
         font-family: sans-serif;
         font-size: 8.5pt;
         color: #575049;
@@ -1677,9 +1754,9 @@ function generate(): void {
         <a href="#copertina">Copertina</a>
         <a href="#come-usare">Legenda</a>
         <a href="#indice-generale">Indice</a>
-        <a href="#introduzione">Polonia</a>
-        <select aria-label="Vai al voivodato" onchange="if(this.value){location.hash=this.value;}">
-          <option value="">Voivodato (01–16)…</option>
+        <a href="#introduzione">${esc(country.nameIt)}</a>
+        <select aria-label="Vai a ${esc(country.regionUnitSingular)}" onchange="if(this.value){location.hash=this.value;}">
+          <option value="">${esc(unitLabelCap)} (01–${orderedVoivs.length})…</option>
           ${orderedVoivs
             .map(
               ({ num, v }) =>
@@ -1700,20 +1777,20 @@ function generate(): void {
 
   <main class="guide-sheet">
     <!-- 1. COPERTINA -->
-    <section class="cover-page" id="copertina" data-voiv-title="Mivoka — Polonia · Guida di viaggio">
+    <section class="cover-page" id="copertina" data-voiv-title="Mivoka — ${esc(country.nameIt)} · Guida di viaggio">
       <div class="cover-top-strip">
         <span>Mivoka · Edizione integrale da stampare</span>
-        <span>Polonia · 16 Voivodati · ${PLACES.length} Luoghi</span>
+        <span>${esc(country.nameIt)} · ${orderedVoivs.length} ${esc(unitPluralCap)} · ${pack.places.length} Luoghi</span>
       </div>
 
       <div class="cover-center">
-        <h1 class="cover-title">Mivoka — Polonia</h1>
+        <h1 class="cover-title">Mivoka — ${esc(country.nameIt)}</h1>
         <p class="cover-subtitle">Guida di viaggio</p>
-        ${renderCoverArtworkSvg()}
+        ${renderCoverArtworkSvg(country)}
         <p class="cover-summary">
-          Edizione completa in formato A4 della guida turistica sulla Polonia in lingua italiana:
-          tutti i 16 voivodati nell’ordine 01–16, ${CITIES.length} città e località, ${PLACES.length} schede complete
-          di monumenti, musei, chiese, parchi nazionali e ${UNESCO_SITES.length} siti Patrimonio Mondiale UNESCO,
+          Edizione completa in formato A4 della guida turistica su ${esc(country.nameIt)} in lingua italiana:
+          tutti i ${orderedVoivs.length} ${esc(country.regionUnitPlural)} nell’ordine 01–${orderedVoivs.length}, ${pack.cities.length} città e località, ${pack.places.length} schede complete
+          di monumenti, musei, chiese, parchi nazionali e ${pack.unescoSites.length} siti Patrimonio Mondiale UNESCO,
           con indicazioni su come arrivare e consigli pratici per il viaggio.
         </p>
       </div>
@@ -1730,7 +1807,7 @@ function generate(): void {
       <h1 class="section-h1">Come usare questa guida</h1>
       <p>
         Questa edizione stampabile raccoglie integralmente i testi, le valutazioni e l’organizzazione territoriale
-        della guida Mivoka. Le schede sono ordinate per voivodato (da 01 a 16), per città o comprensorio
+        della guida Mivoka. Le schede sono ordinate per ${esc(country.regionUnitSingular)} (da 01 a ${orderedVoivs.length}), per città o comprensorio
         e, all’interno di ciascuna città, per zona di visita.
       </p>
 
@@ -1749,7 +1826,7 @@ function generate(): void {
           <ul class="legend-list">
             <li><strong>Storico (S):</strong> centri storici, castelli, fortezze, memoriali e luoghi legati alla storia politica e civile.</li>
             <li><strong>Artistico (A):</strong> musei, architetture notevoli, piazze, scultura, pittura e artigianato d’arte.</li>
-            <li><strong>Religioso (R):</strong> cattedrali, santuari, chiese in legno, abbazie, sinagoghe e complessi spirituali.</li>
+            <li><strong>Religioso (R):</strong> cattedrali, santuari, chiese, abbazie, sinagoghe e complessi spirituali.</li>
             <li><strong>Ambientale (N):</strong> parchi nazionali, riserve naturali, montagne, laghi, coste e giardini storici.</li>
           </ul>
         </div>
@@ -1771,7 +1848,7 @@ function generate(): void {
         <div class="legend-card">
           <h3>Struttura delle schede locali</h3>
           <p style="font-size:9.5pt;margin-bottom:0;">
-            Ogni località riporta nome italiano, nome polacco in <em>corsivo</em> e panoramica del territorio.
+            Ogni località riporta nome italiano, nome originale ${esc(country.speechLabel)} in <em>corsivo</em> e panoramica del territorio.
             Ciascun luogo comprende descrizione completa, contesto storico, aspetti artistici o ambientali,
             esperienza di visita e due riquadri dedicati a <strong>Come arrivare</strong> e <strong>Consigli pratici</strong>.
           </p>
@@ -1793,7 +1870,7 @@ function generate(): void {
         <thead>
           <tr>
             <th>N.</th>
-            <th>Sezione / Voivodato</th>
+            <th>Sezione / ${esc(unitLabelCap)}</th>
             <th style="text-align:right;">Pagina</th>
           </tr>
         </thead>
@@ -1805,18 +1882,18 @@ function generate(): void {
           </tr>
           <tr>
             <td class="idx-num">—</td>
-            <td class="idx-name"><a href="#introduzione"><strong>Introduzione alla Polonia</strong> (geografia, storia, lingua, złoty, trasporti)</a></td>
+            <td class="idx-name"><a href="#introduzione"><strong>Introduzione a ${esc(country.nameIt)}</strong> (geografia, storia, lingua, valuta, trasporti)</a></td>
             <td class="idx-page"><a href="#introduzione" class="page-ref" data-target="introduzione">—</a></td>
           </tr>
           ${generalIndexRowsHtml}
           <tr>
             <td class="idx-num">—</td>
-            <td class="idx-name"><a href="#indice-analitico"><strong>Indice analitico finale</strong> (${PLACES.length} luoghi in ordine alfabetico)</a></td>
+            <td class="idx-name"><a href="#indice-analitico"><strong>Indice analitico finale</strong> (${pack.places.length} luoghi in ordine alfabetico)</a></td>
             <td class="idx-page"><a href="#indice-analitico" class="page-ref" data-target="indice-analitico">—</a></td>
           </tr>
           <tr>
             <td class="idx-num">—</td>
-            <td class="idx-name"><a href="#note-finali"><strong>Note finali</strong> (mappa dei voivodati, lista dei ${UNESCO_SITES.length} siti UNESCO, avvertenza)</a></td>
+            <td class="idx-name"><a href="#note-finali"><strong>Note finali</strong> (mappa dei ${esc(country.regionUnitPlural)}, lista dei ${pack.unescoSites.length} siti UNESCO, avvertenza)</a></td>
             <td class="idx-page"><a href="#note-finali" class="page-ref" data-target="note-finali">—</a></td>
           </tr>
         </tbody>
@@ -1827,35 +1904,44 @@ function generate(): void {
       </p>
     </section>
 
-    <!-- 4. INTRODUZIONE ALLA POLONIA -->
-    <section class="section-block page-section-break" id="introduzione" data-voiv-title="Introduzione alla Polonia">
+    <!-- 4. INTRODUZIONE -->
+    <section class="section-block page-section-break" id="introduzione" data-voiv-title="Introduzione · ${esc(country.nameIt)}">
       <div class="section-kicker">Quadro generale del Paese</div>
-      <h1 class="section-h1">Introduzione alla Polonia</h1>
+      <h1 class="section-h1">Introduzione a ${esc(country.nameIt)}</h1>
 
       <h2 class="intro-sub">Geografia e paesaggi</h2>
+      ${
+        isGermany
+          ? `<p>
+        La Germania si estende per 357.588 km² al centro dell’Europa, dalle isole e coste sabbiose del Mare del Nord e del Mar Baltico fino alle cime delle Alpi Bavaresi lungo il confine austriaco, toccando i 2.962 metri dello Zugspitze. Il territorio si articola in tre grandi fasce naturali: il Bassopiano Tedesco settentrionale punteggiato dai laghi del Meclemburgo e del Brandeburgo, la fascia collinare e boscata dei rilievi medi (Harz, Turingia, Eifel, Taunus e Foresta Nera) e gli altopiani alpini e prealpini meridionali.
+      </p>
       <p>
+        Grandi assi fluviali come il Reno, l’Elba, il Weser, il Meno e il Danubio hanno modellato per secoli le vie commerciali anseatiche e renane, collegando città libere imperiali, residenze principescamente barocche e distretti vinicoli terrazzati.
+      </p>`
+          : `<p>
         La Polonia occupa il cuore dell’Europa centro-orientale, estendendosi per 312.696 km² dalle coste sabbiose
         e dalle lagune del Mar Baltico a nord fino alle catene montuose dei Monti Sudeti e dei Carpazi (Monti Tatra
         fino a 2.499 m sul Rysy e Monti Bieszczady) lungo il confine meridionale con Repubblica Ceca, Slovacchia e Ucraina.
         La parte centrale e settentrionale appartiene al grande Bassopiano Sarmatico-Europeo, attraversato da sud a nord
         dai due grandi fiumi nazionali — la Vistola (Wisła) e l’Oder (Odra) — e punteggiato in Pomerania e Varmia-Masuria
         da migliaia di laghi di origine glaciale, vaste foreste miste e zone umide di eccezionale integrità ecologica.
-      </p>
+      </p>`
+      }
 
       <h2 class="intro-sub">Storia essenziale</h2>
       ${historyEssay ? historyEssay.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n') : ''}
       ${modernEssay ? modernEssay.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n') : ''}
 
-      <h2 class="intro-sub">Valuta (złoty) e pagamenti</h2>
+      <h2 class="intro-sub">${esc(currencySec?.title || `Valuta (${country.currency}) e pagamenti`)}</h2>
       ${currencySec ? `<p><strong>${esc(currencySec.summary)}</strong></p>${currencySec.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}` : ''}
 
-      <h2 class="intro-sub">Lingua polacca e frasi utili</h2>
+      <h2 class="intro-sub">Lingua ${esc(country.speechLabel)} e frasi utili</h2>
       ${langSec ? `<p>${esc(langSec.summary)}</p>${langSec.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}` : ''}
       ${
         langSec?.table
           ? `<table class="phrase-table">
               <thead>
-                <tr><th>Italiano</th><th>Polacco</th><th>Pronuncia orientativa</th></tr>
+                <tr><th>Italiano</th><th>${isGermany ? 'Tedesco' : 'Polacco'}</th><th>Pronuncia orientativa</th></tr>
               </thead>
               <tbody>
                 ${langSec.table
@@ -1872,17 +1958,23 @@ function generate(): void {
       <h2 class="intro-sub">Come spostarsi in treno, in autobus e in auto</h2>
       ${trainSec ? `<p><strong>In treno.</strong> ${esc(trainSec.summary)}</p>${trainSec.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}` : ''}
       ${roadSec ? `<p><strong>In autobus e mezzi locali.</strong> ${esc(roadSec.summary)}</p>${roadSec.details.map((d) => `<p>${esc(d)}</p>`).join('\n')}` : ''}
-      <p>
+      ${
+        isGermany
+          ? `<p>
+        <strong>In auto:</strong> la Germania dispone di una delle reti autostradali (<em>Autobahnen</em>) più estese d’Europa, tuttora priva di pedaggio per le autovetture private. In molte aree urbane centrali (Berlino, Monaco, Colonia, Francoforte, Stoccarda, Dresda e oltre 50 città) vige l’obbligo della vignetta ecologica verde (<em>Umweltplakette</em>). Sui tratti autostradali senza limite fisso resta in vigore la velocità consigliata (<em>Richtgeschwindigkeit</em>) di 130 km/h e un’alta attenzione ai cantieri frequenti.
+      </p>`
+          : `<p>
         <strong>In auto:</strong> la rete di autostrade (autostrady, es. A1, A2, A4) e superstrade (drogi ekspresowe S)
         collega rapidamente le principali città, mentre le strade secondarie in Masuria, Podlachia e nei Carpazi richiedono
         tempi di percorrenza più pacati. In Polonia i fari anabbaglianti sono obbligatori tutto l’anno anche di giorno e
         il limite alcolemico alla guida è rigoroso (0,2 g/l). Per i pedaggi autostradali sui tratti a pagamento e le zone
         a traffico limitato urbane verificare sempre le regole aggiornate sui portali ufficiali prima del viaggio.
-      </p>
-      ${rulesSec ? `<p><strong>Emergenze e consuetudini:</strong> ${esc(rulesSec.details[0])} ${esc(rulesSec.details[2])}</p>` : ''}
+      </p>`
+      }
+      ${rulesSec ? `<p><strong>Emergenze e consuetudini:</strong> ${rulesSec.details.slice(0, 3).map((d) => esc(d)).join(' ')}</p>` : ''}
     </section>
 
-    <!-- 5 & 6. SEZIONI DEI 16 VOIVODATI -->
+    <!-- 5 & 6. SEZIONI REGIONALI -->
     ${voivHtml}
 
     <!-- 7. INDICE ANALITICO FINALE -->
@@ -1902,17 +1994,17 @@ function generate(): void {
       <div class="section-kicker">Appendice cartografica e istituzionale</div>
       <h1 class="section-h1">Note finali</h1>
 
-      <h2 class="intro-sub">Mappa semplificata dei 16 voivodati</h2>
+      <h2 class="intro-sub">Mappa semplificata dei ${orderedVoivs.length} ${esc(country.regionUnitPlural)}</h2>
       <p style="font-size:9.5pt;">
-        Distribuzione geografica dei sedici voivodati della Polonia numerati da 01 a 16 secondo l’ordine delle sezioni della guida.
+        Distribuzione geografica dei ${orderedVoivs.length} ${esc(country.regionUnitPlural)} di ${esc(country.nameIt)} numerati da 01 a ${orderedVoivs.length} secondo l’ordine delle sezioni della guida.
       </p>
       <div class="poland-map-wrap">
-        ${renderVoivodeshipMapSvg(orderedVoivs)}
+        ${renderVoivodeshipMapSvg(country, pack.mapData, orderedVoivs)}
       </div>
 
-      <h2 class="intro-sub">Lista dei ${UNESCO_SITES.length} siti UNESCO in Polonia</h2>
+      <h2 class="intro-sub">Lista dei ${pack.unescoSites.length} siti UNESCO in ${esc(country.nameIt)}</h2>
       <p style="font-size:9.5pt;">
-        Elenco ufficiale dei siti culturali e naturali polacchi iscritti nella Lista del Patrimonio Mondiale UNESCO.
+        Elenco ufficiale dei siti culturali e naturali iscritti nella Lista del Patrimonio Mondiale UNESCO.
       </p>
       <ul class="unesco-final-list">
         ${unescoListHtml}
@@ -1934,7 +2026,6 @@ function generate(): void {
       function computeEstimatedPages() {
         var sheet = document.querySelector('.guide-sheet');
         if (!sheet) return;
-        // Altezza utile di una pagina A4 con margini di 2 cm (297mm - 40mm = 257mm ≈ 971px a 96dpi)
         var pageHeightPx = 971;
         var pageBreaks = Array.prototype.slice.call(
           document.querySelectorAll('.cover-page, .page-section-break, .voiv-section, .major-city-break')
@@ -1942,7 +2033,6 @@ function generate(): void {
         var refs = Array.prototype.slice.call(document.querySelectorAll('.page-ref[data-target]'));
         if (!refs.length) return;
 
-        // Calcola pagine accumulate tenendo conto dei salti pagina espliciti
         var breakPositions = [];
         var currentPage = 1;
         var lastTop = 0;
@@ -2000,13 +2090,25 @@ function generate(): void {
 </html>
 `;
 
-  const outPath = path.resolve(process.cwd(), 'public', 'mivoka-guida-da-stampare.html');
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, html, 'utf8');
-
-  console.log(`Generated ${outPath}`);
-  console.log(`Stats: ${orderedVoivs.length} voivodeships, ${includedCityIds.size} cities, ${includedPlaceIds.size} places, ${UNESCO_SITES.length} UNESCO sites`);
-  console.log(`Size: ${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB`);
+  return html;
 }
 
-generate();
+const isDirectRun =
+  typeof process !== 'undefined' &&
+  Boolean(process.argv[1]) &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  (async () => {
+    const [{ COUNTRY_BY_ID }, { POLAND_GUIDE_PACK }] = await Promise.all([
+      import('../src/data/countries'),
+      import('../src/data/packs/polonia/index'),
+    ]);
+    const html = renderPrintableGuideHtml(COUNTRY_BY_ID.polonia, POLAND_GUIDE_PACK);
+    const outPath = path.resolve(process.cwd(), 'public', COUNTRY_BY_ID.polonia.printableUrl.replace(/^\//, ''));
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, html, 'utf8');
+    console.log(`Generated ${outPath} (${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB)`);
+  })();
+}
+

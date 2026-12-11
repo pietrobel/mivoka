@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -12,10 +12,7 @@ import {
   Printer,
   RefreshCw,
 } from 'lucide-react';
-import {
-  OFFICIAL_RESOURCES,
-  PRACTICAL_SECTIONS,
-} from '../data/practicalInfo';
+import { useGuide } from '../state/guideStore';
 import { PHOTO_ASSETS } from '../data/photos';
 import { runPhotoAudit } from '../utils/photoAudit';
 import { PWAInstallButton } from '../components/PWAInstallButton';
@@ -24,8 +21,22 @@ import { PWAUpdateButton } from '../components/PWAUpdateButton';
 type CreditFilter = 'all' | 'offline' | 'online';
 
 export function PracticalInfoView() {
-  const audit = useMemo(() => runPhotoAudit(), []);
+  const {
+    activeCountry,
+    voivodeships,
+    cities,
+    places,
+    practicalSections,
+    officialResources,
+  } = useGuide();
+
+  const audit = useMemo(
+    () => runPhotoAudit(voivodeships, cities, places),
+    [voivodeships, cities, places]
+  );
   const allAssets = useMemo(() => Object.values(PHOTO_ASSETS), []);
+  const languageColLabel =
+    activeCountry.id === 'germania' ? 'Tedesco' : 'Polacco';
 
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
@@ -95,11 +106,17 @@ export function PracticalInfoView() {
   };
 
   const [activeKey, setActiveKey] = useState<string>(
-    PRACTICAL_SECTIONS[0]?.id || 'resources'
+    practicalSections[0]?.id || 'resources'
   );
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const detailPaneRef = useRef<HTMLDivElement | null>(null);
-  const activeSection = PRACTICAL_SECTIONS.find((s) => s.id === activeKey);
+
+  useEffect(() => {
+    setActiveKey(practicalSections[0]?.id || 'resources');
+    setMobileShowDetail(false);
+  }, [activeCountry.id, practicalSections]);
+
+  const activeSection = practicalSections.find((s) => s.id === activeKey);
 
   const selectPracticalKey = (key: string) => {
     setActiveKey(key);
@@ -118,7 +135,7 @@ export function PracticalInfoView() {
       {/* Intestazione stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
-          <span>Mivoka — Informazioni Pratiche per la Polonia</span>
+          <span>Mivoka — Informazioni Pratiche · {activeCountry.nameIt}</span>
           <span>Valuta, lingua, trasporti, emergenze</span>
         </div>
       </div>
@@ -130,10 +147,10 @@ export function PracticalInfoView() {
             <span>Guida operativa per viaggiatori italiani</span>
           </div>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-            Informazioni Pratiche di Viaggio
+            Informazioni Pratiche · {activeCountry.nameIt}
           </h1>
           <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
-            Valuta, lingua e pronuncia polacca, rete ferroviaria, emergenze, festività e archivio fotografico.
+            Valuta, lingua e pronuncia ({languageColLabel.toLowerCase()}), rete ferroviaria, emergenze, festività e archivio fotografico.
           </p>
         </div>
 
@@ -141,15 +158,15 @@ export function PracticalInfoView() {
           <PWAInstallButton variant="action" />
           <PWAUpdateButton variant="action" />
           <a
-            href="/mivoka-guida-da-stampare.html"
-            download="Mivoka-Guida-Polonia-Completa.html"
+            href={activeCountry.printableUrl}
+            download={activeCountry.printableDownloadName}
             className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1C1917] text-white rounded-sm hover:bg-[#3A3530] transition-colors"
           >
             <FileDown className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Scarica guida offline (.html)</span>
           </a>
           <a
-            href="/mivoka-guida-da-stampare.html"
+            href={activeCountry.printableUrl}
             className="touch-target lg:min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] transition-colors"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
@@ -176,7 +193,7 @@ export function PracticalInfoView() {
               : 'text-[#292524] hover:bg-[#FAF8F4]'
           }`}
         >
-          Argomenti ({PRACTICAL_SECTIONS.length + 2})
+          Argomenti ({practicalSections.length + 2})
         </button>
         <button
           type="button"
@@ -210,7 +227,7 @@ export function PracticalInfoView() {
             </span>
           </div>
 
-          {PRACTICAL_SECTIONS.map((sec) => {
+          {practicalSections.map((sec) => {
             const active = activeKey === sec.id;
             return (
               <button
@@ -310,7 +327,7 @@ export function PracticalInfoView() {
                       <thead>
                         <tr className="border-b border-[#D8D0C3] text-xs uppercase tracking-wider text-[#5C554E]">
                           <th className="py-2 pr-4 font-semibold">Italiano</th>
-                          <th className="py-2 pr-4 font-semibold">Polacco</th>
+                          <th className="py-2 pr-4 font-semibold">{languageColLabel}</th>
                           <th className="py-2 font-semibold">Pronuncia indicativa</th>
                         </tr>
                       </thead>
@@ -350,7 +367,7 @@ export function PracticalInfoView() {
                   </p>
                 </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {OFFICIAL_RESOURCES.map((res) => (
+                  {officialResources.map((res) => (
                     <li key={res.url}>
                       <a
                         href={res.url}
@@ -423,10 +440,10 @@ export function PracticalInfoView() {
                       Copertura schede
                     </p>
                     <p className="text-xl font-bold text-[#1C1917] mt-1 tabular-nums">
-                      {audit.voivodeshipsCovered}/16 · {audit.citiesCovered}/50
+                      {audit.voivodeshipsCovered}/{voivodeships.length} · {audit.citiesCovered}/{cities.length}
                     </p>
-                    <p className="text-[#5C554E] mt-0.5">
-                      Voivodati · Città ({audit.placesCovered}/81 luoghi)
+                    <p className="text-[#5C554E] mt-0.5 capitalize">
+                      {activeCountry.regionUnitPlural} · Città ({audit.placesCovered}/{places.length} luoghi)
                     </p>
                   </div>
 
@@ -681,7 +698,7 @@ export function PracticalInfoView() {
 
           {/* Stampa A4 completa di tutte le sezioni pratiche */}
           <div className="hidden print:block space-y-6">
-            {PRACTICAL_SECTIONS.map((sec) => (
+            {practicalSections.map((sec) => (
               <section
                 key={`print-${sec.id}`}
                 className="bg-white border border-[#E2DBD0] rounded-sm p-5 space-y-3 print-break-avoid"
@@ -704,7 +721,7 @@ export function PracticalInfoView() {
                     <thead>
                       <tr className="border-b border-[#D8D0C3] uppercase tracking-wider text-[#5C554E]">
                         <th className="py-1.5 pr-3 font-semibold">Italiano</th>
-                        <th className="py-1.5 pr-3 font-semibold">Polacco</th>
+                        <th className="py-1.5 pr-3 font-semibold">{languageColLabel}</th>
                         <th className="py-1.5 font-semibold">Pronuncia indicativa</th>
                       </tr>
                     </thead>

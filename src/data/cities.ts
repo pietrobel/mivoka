@@ -1,5 +1,6 @@
 import { City } from '../types/guide';
-import { MAJOR_CITY_PRACTICAL } from './cityPracticalInfo';
+import { ALL_CITY_PRACTICAL } from './cityPracticalInfo';
+import { CITY_ENRICHMENTS } from './cityEnrichments';
 
 const RAW_CITIES: City[] = [
   // ============================================================================
@@ -1935,10 +1936,23 @@ const RAW_CITIES: City[] = [
   }
 ];
 
-export const CITIES: City[] = RAW_CITIES.map((city) => ({
-  ...city,
-  practicalCity: city.practicalCity || MAJOR_CITY_PRACTICAL[city.id],
-}));
+export const CITIES: City[] = RAW_CITIES.map((city) => {
+  const enrich = CITY_ENRICHMENTS[city.id];
+  const mergedHistory = enrich?.historyIntroExtra
+    ? [...city.historyIntro, ...enrich.historyIntroExtra]
+    : city.historyIntro;
+  const mergedTraits = enrich?.distinctiveTraitsExtra
+    ? [...city.distinctiveTraits, ...enrich.distinctiveTraitsExtra]
+    : city.distinctiveTraits;
+  return {
+    ...city,
+    geography: enrich?.geography || city.geography,
+    historyIntro: mergedHistory,
+    distinctiveTraits: mergedTraits,
+    zones: enrich?.zones || city.zones,
+    practicalCity: city.practicalCity || ALL_CITY_PRACTICAL[city.id],
+  };
+});
 
 export const CITY_BY_ID: Record<string, City> = Object.fromEntries(
   CITIES.map((c) => [c.id, c])

@@ -292,7 +292,8 @@ export const VOIVODESHIPS: Voivodeship[] = [
     historicTowns: [
       { nameIt: 'Chełmno', namePl: 'Chełmno', note: 'Cittadina medievale perfettamente conservata su un’altura sopra la Vistola, con mura pressoché intatte e municipio rinascimentale.' },
       { nameIt: 'Ciechocinek', namePl: 'Ciechocinek', note: 'Celebre località termale ottocentesca nota per le imponenti torri di graduazione saline in legno (tężnie).' },
-      { nameIt: 'Golub-Dobrzyń', namePl: 'Golub-Dobrzyń', note: 'Sede di un importante castello teutonico-rinascimentale sede di tornei cavallereschi.' }
+      { nameIt: 'Golub-Dobrzyń', namePl: 'Golub-Dobrzyń', note: 'Sede di un importante castello teutonico-rinascimentale con attico cinquecentesco e sede di tornei cavallereschi.' },
+      { nameIt: 'Grudziądz', namePl: 'Grudziądz', note: 'Inconfondibile frontone lungo la Vistola formato da ventisei imponenti granai fortificati in mattoni rossi.' }
     ],
     castlesAndPalaces: [
       'Rovine del Castello Teutonico di Toruń e castelli di Golub, Radzyń Chełmiński e Świecie.',
@@ -415,7 +416,9 @@ export const VOIVODESHIPS: Voivodeship[] = [
     ],
     landscapes: 'Foreste primarie con alberi monumentali e legno morto naturale, immense praterie umide di carici e canneti, laghi collinari di Suwałki e villaggi con case in legno dipinte di azzurro e ocra ("Terra delle Persiane Aperte").',
     traditionsGastronomy: [
-      'Cucina di confine polacco-lituano-bielorussa-tatara: pierekaczewnik (sfoglia arrotolata tatara), kiszka ziemniaczana, babka di patate, miele di tiglio e segale, sękacz.'
+      'Cucina di confine polacco-lituano-bielorussa-tatara: pierekaczewnik (ricca sfoglia arrotolata tatara IGP), kiszka ziemniaczana e babka di patate cotte al forno.',
+      'Tradizione dolce del sękacz (torta a forma di tronco cotta lentamente sullo spiedo rotante) e marcinek hajnowski a decine di sottili strati di sfoglia e panna.',
+      'Mieli boschivi della Foresta di Białowieża e di Knyszyn, formaggi contadini koryciński alle erbe e distillati di erbe della zona di Hajnówka.'
     ],
     recommendedItineraryIds: ['it-natura-parchi', 'it-ebraica', 'it-unesco']
   },
@@ -515,7 +518,9 @@ export const VOIVODESHIPS: Voivodeship[] = [
     ],
     landscapes: 'Pascoli d’alta quota senza alberi sopra i 1.100 m (połoniny), fitte faggete con orsi bruni, lupi e linci, valli remote punteggiate da cappelle in legno.',
     traditionsGastronomy: [
-      'Fuczki (frittelle di crauti tipiche dei Bieszczady), proziaki (focaccine al bicarbonato cotte su piastra), hreczanyki (polpette con grano saraceno).'
+      'Fuczki (frittelle croccanti di crauti fermentati e pastella tipiche dei Bieszczady) e stolniki.',
+      'Proziaki (focaccine salate cotte su piastra con farina di grano e bicarbonato di sodio, diffuse in tutta la Precarpazia) e hreczanyki di grano saraceno.',
+      'Vini delle colline subcarpatiche attorno a Jasło e Krosno (uno dei nuovi poli della viticoltura polacca) insieme ai formaggi caprini montani e ai mieli di abete.'
     ],
     recommendedItineraryIds: ['it-montagne', 'it-natura-parchi', 'it-unesco']
   },
@@ -563,7 +568,9 @@ export const VOIVODESHIPS: Voivodeship[] = [
     ],
     landscapes: 'Torri estrattive in acciaio in dialogo con musei contemporanei, canyon e torri calcaree nel Giura, dorsali boschive ai confini meridionali.',
     traditionsGastronomy: [
-      'Forte identità linguistica e familiare slesiana; pranzo domenicale tradizionale con rolada śląska (involtino di manzo), kluski śląskie (gnocchi con incavo) e modra kapusta (cavolo rosso stufato).'
+      'Forte identità linguistica e culturale slesiana, celebrata lungo l’Itinerario Culinario «Śląskie Smaki»; pranzo domenicale classico con rolada śląska (involtino di manzo), kluski śląskie (gnocchi con caratteristico incavo per il sugo) e modra kapusta.',
+      'Zuppa żurek śląski, wodzionka (zuppa contadina di pane, aglio e lardo) e krupniok tradizionali dell’Alta Slesia.',
+      'Kołocz śląski (dolce lievitato rettangolare a strati di semi di papavero, ricotta o mele ricoperto di briciole croccanti, tutelato IGP) e birrifici storici di Żywiec e Tychy.'
     ],
     recommendedItineraryIds: ['it-religiosa', 'it-unesco', 'it-arte-architettura']
   },
@@ -612,7 +619,9 @@ export const VOIVODESHIPS: Voivodeship[] = [
     ],
     landscapes: 'Vette dolci e boschi ombrosi d’abete bianco, pietraie nude di quarzite grigia, meleti e vigneti collinari attorno a Sandomierz.',
     traditionsGastronomy: [
-      'Meleti e viticoltura storica della valle di Sandomierz; formaggio sandomierski, zalewajka świętokrzyska (zuppa contadina di segale e patate).'
+      'Meleti secolari e viticoltura rinascimentale della valle di Sandomierz, oggi valorizzata lungo la Strada dei Vini di Sandomierz.',
+      'Formaggio vaccino stagionato ser sandomierski, miele millefiori dei pendii di loess e zuppa contadina zalewajka świętokrzyska con farina fermentata e patate.',
+      'Artigianato ceramico tradizionale di Ćmielów (storica fabbrica reale di porcellana dal 1790) e pietra ornamentale locale della regione di Kielce.'
     ],
     recommendedItineraryIds: ['it-medievale', 'it-unesco']
   },
@@ -754,7 +763,9 @@ export const VOIVODESHIPS: Voivodeship[] = [
     ],
     landscapes: 'Silenziose distese di laghi boscosi, viali storici sul fiume Nysa Łużycka nel parco di Mużaków e vaste piane alluvionali alla foce della Warta.',
     traditionsGastronomy: [
-      'Festa della Vendemmia (Winobranie) a Zielona Góra in settembre e degustazioni nelle cantine locali lungo la Strada del Vino e del Miele.'
+      'Festa della Vendemmia (Winobranie) a Zielona Góra ogni settembre e degustazioni lungo la Strada del Vino e del Miele della Terra di Lubusz.',
+      'Cotture e affumicati di pesce d’acqua dolce (carpa, luccio e tinca) provenienti dai numerosi laghi glaciali e dalle valli alluvionali dell’Oder e della Warta.',
+      'Selvaggina alle erbe delle vaste foreste occidentali, pani di segale tradizionali e confetture di frutti di bosco dei Bory Dolnośląskie.'
     ],
     recommendedItineraryIds: ['it-unesco', 'it-natura-parchi']
   },

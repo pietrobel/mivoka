@@ -1,47 +1,58 @@
 import React, { useEffect, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import {
-  getSpeakingPolishKey,
-  isPolishSpeechSupported,
-  normalizePolishForSpeech,
-  subscribePolishSpeech,
-  togglePolishSpeech,
+  getSpeakingNativeKey,
+  isNativeSpeechSupported,
+  normalizeSpeechText,
+  subscribeNativeSpeech,
+  toggleNativeSpeech,
 } from '../utils/polishSpeech';
+import { useOptionalGuide } from '../state/guideStore';
 
-export function usePolishSpeech(text: string) {
-  const normalized = normalizePolishForSpeech(text);
+export function usePolishSpeech(text: string, langOverride?: string) {
+  const guideCtx = useOptionalGuide();
+  const lang = langOverride || guideCtx?.activeCountry.speechLang || 'pl-PL';
+  const normalized = normalizeSpeechText(text);
+  const expectedKey = normalized ? `${lang.toLowerCase()}::${normalized}` : '';
+
   const [speakingKey, setSpeakingKey] = useState<string | null>(() =>
-    getSpeakingPolishKey()
+    getSpeakingNativeKey()
   );
-  const supported = isPolishSpeechSupported();
+  const supported = isNativeSpeechSupported();
 
   useEffect(() => {
-    return subscribePolishSpeech((nextKey) => {
+    return subscribeNativeSpeech((nextKey) => {
       setSpeakingKey(nextKey);
     });
   }, []);
 
-  const isSpeaking = Boolean(normalized) && speakingKey === normalized;
+  const isSpeaking = Boolean(expectedKey) && speakingKey === expectedKey;
 
   const speak = () => {
-    togglePolishSpeech(text);
+    toggleNativeSpeech(text, lang);
   };
 
-  return { isSpeaking, isSupported: supported, speak };
+  return { isSpeaking, isSupported: supported, speak, lang };
 }
 
 interface PolishSpeakerButtonProps {
   text: string;
   size?: 'xs' | 'sm' | 'md';
   className?: string;
+  lang?: string;
+  speechLabel?: string;
 }
 
 export function PolishSpeakerButton({
   text,
   size = 'sm',
   className = '',
+  lang,
+  speechLabel,
 }: PolishSpeakerButtonProps) {
-  const { isSpeaking, isSupported, speak } = usePolishSpeech(text);
+  const guideCtx = useOptionalGuide();
+  const effectiveLabel = speechLabel || guideCtx?.activeCountry.speechLabel || 'polacca';
+  const { isSpeaking, isSupported, speak } = usePolishSpeech(text, lang);
 
   if (!text.trim()) return null;
 
@@ -72,12 +83,12 @@ export function PolishSpeakerButton({
         }
       }}
       aria-pressed={isSpeaking}
-      aria-label={`Ascolta la pronuncia polacca di ${text}`}
+      aria-label={`Ascolta la pronuncia ${effectiveLabel} di ${text}`}
       title={
         isSupported
           ? isSpeaking
             ? `Ferma pronuncia: ${text}`
-            : `Ascolta pronuncia polacca: ${text}`
+            : `Ascolta pronuncia ${effectiveLabel}: ${text}`
           : 'Sintesi vocale non supportata su questo dispositivo'
       }
       className={`no-print inline-flex items-center justify-center rounded-sm border align-middle shrink-0 transition-colors cursor-pointer ${sizeClasses} ${
@@ -100,6 +111,9 @@ interface PolishNameInlineProps {
   textClassName?: string;
   className?: string;
   hideParens?: boolean;
+  lang?: string;
+  localLabelShort?: string;
+  speechLabel?: string;
 }
 
 export function PolishNameInline({
@@ -109,7 +123,13 @@ export function PolishNameInline({
   textClassName = '',
   className = '',
   hideParens = false,
+  lang,
+  localLabelShort,
+  speechLabel,
 }: PolishNameInlineProps) {
+  const guideCtx = useOptionalGuide();
+  const shortPrefix = localLabelShort || guideCtx?.activeCountry.localLabelShort || 'pl';
+
   if (!namePl.trim()) return null;
 
   const sameSpelling =
@@ -118,8 +138,8 @@ export function PolishNameInline({
 
   const displayLabel = sameSpelling
     ? hideParens
-      ? `pl: ${namePl}`
-      : `(pl: ${namePl})`
+      ? `${shortPrefix}: ${namePl}`
+      : `(${shortPrefix}: ${namePl})`
     : hideParens
     ? namePl
     : `(${namePl})`;
@@ -136,7 +156,12 @@ export function PolishNameInline({
       className={`inline-flex items-center gap-[0.3125rem] align-baseline ${className}`}
     >
       <span className={textClassName || defaultTextStyle}>{displayLabel}</span>
-      <PolishSpeakerButton text={namePl} size={size} />
+      <PolishSpeakerButton
+        text={namePl}
+        size={size}
+        lang={lang}
+        speechLabel={speechLabel}
+      />
     </span>
   );
 }

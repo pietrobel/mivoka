@@ -1,4 +1,4 @@
-// Gestore client-side della pronuncia polacca tramite Web Speech API (pl-PL)
+// Gestore client-side multilingua della pronuncia locale tramite Web Speech API
 
 export type SpeechListener = (speakingKey: string | null) => void;
 
@@ -8,7 +8,7 @@ let cachedVoices: SpeechSynthesisVoice[] = [];
 const listeners = new Set<SpeechListener>();
 let voicesListenerBound = false;
 
-export function isPolishSpeechSupported(): boolean {
+export function isNativeSpeechSupported(): boolean {
   return (
     typeof window !== 'undefined' &&
     'speechSynthesis' in window &&
@@ -16,12 +16,20 @@ export function isPolishSpeechSupported(): boolean {
   );
 }
 
-export function normalizePolishForSpeech(rawText: string): string {
+export const isPolishSpeechSupported = isNativeSpeechSupported;
+
+export function normalizeSpeechText(rawText: string): string {
   return rawText
     .replace(/\s*\/\s*/g, ', ')
     .replace(/\s*·\s*/g, ', ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+export const normalizePolishForSpeech = normalizeSpeechText;
+
+function makeSpeechKey(cleanText: string, lang: string): string {
+  return `${lang.toLowerCase()}::${cleanText}`;
 }
 
 function notifyListeners() {
@@ -30,8 +38,8 @@ function notifyListeners() {
   }
 }
 
-function loadPolishVoices(): SpeechSynthesisVoice[] {
-  if (!isPolishSpeechSupported()) return [];
+function loadAvailableVoices(): SpeechSynthesisVoice[] {
+  if (!isNativeSpeechSupported()) return [];
   try {
     const voices = window.speechSynthesis.getVoices();
     if (voices && voices.length > 0) {
@@ -53,36 +61,43 @@ function loadPolishVoices(): SpeechSynthesisVoice[] {
   return cachedVoices;
 }
 
-function pickBestPolishVoice(): SpeechSynthesisVoice | undefined {
-  const voices = loadPolishVoices();
+function pickBestVoice(lang = 'pl-PL'): SpeechSynthesisVoice | undefined {
+  const voices = loadAvailableVoices();
   if (voices.length === 0) return undefined;
 
-  const exactPl = voices.filter(
-    (v) => v.lang.toLowerCase() === 'pl-pl' || v.lang.toLowerCase() === 'pl_pl'
+  const target = lang.toLowerCase().replace('_', '-');
+  const shortCode = target.split('-')[0];
+
+  const exact = voices.filter(
+    (v) => v.lang.toLowerCase().replace('_', '-') === target
   );
-  if (exactPl.length > 0) {
-    return exactPl.find((v) => v.localService) || exactPl[0];
+  if (exact.length > 0) {
+    return exact.find((v) => v.localService) || exact[0];
   }
 
-  return voices.find((v) => v.lang.toLowerCase().startsWith('pl'));
+  return voices.find((v) => v.lang.toLowerCase().startsWith(shortCode));
 }
 
-export function getSpeakingPolishKey(): string | null {
+export function getSpeakingNativeKey(): string | null {
   return currentSpeakingKey;
 }
 
-export function subscribePolishSpeech(listener: SpeechListener): () => void {
+export const getSpeakingPolishKey = getSpeakingNativeKey;
+
+export function subscribeNativeSpeech(listener: SpeechListener): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-export function stopPolishSpeech(): void {
+export const subscribePolishSpeech = subscribeNativeSpeech;
+
+export function stopNativeSpeech(): void {
   currentUtteranceToken += 1;
   currentSpeakingKey = null;
   notifyListeners();
-  if (isPolishSpeechSupported()) {
+  if (isNativeSpeechSupported()) {
     try {
       window.speechSynthesis.cancel();
     } catch {
@@ -91,15 +106,17 @@ export function stopPolishSpeech(): void {
   }
 }
 
-export function togglePolishSpeech(rawText: string): boolean {
-  const cleanText = normalizePolishForSpeech(rawText);
-  if (!cleanText || !isPolishSpeechSupported()) {
+export const stopPolishSpeech = stopNativeSpeech;
+
+export function toggleNativeSpeech(rawText: string, lang = 'pl-PL'): boolean {
+  const cleanText = normalizeSpeechText(rawText);
+  if (!cleanText || !isNativeSpeechSupported()) {
     return false;
   }
 
-  const key = cleanText;
+  const key = makeSpeechKey(cleanText, lang);
   if (currentSpeakingKey === key) {
-    stopPolishSpeech();
+    stopNativeSpeech();
     return true;
   }
 
@@ -113,11 +130,11 @@ export function togglePolishSpeech(rawText: string): boolean {
   }
 
   const utterance = new window.SpeechSynthesisUtterance(cleanText);
-  utterance.lang = 'pl-PL';
-  utterance.rate = 0.9;
+  utterance.lang = lang;
+  utterance.rate = 0.92;
   utterance.pitch = 1.0;
 
-  const voice = pickBestPolishVoice();
+  const voice = pickBestVoice(lang);
   if (voice) {
     utterance.voice = voice;
   }
@@ -135,7 +152,6 @@ export function togglePolishSpeech(rawText: string): boolean {
   utterance.onend = clearIfActive;
   utterance.onerror = clearIfActive;
 
-  // Sicurezza su browser mobile che occasionalmente non invocano onend
   window.setTimeout(() => {
     if (currentUtteranceToken === token && !window.speechSynthesis.speaking) {
       clearIfActive();
@@ -149,4 +165,8 @@ export function togglePolishSpeech(rawText: string): boolean {
     clearIfActive();
     return false;
   }
+}
+
+export function togglePolishSpeech(rawText: string): boolean {
+  return toggleNativeSpeech(rawText, 'pl-PL');
 }

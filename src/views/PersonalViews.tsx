@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -12,9 +12,7 @@ import {
   Route,
   Trash2,
 } from 'lucide-react';
-import { CITIES, CITY_BY_ID } from '../data/cities';
-import { PLACES, PLACE_BY_ID } from '../data/places';
-import { VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { useGuide } from '../state/guideStore';
 import {
   FavoriteEntry,
   HistoryEntry,
@@ -50,23 +48,31 @@ export function MyTripView({
   onMoveItemToDay,
   onUpdateNote,
 }: MyTripViewProps) {
+  const { activeCountry, cities, cityById, places, placeById, voivodeshipById, itineraries } =
+    useGuide();
+  const sortedCities = useMemo(
+    () => [...cities].sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it')),
+    [cities]
+  );
+  const sortedPlaces = useMemo(
+    () => [...places].sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it')),
+    [places]
+  );
+
   const [selectedDayId, setSelectedDayId] = useState<string>(days[0]?.id || '');
   const [selectedCityId, setSelectedCityId] = useState<string>(
-    CITIES[0]?.id || ''
+    sortedCities[0]?.id || ''
   );
   const [selectedPlaceId, setSelectedPlaceId] = useState<string>(
-    PLACES[0]?.id || ''
+    sortedPlaces[0]?.id || ''
   );
   const [showMapPreview, setShowMapPreview] = useState(false);
 
-  const sortedCities = useMemo(
-    () => [...CITIES].sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it')),
-    []
-  );
-  const sortedPlaces = useMemo(
-    () => [...PLACES].sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it')),
-    []
-  );
+  useEffect(() => {
+    setSelectedDayId(days[0]?.id || '');
+    setSelectedCityId(sortedCities[0]?.id || '');
+    setSelectedPlaceId(sortedPlaces[0]?.id || '');
+  }, [activeCountry.id, days, sortedCities, sortedPlaces]);
 
   const effectiveDayId = days.some((d) => d.id === selectedDayId)
     ? selectedDayId
@@ -79,7 +85,7 @@ export function MyTripView({
       {/* Intestazione stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
-          <span>Mivoka — Programma di Viaggio Personale</span>
+          <span>Mivoka — Programma di Viaggio Personale · {activeCountry.nameIt}</span>
           <span>
             {days.length} {days.length === 1 ? 'giorno' : 'giorni'} ·{' '}
             {totalStops} {totalStops === 1 ? 'tappa' : 'tappe'}
@@ -95,7 +101,7 @@ export function MyTripView({
             {totalStops === 1 ? 'tappa' : 'tappe'}
           </p>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
-            Il mio viaggio in Polonia
+            Il mio viaggio · {activeCountry.nameIt}
           </h1>
           <p className="text-xs text-[#433E39] mt-0.5 line-clamp-1">
             Organizza le giornate, riordina le tappe, aggiungi annotazioni e stampa il programma in formato A4 anche offline.
@@ -208,7 +214,7 @@ export function MyTripView({
                 >
                   {sortedPlaces.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.nameIt} — {CITY_BY_ID[p.cityId]?.nameIt || p.zone}
+                      {p.nameIt} — {cityById[p.cityId]?.nameIt || p.zone}
                     </option>
                   ))}
                 </select>
@@ -320,24 +326,24 @@ export function MyTripView({
                     className="no-print inline-flex items-center gap-1.5 text-xs font-semibold text-[#8B1E2B] hover:underline cursor-pointer"
                   >
                     <Route className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Sfoglia gli 11 itinerari →</span>
+                    <span>Sfoglia gli itinerari ({itineraries.length}) →</span>
                   </button>
                 </div>
               ) : (
                 <ol className="divide-y divide-[#E2DBD0]">
                   {day.items.map((item, idx) => {
                     const isCity = item.type === 'city';
-                    const city = isCity ? CITY_BY_ID[item.id] : null;
-                    const place = !isCity ? PLACE_BY_ID[item.id] : null;
+                    const city = isCity ? cityById[item.id] : null;
+                    const place = !isCity ? placeById[item.id] : null;
                     const title = city?.nameIt || place?.nameIt || item.id;
                     const namePl = city?.namePl || place?.namePl || '';
                     const subtitle = city
                       ? `${
-                          VOIVODESHIP_BY_ID[city.voivodeshipId]?.nameIt || ''
+                          voivodeshipById[city.voivodeshipId]?.nameIt || ''
                         } · ${city.recommendedDuration}`
                       : place
                       ? `${
-                          CITY_BY_ID[place.cityId]?.nameIt || place.zone
+                          cityById[place.cityId]?.nameIt || place.zone
                         } · ${place.practical.recommendedTime}`
                       : '';
 
@@ -481,34 +487,46 @@ export function FavoritesView({
   onAddToTrip,
   onClearHistory,
 }: FavoritesViewProps) {
+  const { activeCountry, cityById, placeById, voivodeshipById } = useGuide();
   const voivFavs = favorites.filter((f) => f.type === 'voivodeship');
   const cityFavs = favorites.filter((f) => f.type === 'city');
   const placeFavs = favorites.filter((f) => f.type === 'place');
 
   const resolveHistoryLabel = (entry: HistoryEntry) => {
     if (entry.type === 'voivodeship') {
-      const v = VOIVODESHIP_BY_ID[entry.id];
-      return v ? { title: v.nameIt, namePl: v.namePl, sub: 'Voivodato' } : null;
+      const v = voivodeshipById[entry.id];
+      return v
+        ? {
+            title: v.nameIt,
+            namePl: v.namePl,
+            sub: activeCountry.regionUnitSingular,
+          }
+        : null;
     }
     if (entry.type === 'city') {
-      const c = CITY_BY_ID[entry.id];
+      const c = cityById[entry.id];
       return c
         ? {
             title: c.nameIt,
             namePl: c.namePl,
-            sub: `${VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt || ''}`,
+            sub: `${voivodeshipById[c.voivodeshipId]?.nameIt || ''}`,
           }
         : null;
     }
-    const p = PLACE_BY_ID[entry.id];
+    const p = placeById[entry.id];
     return p
       ? {
           title: p.nameIt,
           namePl: p.namePl,
-          sub: `${CITY_BY_ID[p.cityId]?.nameIt || p.zone}`,
+          sub: `${cityById[p.cityId]?.nameIt || p.zone}`,
         }
       : null;
   };
+
+  const quickCityButtons = activeCountry.featuredCityIds
+    .slice(0, 2)
+    .map((cid) => cityById[cid])
+    .filter(Boolean);
 
   return (
     <div className="print-container lg:h-full flex flex-col gap-3 min-h-0 print:block print:h-auto print:space-y-6">
@@ -516,7 +534,9 @@ export function FavoritesView({
         <div>
           <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
             <Heart className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Archivio personale offline · {favorites.length} preferiti</span>
+            <span>
+              Archivio personale offline · {activeCountry.nameIt} · {favorites.length} preferiti
+            </span>
           </div>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917] mt-0.5">
             Preferiti e Cronologia di Consultazione
@@ -546,23 +566,23 @@ export function FavoritesView({
                 Nessuna voce salvata tra i preferiti
               </h2>
               <p className="text-xs sm:text-sm text-[#5C554E] max-w-md mx-auto">
-                Apri la scheda di una città, di un voivodato o di un monumento e premi il pulsante Preferiti per ritrovarla rapidamente anche senza connessione.
+                Apri la scheda di una città, di un {activeCountry.regionUnitSingular} o di un monumento e premi Preferiti per ritrovarla rapidamente anche senza connessione.
               </p>
               <div className="no-print pt-1 flex flex-wrap justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'city', cityId: 'cracovia' })}
-                  className="px-3.5 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] cursor-pointer"
-                >
-                  Esplora Cracovia
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'city', cityId: 'breslavia' })}
-                  className="px-3.5 py-2 text-xs font-semibold bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] cursor-pointer"
-                >
-                  Esplora Breslavia
-                </button>
+                {quickCityButtons.map((qc, idx) => (
+                  <button
+                    key={qc.id}
+                    type="button"
+                    onClick={() => onNavigate({ view: 'city', cityId: qc.id })}
+                    className={
+                      idx === 0
+                        ? 'px-3.5 py-2 text-xs font-semibold bg-[#8B1E2B] text-white rounded-sm hover:bg-[#6D1520] cursor-pointer'
+                        : 'px-3.5 py-2 text-xs font-semibold bg-white border border-[#D8D0C3] text-[#1C1917] rounded-sm hover:bg-[#F2EEE6] cursor-pointer'
+                    }
+                  >
+                    Esplora {qc.nameIt}
+                  </button>
+                ))}
               </div>
             </section>
           ) : (
@@ -574,7 +594,7 @@ export function FavoritesView({
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {cityFavs.map((f) => {
-                      const c = CITY_BY_ID[f.id];
+                      const c = cityById[f.id];
                       if (!c) return null;
                       return (
                         <div
@@ -583,7 +603,7 @@ export function FavoritesView({
                         >
                           <div>
                             <p className="text-[11px] text-[#5C554E]">
-                              {VOIVODESHIP_BY_ID[c.voivodeshipId]?.nameIt}
+                              {voivodeshipById[c.voivodeshipId]?.nameIt}
                             </p>
                             <div className="flex flex-wrap items-baseline gap-1.5 mt-0.5">
                               <button
@@ -637,7 +657,7 @@ export function FavoritesView({
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {placeFavs.map((f) => {
-                      const p = PLACE_BY_ID[f.id];
+                      const p = placeById[f.id];
                       if (!p) return null;
                       return (
                         <div
@@ -647,7 +667,7 @@ export function FavoritesView({
                           <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                               <span className="text-[11px] text-[#5C554E]">
-                                {CITY_BY_ID[p.cityId]?.nameIt || p.zone}
+                                {cityById[p.cityId]?.nameIt || p.zone}
                               </span>
                               <StarBadge stars={p.stars} compact />
                             </div>
@@ -696,11 +716,11 @@ export function FavoritesView({
               {voivFavs.length > 0 && (
                 <section className="space-y-2.5">
                   <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
-                    Voivodati salvati ({voivFavs.length})
+                    {activeCountry.regionNavLabel} salvati ({voivFavs.length})
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {voivFavs.map((f) => {
-                      const v = VOIVODESHIP_BY_ID[f.id];
+                      const v = voivodeshipById[f.id];
                       if (!v) return null;
                       return (
                         <div

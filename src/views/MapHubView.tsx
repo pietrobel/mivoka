@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Globe2, Map as MapIcon, Printer } from 'lucide-react';
-import { PolandMap } from '../components/PolandMap';
 import { CityTouristMap } from '../components/CityTouristMap';
-import { CITIES, CITY_BY_ID } from '../data/cities';
-import { getPlacesByCity } from '../data/places';
-import { VOIVODESHIP_BY_ID } from '../data/voivodships';
-import { Place, TripDay, ViewRoute } from '../types/guide';
+import { PolandMap } from '../components/PolandMap';
 import { PolishNameInline } from '../components/PolishNameBadge';
+import { useGuide } from '../state/guideStore';
+import { Place, TripDay, ViewRoute } from '../types/guide';
 
 interface MapHubViewProps {
   onNavigate: (route: ViewRoute) => void;
@@ -16,21 +14,6 @@ interface MapHubViewProps {
   onAddToTrip: (type: 'city' | 'place', id: string, dayId?: string) => void;
 }
 
-const FEATURED_MAP_CITY_IDS = [
-  'varsavia',
-  'cracovia',
-  'breslavia',
-  'danzica',
-  'poznan',
-  'torun',
-  'lublino',
-  'lodz',
-  'katowice',
-  'stettino',
-  'zamosc',
-  'zakopane',
-];
-
 export function MapHubView({
   onNavigate,
   highlightVoivodeshipId,
@@ -38,8 +21,23 @@ export function MapHubView({
   personalTripDays,
   onAddToTrip,
 }: MapHubViewProps) {
+  const {
+    activeCountry,
+    voivodeships,
+    voivodeshipById,
+    cities,
+    cityById,
+    getPlacesByCity,
+  } = useGuide();
+
   const [mapMode, setMapMode] = useState<'poland' | 'city'>('poland');
-  const [selectedCityId, setSelectedCityId] = useState<string>('cracovia');
+  const [selectedCityId, setSelectedCityId] = useState<string>(
+    activeCountry.startingCityDefault
+  );
+
+  useEffect(() => {
+    setSelectedCityId(activeCountry.startingCityDefault);
+  }, [activeCountry.id, activeCountry.startingCityDefault]);
 
   useEffect(() => {
     if (highlightVoivodeshipId || highlightItineraryId) {
@@ -48,10 +46,13 @@ export function MapHubView({
   }, [highlightVoivodeshipId, highlightItineraryId]);
 
   const highlightedVoiv = highlightVoivodeshipId
-    ? VOIVODESHIP_BY_ID[highlightVoivodeshipId]
+    ? voivodeshipById[highlightVoivodeshipId]
     : null;
 
-  const selectedCity = CITY_BY_ID[selectedCityId] || CITY_BY_ID['cracovia'];
+  const selectedCity =
+    cityById[selectedCityId] ||
+    cityById[activeCountry.startingCityDefault] ||
+    cities[0];
 
   const orderedCityPlaces = useMemo(() => {
     if (!selectedCity) return [] as Place[];
@@ -76,22 +77,27 @@ export function MapHubView({
       }
     }
     return list;
-  }, [selectedCity]);
+  }, [selectedCity, getPlacesByCity]);
 
   const sortedAllCities = useMemo(
     () =>
-      [...CITIES]
+      [...cities]
         .filter((c) => getPlacesByCity(c.id).length > 0)
         .sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it')),
-    []
+    [cities, getPlacesByCity]
   );
+
+  const regionsCountLabel = `${voivodeships.length} ${
+    activeCountry.regionUnitPlural.charAt(0).toUpperCase() +
+    activeCountry.regionUnitPlural.slice(1)
+  }`;
 
   return (
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
       <header className="shrink-0 border-b border-[#E2DBD0] pb-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8B1E2B]">
-            Cartografia geografica della Polonia
+            Cartografia geografica · {activeCountry.nameIt}
           </p>
           <h1 className="font-editorial text-xl sm:text-2xl font-bold text-[#1C1917] flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             {mapMode === 'city' && selectedCity ? (
@@ -113,7 +119,9 @@ export function MapHubView({
                 />
               </>
             ) : (
-              <span>Mappe interattive della Polonia e delle città</span>
+              <span>
+                Mappe interattive della {activeCountry.nameIt} e delle città
+              </span>
             )}
           </h1>
         </div>
@@ -130,7 +138,9 @@ export function MapHubView({
               }`}
             >
               <Globe2 className="w-[0.875rem] h-[0.875rem]" aria-hidden="true" />
-              <span>Atlante Polonia (16 Voivodati)</span>
+              <span>
+                Atlante {activeCountry.nameIt} ({regionsCountLabel})
+              </span>
             </button>
             <button
               type="button"
@@ -186,11 +196,10 @@ export function MapHubView({
         </div>
       ) : (
         <div className="flex-1 min-h-0 flex flex-col gap-[0.625rem]">
-          {/* Selettore rapido città compatto (dropdown su smartphone verticale, pillole su schermi più ampi) */}
           <div className="no-print shrink-0 bg-white border border-[#E2DBD0] rounded-sm px-[0.75rem] py-[0.5rem] flex flex-wrap items-center justify-between gap-[0.5rem]">
             <div className="hidden sm:flex flex-wrap items-center gap-[0.25rem]">
-              {FEATURED_MAP_CITY_IDS.map((cid) => {
-                const c = CITY_BY_ID[cid];
+              {activeCountry.featuredMapCityIds.map((cid) => {
+                const c = cityById[cid];
                 if (!c) return null;
                 const active = selectedCity?.id === c.id;
                 return (

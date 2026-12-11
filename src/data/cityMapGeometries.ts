@@ -1,63 +1,13 @@
-export interface CityWaterFeature {
-  id: string;
-  name: string;
-  kind: 'river' | 'lake' | 'sea';
-  /** [lon, lat][] */
-  points: [number, number][];
-  closed?: boolean;
-  widthKm?: number;
-}
-
-export interface CityGreenZone {
-  id: string;
-  name: string;
-  /** [lon, lat][] closed polygon */
-  points: [number, number][];
-}
-
-export interface CityAxisFeature {
-  id: string;
-  name: string;
-  kind: 'royal-route' | 'wall-ring' | 'promenade';
-  /** [lon, lat][] */
-  points: [number, number][];
-  closed?: boolean;
-}
-
-export interface CityStreetFeature {
-  id: string;
-  name: string;
-  kind: 'avenue' | 'street';
-  points: [number, number][];
-  labelAt?: number; // index along points to place street label
-}
-
-export interface CityReferenceLandmark {
-  id: string;
-  name: string;
-  kind: 'station' | 'bridge' | 'square';
-  lon: number;
-  lat: number;
-}
-
-export interface CityDistrictLabel {
-  name: string;
-  lon: number;
-  lat: number;
-}
-
-export interface CityMapGeometry {
-  /** Radius in km around center used for the "Centro storico" preset zoom */
-  historicCoreRadiusKm: number;
-  /** Custom center [lon, lat] for the "Centro storico" preset zoom if different from city centroid */
-  historicCoreCenter?: [number, number];
-  waters: CityWaterFeature[];
-  greens: CityGreenZone[];
-  axes: CityAxisFeature[];
-  streets: CityStreetFeature[];
-  landmarks: CityReferenceLandmark[];
-  districts: CityDistrictLabel[];
-}
+import type { CityMapGeometry } from '../types/cityMap';
+export type {
+  CityWaterFeature,
+  CityGreenZone,
+  CityAxisFeature,
+  CityStreetFeature,
+  CityReferenceLandmark,
+  CityDistrictLabel,
+  CityMapGeometry,
+} from '../types/cityMap';
 
 export const CITY_MAP_GEOMETRIES: Record<string, CityMapGeometry> = {
   cracovia: {

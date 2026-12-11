@@ -54,8 +54,15 @@ import img_wro_ostrow_tumski_main from '../assets/photos/wro-ostrow-tumski-main.
 import img_wro_rynek_main from '../assets/photos/wro-rynek-main.jpg';
 import img_wroclaw_main from '../assets/photos/wroclaw-main.jpg';
 import img_zamosc_citta_main from '../assets/photos/zamosc-citta-main.jpg';
+import {
+  GERMAN_PHOTO_ASSETS,
+  GERMAN_VOIVODESHIP_MEDIA,
+  GERMAN_CITY_MEDIA,
+  GERMAN_PLACE_MEDIA,
+} from './packs/germania/photos';
 
 export const PHOTO_ASSETS: Record<string, PhotoAsset> = {
+  ...GERMAN_PHOTO_ASSETS,
   "auschwitz-memoriale-main": {
     imageId: "auschwitz-memoriale-main",
     alt: "Ingresso storico del campo di Auschwitz I a Oświęcim (UNESCO)",
@@ -1029,6 +1036,7 @@ export interface EntityMediaMapping {
 }
 
 export const VOIVODESHIP_MEDIA: Record<string, EntityMediaMapping> = {
+  ...GERMAN_VOIVODESHIP_MEDIA,
   "bassa-slesia": {
     mainPhotoId: "wroclaw-main",
     galleryPhotoIds: ["wro-hala-stulecia-main", "swidnica-chiesa-pace-main", "ksiaz-castello-main", "karkonosze-parco-main"],
@@ -1104,6 +1112,7 @@ export const VOIVODESHIP_MEDIA: Record<string, EntityMediaMapping> = {
 };
 
 export const CITY_MEDIA: Record<string, EntityMediaMapping> = {
+  ...GERMAN_CITY_MEDIA,
   "bialowieza": {
     mainPhotoId: "bialowieza-foresta-main",
   },
@@ -1270,6 +1279,7 @@ export const CITY_MEDIA: Record<string, EntityMediaMapping> = {
 };
 
 export const PLACE_MEDIA: Record<string, EntityMediaMapping> = {
+  ...GERMAN_PLACE_MEDIA,
   "auschwitz-memoriale": {
     mainPhotoId: "auschwitz-memoriale-main",
     instagramUrl: "https://www.instagram.com/auschwitzmemorial/",

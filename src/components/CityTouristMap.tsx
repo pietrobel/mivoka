@@ -17,7 +17,8 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { CITY_MAP_GEOMETRIES } from '../data/cityMapGeometries';
+import { useGuide } from '../state/guideStore';
+import { CityMapGeometry } from '../types/cityMap';
 import { City, Place } from '../types/guide';
 import {
   OptimizedRoute,
@@ -132,7 +133,8 @@ export function CityTouristMap({
   initialHideSidebar = false,
   onCloseFullscreen,
 }: CityTouristMapProps) {
-  const geom = CITY_MAP_GEOMETRIES[city.id];
+  const { cityMapGeometries } = useGuide();
+  const geom = cityMapGeometries[city.id] as CityMapGeometry | undefined;
 
   const corePlaces = useMemo(() => {
     const coreCenterLon = geom?.historicCoreCenter?.[0] ?? city.lon;

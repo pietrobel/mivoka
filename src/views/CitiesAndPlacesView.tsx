@@ -15,9 +15,7 @@ import {
   Check,
   Search,
 } from 'lucide-react';
-import { CITIES, CITY_BY_ID } from '../data/cities';
-import { PLACE_BY_ID, getPlacesByCity } from '../data/places';
-import { VOIVODESHIPS, VOIVODESHIP_BY_ID } from '../data/voivodships';
+import { useGuide } from '../state/guideStore';
 import { CategoryType, Place, StarRating, TripDay, ViewRoute } from '../types/guide';
 import {
   CATEGORY_LABELS,
@@ -47,14 +45,20 @@ export function CitiesIndexView({
   initialVoivodeshipId?: string;
   onNavigate: (route: ViewRoute) => void;
 }) {
+  const { activeCountry, cities, voivodeships, voivodeshipById, getPlacesByCity } =
+    useGuide();
   const [filterVoiv, setFilterVoiv] = useState(initialVoivodeshipId || '');
+
+  React.useEffect(() => {
+    setFilterVoiv(initialVoivodeshipId || '');
+  }, [initialVoivodeshipId, activeCountry.id]);
 
   const filtered = useMemo(() => {
     const list = filterVoiv
-      ? CITIES.filter((c) => c.voivodeshipId === filterVoiv)
-      : CITIES;
+      ? cities.filter((c) => c.voivodeshipId === filterVoiv)
+      : cities;
     return [...list].sort((a, b) => a.nameIt.localeCompare(b.nameIt, 'it'));
-  }, [filterVoiv]);
+  }, [cities, filterVoiv]);
 
   return (
     <div className="lg:h-full flex flex-col gap-3 min-h-0">
@@ -64,13 +68,13 @@ export function CitiesIndexView({
             Atlante urbano e naturalistico
           </p>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1C1917]">
-            Città e località della Polonia ({filtered.length})
+            Città e località · {activeCountry.nameIt} ({filtered.length})
           </h1>
         </div>
 
         <div className="shrink-0">
           <label htmlFor="cities-voiv-filter" className="sr-only">
-            Filtra per voivodato
+            Filtra per {activeCountry.regionUnitSingular}
           </label>
           <select
             id="cities-voiv-filter"
@@ -78,8 +82,10 @@ export function CitiesIndexView({
             onChange={(e) => setFilterVoiv(e.target.value)}
             className="text-xs sm:text-sm bg-white border border-[#D8D0C3] rounded-sm px-3 py-1.5 text-[#1C1917]"
           >
-            <option value="">Tutti i 16 voivodati ({CITIES.length})</option>
-            {VOIVODESHIPS.map((v) => (
+            <option value="">
+              Tutti ({voivodeships.length} {activeCountry.regionUnitPlural}) · {cities.length}
+            </option>
+            {voivodeships.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.nameIt} ({v.namePl})
               </option>
@@ -96,7 +102,7 @@ export function CitiesIndexView({
               ...getPlacesByCity(city.id).map((p) => p.id),
             ]);
             const totalPlaces = cityPlaceIds.size;
-            const voiv = VOIVODESHIP_BY_ID[city.voivodeshipId];
+            const voiv = voivodeshipById[city.voivodeshipId];
             const cityMedia = resolveEntityMedia('city', city.id, city);
             return (
               <article
@@ -173,7 +179,9 @@ export function CityDetailView({
   tripDays,
   onAddToTrip,
 }: CityDetailViewProps) {
-  const city = CITY_BY_ID[cityId];
+  const { activeCountry, cityById, placeById, voivodeshipById, getPlacesByCity } =
+    useGuide();
+  const city = cityById[cityId];
   const [cityTab, setCityTab] = useState<'overview' | 'map' | 'places' | 'reader'>(
     initialTab || 'overview'
   );
@@ -208,7 +216,7 @@ export function CityDetailView({
     for (const z of city.zones) {
       const zPlaces: Place[] = [];
       for (const pid of z.placeIds) {
-        const p = PLACE_BY_ID[pid];
+        const p = placeById[pid];
         if (p && !seen.has(p.id)) {
           seen.add(p.id);
           zPlaces.push(p);
@@ -245,7 +253,7 @@ export function CityDetailView({
     }
 
     return zonesList;
-  }, [city]);
+  }, [city, placeById, getPlacesByCity]);
 
   const totalCityPlaces = useMemo(
     () => mergedZones.reduce((acc, z) => acc + z.places.length, 0),
@@ -326,9 +334,9 @@ export function CityDetailView({
     );
   }
 
-  const voiv = VOIVODESHIP_BY_ID[city.voivodeshipId];
+  const voiv = voivodeshipById[city.voivodeshipId];
   const nearbyCities = city.nearbyIds
-    .map((id) => CITY_BY_ID[id])
+    .map((id) => cityById[id])
     .filter(Boolean);
 
   const handleAddCity = () => {
@@ -342,7 +350,7 @@ export function CityDetailView({
       {/* Intestazione dedicata alla stampa A4 */}
       <div className="hidden print-only border-b border-[#1C1917] pb-2 mb-4">
         <div className="flex justify-between text-xs text-[#5C554E]">
-          <span>Mivoka — Guida Turistica della Polonia</span>
+          <span>Mivoka — Guida Turistica · {activeCountry.nameIt}</span>
           <span>
             {city.nameIt} ({city.namePl}) · {voiv?.nameIt}
           </span>
@@ -545,7 +553,7 @@ export function CityDetailView({
       <section className="hidden print-only space-y-[1rem] text-black">
         <header className="border-b-[0.125rem] border-[#1C1917] pb-[0.5rem] mb-[0.75rem]">
           <p className="text-[0.6875rem] uppercase tracking-widest text-[#333333]">
-            Mivoka — Guida della Polonia {voiv ? `· ${voiv.nameIt}` : ''} · {city.recommendedDuration}
+            Mivoka — Guida · {activeCountry.nameIt} {voiv ? `· ${voiv.nameIt}` : ''} · {city.recommendedDuration}
           </p>
           <h1 className="text-[1.75rem] font-bold tracking-tight text-black leading-tight mt-[0.125rem]">
             {city.nameIt} <span className="font-normal italic font-editorial text-[1.125rem]">({city.namePl})</span>
@@ -813,7 +821,7 @@ export function CityDetailView({
                       />
                     </div>
                     <div className="text-[11px] text-[#5C554E] mt-0.5">
-                      {VOIVODESHIP_BY_ID[nc.voivodeshipId]?.nameIt} · {nc.recommendedDuration}
+                      {voivodeshipById[nc.voivodeshipId]?.nameIt} · {nc.recommendedDuration}
                     </div>
                   </div>
                 ))}
@@ -1099,8 +1107,10 @@ export function PlaceDetailView({
   tripDays,
   onAddToTrip,
 }: PlaceDetailViewProps) {
+  const { activeCountry, placeById, cityById, voivodeshipById, getPlacesByCity } =
+    useGuide();
   const resolvedPlaceId = LEGACY_PLACE_ALIASES[placeId] || placeId;
-  const place = PLACE_BY_ID[resolvedPlaceId];
+  const place = placeById[resolvedPlaceId];
   const [placeTab, setPlaceTab] = useState<'story' | 'highlights' | 'practical' | 'map'>('story');
   const [selectedDayId, setSelectedDayId] = useState(tripDays[0]?.id || '');
   const [addedConfirm, setAddedConfirm] = useState(false);
@@ -1118,16 +1128,16 @@ export function PlaceDetailView({
           onClick={() => onNavigate({ view: 'explore' })}
           className="mt-4 text-sm font-semibold text-[#8B1E2B] hover:underline"
         >
-          Torna a Esplora la Polonia
+          Torna a Esplora {activeCountry.nameIt}
         </button>
       </div>
     );
   }
 
-  const city = CITY_BY_ID[place.cityId];
-  const voiv = VOIVODESHIP_BY_ID[place.voivodeshipId];
+  const city = cityById[place.cityId];
+  const voiv = voivodeshipById[place.voivodeshipId];
   const nearbyPlaces = (place.nearbyPlaceIds ?? [])
-    .map((id) => PLACE_BY_ID[id])
+    .map((id) => placeById[id])
     .filter(Boolean);
 
   const handleAddPlace = () => {
@@ -1549,7 +1559,7 @@ export function PlaceDetailView({
                       />
                     </div>
                     <div className="text-[11px] text-[#5C554E] mt-0.5">
-                      {CITY_BY_ID[np.cityId]?.nameIt} · {np.practical.recommendedTime}
+                      {cityById[np.cityId]?.nameIt} · {np.practical.recommendedTime}
                     </div>
                   </div>
                 ))}

@@ -1,7 +1,14 @@
 import React from 'react';
+import { COUNTRIES } from '../data/countries';
+import { useOptionalGuide } from '../state/guideStore';
 import { ViewRoute } from '../types/guide';
 
 export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void }) {
+  const guide = useOptionalGuide();
+  const activePack = guide?.activePack || null;
+  const activeCountry = guide?.activeCountry || COUNTRIES[0];
+  const regionsCount = guide?.voivodeships.length || 16;
+
   return (
     <footer className="no-print shrink-0 border-t border-[#E2DBD0] bg-[#F2EEE6] mt-10 lg:mt-0">
       {/* Barra compatta 16:9 su desktop */}
@@ -13,34 +20,73 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
             className="h-6 w-auto shrink-0 object-contain bg-transparent"
           />
           <span>·</span>
-          <span className="truncate">Guida della Polonia offline in lingua italiana</span>
+          <span className="truncate">
+            {activePack
+              ? `Guida della ${activeCountry.nameIt} offline in lingua italiana`
+              : 'Mivoka — Hub guide turistiche europee offline in italiano'}
+          </span>
           <span>·</span>
-          <span className="truncate">Orari e tariffe soggetti a variazioni: verificare sui siti ufficiali.</span>
+          <span className="truncate">
+            Orari e tariffe soggetti a variazioni: verificare sui siti ufficiali.
+          </span>
         </div>
 
-        <nav aria-label="Collegamenti rapidi piè di pagina" className="flex items-center gap-3.5 shrink-0 font-medium text-[#292524]">
-          <button type="button" onClick={() => onNavigate({ view: 'unesco' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
-            UNESCO
-          </button>
-          <button type="button" onClick={() => onNavigate({ view: 'nature' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
-            Natura
-          </button>
-          <button type="button" onClick={() => onNavigate({ view: 'culture' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
-            Cultura
-          </button>
-          <button type="button" onClick={() => onNavigate({ view: 'practical' })} className="hover:text-[#8B1E2B] hover:underline cursor-pointer">
-            Info pratiche e crediti foto
-          </button>
-          <a href="/mivoka-guida-da-stampare.html" className="text-[#8B1E2B] font-semibold hover:underline">
-            Guida da stampare (A4)
-          </a>
-          <a
-            href="/mivoka-guida-da-stampare.html"
-            download="Mivoka-Guida-Polonia-Completa.html"
-            className="text-[#2F5D50] font-semibold hover:underline"
+        <nav
+          aria-label="Collegamenti rapidi piè di pagina"
+          className="flex items-center gap-3.5 shrink-0 font-medium text-[#292524]"
+        >
+          <button
+            type="button"
+            onClick={() => onNavigate({ view: 'library' })}
+            className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
           >
-            Scarica offline (.html)
-          </a>
+            Libreria Guide
+          </button>
+          {activePack && (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'unesco' })}
+                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+              >
+                UNESCO
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'nature' })}
+                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+              >
+                Natura
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'culture' })}
+                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+              >
+                Cultura
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'practical' })}
+                className="hover:text-[#8B1E2B] hover:underline cursor-pointer"
+              >
+                Info pratiche
+              </button>
+              <a
+                href={activeCountry.printableUrl}
+                className="text-[#8B1E2B] font-semibold hover:underline"
+              >
+                Guida da stampare (A4)
+              </a>
+              <a
+                href={activeCountry.printableUrl}
+                download={activeCountry.printableDownloadName}
+                className="text-[#2F5D50] font-semibold hover:underline"
+              >
+                Scarica offline (.html)
+              </a>
+            </>
+          )}
         </nav>
       </div>
 
@@ -50,76 +96,123 @@ export function Footer({ onNavigate }: { onNavigate: (route: ViewRoute) => void 
           <div className="md:col-span-2">
             <img
               src="/assets/aistudio/copilot_image_1796059878962_772415ac.png"
-              alt="Mivoka — Guida turistica online"
+              alt="Mivoka — Guide turistiche offline"
               className="h-14 w-auto object-contain bg-transparent"
             />
             <p className="text-[#433E39] mt-2 leading-relaxed max-w-md">
-              Guida turistica digitale della Polonia in lingua italiana, consultabile offline con stampa A4 dedicata.
+              {activePack
+                ? `Guida turistica digitale della ${activeCountry.nameIt} in lingua italiana, consultabile offline con stampa A4 dedicata.`
+                : 'Applicazione unica per scaricare e consultare offline guide turistiche europee in lingua italiana.'}
             </p>
           </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
-              Sezioni
-            </p>
-            <ul className="space-y-1.5 text-[#292524] text-xs">
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'voivodeships' })} className="hover:text-[#8B1E2B] hover:underline">
-                  I 16 Voivodati
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'unesco' })} className="hover:text-[#8B1E2B] hover:underline">
-                  Patrimonio UNESCO
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'nature' })} className="hover:text-[#8B1E2B] hover:underline">
-                  Turismo Naturalistico
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'culture' })} className="hover:text-[#8B1E2B] hover:underline">
-                  Storia e Cultura Polacca
-                </button>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
-              Pianificazione
-            </p>
-            <ul className="space-y-1.5 text-[#292524] text-xs">
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'itineraries' })} className="hover:text-[#8B1E2B] hover:underline">
-                  Itinerari Tematici
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'my-trip' })} className="hover:text-[#8B1E2B] hover:underline">
-                  Il mio viaggio
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate({ view: 'practical' })} className="hover:text-[#8B1E2B] hover:underline">
-                  Info pratiche e crediti
-                </button>
-              </li>
-              <li>
-                <a href="/mivoka-guida-da-stampare.html" className="text-[#8B1E2B] font-semibold hover:underline">
-                  Guida da stampare (A4)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/mivoka-guida-da-stampare.html"
-                  download="Mivoka-Guida-Polonia-Completa.html"
-                  className="text-[#2F5D50] font-semibold hover:underline"
-                >
-                  Scarica guida offline (.html)
-                </a>
-              </li>
-            </ul>
-          </div>
+          {activePack ? (
+            <>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
+                  Sezioni
+                </p>
+                <ul className="space-y-1.5 text-[#292524] text-xs">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'voivodeships' })}
+                      className="hover:text-[#8B1E2B] hover:underline"
+                    >
+                      {regionsCount} {activeCountry.regionUnitPlural}
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'unesco' })}
+                      className="hover:text-[#8B1E2B] hover:underline"
+                    >
+                      Patrimonio UNESCO
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'nature' })}
+                      className="hover:text-[#8B1E2B] hover:underline"
+                    >
+                      Turismo Naturalistico
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'culture' })}
+                      className="hover:text-[#8B1E2B] hover:underline"
+                    >
+                      Storia e Cultura
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5C554E] mb-2">
+                  Pianificazione
+                </p>
+                <ul className="space-y-1.5 text-[#292524] text-xs">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'library' })}
+                      className="hover:text-[#8B1E2B] hover:underline font-semibold"
+                    >
+                      Libreria Guide (Cambia paese)
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'itineraries' })}
+                      className="hover:text-[#8B1E2B] hover:underline"
+                    >
+                      Itinerari Tematici
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ view: 'my-trip' })}
+                      className="hover:text-[#8B1E2B] hover:underline"
+                    >
+                      Il mio viaggio
+                    </button>
+                  </li>
+                  <li>
+                    <a
+                      href={activeCountry.printableUrl}
+                      className="text-[#8B1E2B] font-semibold hover:underline"
+                    >
+                      Guida da stampare (A4)
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={activeCountry.printableUrl}
+                      download={activeCountry.printableDownloadName}
+                      className="text-[#2F5D50] font-semibold hover:underline"
+                    >
+                      Scarica guida offline (.html)
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </>
+          ) : (
+            <div className="md:col-span-2 flex items-center">
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'library' })}
+                className="px-4 py-2 text-xs font-semibold rounded-sm bg-[#8B1E2B] text-white"
+              >
+                Apri Libreria delle Guide
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </footer>

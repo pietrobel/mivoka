@@ -14,9 +14,8 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'prompt',
+        registerType: 'autoUpdate',
         injectRegister: false,
-        useCredentials: true,
         includeAssets: [
           'favicon.ico',
           'apple-touch-icon.png',
@@ -28,10 +27,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Mivoka — Guida della Polonia',
+          name: 'Mivoka — Guide Turistiche Online e Offline',
           short_name: 'Mivoka',
           description:
-            'Guida turistica interattiva e offline della Polonia in italiano: 16 voivodati, città, monumenti, parchi nazionali, UNESCO e itinerari.',
+            'Applicazione unica multi-paese per consultare online e offline guide turistiche complete in italiano (Polonia e Germania): regioni, mappe, monumenti, parchi nazionali, UNESCO e itinerari.',
           lang: 'it',
           theme_color: '#8B1E2B',
           background_color: '#FAF8F4',
@@ -63,13 +62,15 @@ export default defineConfig(() => {
         },
         workbox: {
           cleanupOutdatedCaches: true,
+          skipWaiting: true,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 35 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
-          globIgnores: ['**/mivoka-guida-da-stampare.html'],
+          globIgnores: ['**/mivoka-guida-*.html', '**/guides/*.json'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
-            /^\/mivoka-guida-da-stampare\.html$/i,
+            /^\/mivoka-guida-.*\.html$/i,
+            /^\/guides\//,
             /^\/assets\//,
             /^\/src\/assets\//,
           ],
@@ -115,7 +116,8 @@ export default defineConfig(() => {
                 !url.pathname.endsWith('/sw.js') &&
                 !url.pathname.endsWith('dev-sw.js') &&
                 !url.pathname.startsWith('/@vite-plugin-pwa') &&
-                !/mivoka-guida-da-stampare\.html$/i.test(url.pathname),
+                !url.pathname.startsWith('/guides/') &&
+                !/mivoka-guida-.*\.html$/i.test(url.pathname),
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'mivoka-app-runtime',
@@ -130,13 +132,43 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /\/mivoka-guida-da-stampare\.html$/i,
+              urlPattern: /\/guides\/index\.json$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mivoka-catalog-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 4,
+                  maxAgeSeconds: 60 * 60 * 24 * 7,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/guides\/(polonia|germania)\.json$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'mivoka-guides-json-cache',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /\/mivoka-guida-.*\.html$/i,
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'mivoka-printable-html',
                 expiration: {
-                  maxEntries: 1,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
                 },
                 cacheableResponse: {
                   statuses: [0, 200],

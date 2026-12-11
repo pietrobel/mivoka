@@ -2,7 +2,7 @@ import { Place } from '../../types/guide';
 
 export const PLACES_V01A: Place[] = [
   // ============================================================================
-  // BRESLAVIA (WROCŁAW) — 22 LUOGHI
+  // BRESLAVIA (WROCŁAW) — 23 LUOGHI
   // ============================================================================
   {
     id: 'wro-rynek',
@@ -1262,6 +1262,81 @@ export const PLACES_V01A: Place[] = [
       'Dal 2017 la scultura d’acciaio "Nawa" su Wyspa Daliowa è diventata un simbolo dell’architettura sperimentale contemporanea polacca.'
     ],
     nearbyPlaceIds: ['wro-ostrow-tumski', 'bresla-ossolineum', 'bresla-ponte-grunwaldzki']
+  },
+  {
+    id: 'wro-gnomi-di-breslavia',
+    cityId: 'breslavia',
+    voivodeshipId: 'bassa-slesia',
+    nameIt: 'Gnomi di Breslavia',
+    namePl: 'Krasnale wrocławskie',
+    zone: 'Centro',
+    type: 'monumento',
+    stars: 2,
+    categories: ['storico', 'artistico'],
+    lat: 51.1072,
+    lon: 17.0322,
+    galleryNotes: [
+      {
+        title: 'Papa Krasnal su Ulica Świdnicka',
+        detail:
+          'Il capostipite bronzeo del 2001 collocato su un piedistallo a forma di pollice all’imbocco del sottopasso di Świdnicka, nel punto esatto dei raduni satirici degli anni Ottanta.'
+      },
+      {
+        title: 'Miniaturizzazione narrativa sul Rynek e Ulica Jatki',
+        detail:
+          'Oltre cento figure tra venti e quaranta centimetri raffigurano mestieri, lettori, musicisti, pompieri e i celebri «Syzyfki» intenti a spingere una sfera in direzione opposta.'
+      },
+      {
+        title: 'Gnomi sospesi, fluviali e universitari',
+        detail:
+          'Dalle sculture in altezza di Tekla e Martynka sul Ponte dei Penitenti al lavandaio sull’Isola della Sabbia e agli gnomi davanti all’Università barocca e alla Sala del Centenario.'
+      }
+    ],
+    description: {
+      presentation:
+        'Gli Gnomi di Breslavia (Krasnale wrocławskie) costituiscono il più celebre e amato museo diffuso a cielo aperto della città: una popolazione in continua crescita di oltre ottocento piccole sculture in bronzo — alte tra i venti e i quaranta centimetri — disseminate sui marciapiedi, lungo i cornicioni, presso i lampioni storici, alle fermate dei tram, sui davanzali dei palazzi patrizi e perfino a quarantacinque metri d’altezza tra le guglie gotiche. Nati non come semplice ornamento turistico bensì come simbolo civile di ironia e libertà contro la censura del regime comunista, gli gnomi accompagnano oggi l’intero tessuto urbano dal Rynek e da Plac Solny lungo Ulica Świdnicka fino a Ostrów Tumski, all’Università barocca e al Parco Szczytnicki. Ogni figurina porta un nome proprio registrato ufficialmente e un corredo di minuscoli attributi che dialogano con la storia, la bottega o l’istituzione antistante: si incontrano così il veterano «Papa Krasnal» in Ulica Świdnicka, i tenaci «Syzyfki» impegnati a spingere una sfera in versi contrari, «Życzliwek» (il Benevolo) con il girasole in mano accanto al Municipio, «Więzień» affacciato alle inferriate dell’antica prigione civica di Ulica Więzienna e i celebri gnomi musicisti, stampatori, pompieri e viaggiatori.',
+      historicalContext:
+        'Le radici del fenomeno affondano negli anni Ottanta, durante la legge marziale nella Polonia comunista, quando il movimento pacifico e surrealista «Pomarańczowa Alternatywa» (Alternativa Arancione), guidato da Waldemar «Major» Fydrych, reagì alla repressione trasformando gli slogan antigovernativi imbiancati dalla milizia sui muri in festosi graffiti di gnomi arancioni con il cappello a punta e organizzando cortei satirici di migliaia di giovani in costume proprio attorno a Ulica Świdnicka. Per rendere omaggio a quella stagione di opposizione non violenta basata sul sorriso e sul paradosso, nel 2001 il quotidiano Gazeta Wyborcza promosse la posa del primo monumento bronzeo, «Papa Krasnal». Il successo fu immediato e nel 2005 la municipalità affidò allo scultore laureato all’Accademia di Belle Arti di Breslavia Tomasz Moczek la creazione delle prime cinque statuette civiche storiche (i due «Syzyfki», il «Rzeźnik» di Jatki, il «Pracz Odrzański» e lo «Śpioch» vicino a Sant’Elisabetta), dando il via a una straordinaria adozione collettiva da parte di musei, teatri, librerie, atenei e cittadini.',
+      artAndArchitecture:
+        'Fuse a cera persa in bronzo patinato e fissate direttamente alla pavimentazione in porfido, alle pietre angolari o ai parapetti, le miniature colpiscono per la cura anatomica, i panneggi mossi e l’espressività caricaturale dei volti e dei cappelli a punta. Pur mantenendo la scala ridotta intorno ai 30 centimetri che obbliga il visitatore ad abbassare lo sguardo e a scoprire gli angoli meno scontati delle strade, gli gnomi riflettono stili diversi firmati da Tomasz Moczek, Beata Zwolańska-Hołod, Marta Mirynowska e molti altri scultori slesiani contemporanei, componendo una galleria di scultura urbana accessibile a livello stradale in ogni quartiere storico.',
+      visitExperience:
+        'Seguire le tracce degli gnomi trasforma la visita dei monumenti maggiori di Breslavia in una caccia al tesoro apprezzata tanto dalle famiglie con bambini quanto dagli appassionati di storia contemporanea. Il percorso più denso parte da «Papa Krasnal» in Ulica Świdnicka, prosegue lungo le facciate del Rynek, imbocca l’antico vicolo dei macellai (Stare Jatki) con gli gnomi degli artisti e degli animali, tocca l’ex prigione su Ulica Więzienna e si allunga verso l’Ossolineum, l’Isola della Sabbia e Ostrów Tumski. Presso il Centro Informazioni Turistiche sul Rynek (Rynek 14) e sul portale dedicato è disponibile la mappa aggiornata per pianificare gli itinerari a piedi tra un monumento e l’altro.'
+    },
+    highlights: [
+      {
+        title: 'Papa Krasnal e l’eredità di Pomarańczowa Alternatywa',
+        detail:
+          'Collocato nel 2001 all’incrocio tra Ulica Świdnicka e Przejście Świdnickie sopra un basamento a forma di pollice rovesciato, ricorda gli happening pacifici degli anni Ottanta con cui gli gnomi divennero emblema di dissenso pacifico in Polonia.'
+      },
+      {
+        title: 'I primi cinque gnomi di Tomasz Moczek (2005)',
+        detail:
+          'I due «Syzyfki» su Ulica Świdnicka, il «Rzeźnik» (Macellaio) nel vicolo medievale di Jatki, il «Pracz Odrzański» presso il Ponte Piaskowy e lo «Śpioch» vicino alla Basilica di Sant’Elisabetta inaugurano la serie artistica ufficiale del centro storico.'
+      },
+      {
+        title: 'Gnomi in quota e tematici in tutta la città',
+        detail:
+          'Da «Tekla» e «Martynka» affacciate a 45 metri sul Ponte dei Penitenti a «Życzliwek» davanti al Municipio fino all’orchestra degli gnomi davanti al Forum Nazionale della Musica (NFM), ogni quartiere conserva sculture legate al proprio profilo culturale.'
+      }
+    ],
+    practical: {
+      recommendedTime: 'Percorso continuo integrato nella visita del centro (45–90 minuti dedicati o lungo l’intera giornata)',
+      locationAndAccess: 'Diffusi in tutto il centro pedonale attorno a Ulica Świdnicka, Rynek, Plac Solny, Ulica Jatki, Università e Ostrów Tumski.',
+      publicTransport: 'Fermate tram e autobus Rynek, Świdnicka, Oławska e Uniwersytet direttamente nei quadranti a più alta concentrazione.',
+      openingHoursNote: 'Le sculture collocate su strade, piazze e facciate esterne sono visibili liberamente 24 ore su 24 tutto l’anno.',
+      ticketsNote: 'Completamente gratuito all’aperto; solo poche figure ospitate all’interno di musei o torri (come il Ponte dei Penitenti) seguono il biglietto del relativo edificio.',
+      officialSite: 'https://krasnale.pl',
+      accessibility: 'Il percorso lungo il Rynek, Ulica Świdnicka e i lungofiumi principali è pianeggiante e interamente accessibile su marciapiedi ampi.',
+      tips: 'Ritirare la mappa cartacea ufficiale degli gnomi presso il punto VisitWrocław al Rynek 14 (Sukiennice) e guardare spesso vicino ai bordi dei marciapiedi, ai lampioni e alle soglie dei negozi.',
+      practicalSummary:
+        'Gli Gnomi di Breslavia sono visibili gratuitamente e senza limiti d’orario lungo le vie pedonali del Rynek, di Ulica Świdnicka e di Ostrów Tumski, servite da tutte le principali linee tranviarie cittadine. I percorsi centrali sono pianeggianti e adatti anche a passeggini e sedie a rotelle; mappe aggiornate e schede di ciascuno gnomo sono consultabili sul sito ufficiale.'
+    },
+    curiosities: [
+      'Durante le manifestazioni satiriche di Pomarańczowa Alternatywa nel giugno 1988, nota come «Rivoluzione degli Gnomi», oltre diecimila cittadini sfilarono a Breslavia indossando cappellini a punta arancioni in segno di protesta pacifica.',
+      'Ogni nuovo gnomo installato nello spazio pubblico riceve un nome proprio e un inserimento nell’anagrafe ufficiale cittadina di Breslavia; alcuni di essi sono oggi protetti anche da piccole telecamere dopo i furti scherzosi avvenuti nei primi anni.',
+      'Molti visitatori non notano subito «Więzień» (il Prigioniero), che sbircia sconsolato tra le sbarre di una finestra dell’antica Prigione Civica trecentesca in Ulica Więzienna 6.'
+    ],
+    nearbyPlaceIds: ['wro-rynek', 'wro-ratusz', 'bresla-chiesa-di-santa-maria-maddalena']
   },
 
   // ============================================================================

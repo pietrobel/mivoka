@@ -14,7 +14,7 @@ import {
   hasCartoApiKey,
   isCartoWatermarkBuffer,
 } from '../config/mapConfig';
-import { CITY_MAP_GEOMETRIES } from '../data/cityMapGeometries';
+import { useOptionalGuide } from '../state/guideStore';
 import { City, Place } from '../types/guide';
 import { OptimizedRoute } from '../utils/routeOptimizer';
 
@@ -104,6 +104,8 @@ export function LeafletCityMap({
   onEffectiveBasemapChange,
   onZoomControlsReady,
 }: LeafletCityMapProps) {
+  const guide = useOptionalGuide();
+  const cityMapGeometries = guide?.cityMapGeometries;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
@@ -453,7 +455,7 @@ export function LeafletCityMap({
     if (!group) return;
     group.clearLayers();
 
-    const geom = CITY_MAP_GEOMETRIES[city.id];
+    const geom = cityMapGeometries?.[city.id];
     if (!geom?.landmarks) return;
 
     for (const lm of geom.landmarks) {
@@ -469,7 +471,7 @@ export function LeafletCityMap({
         group
       );
     }
-  }, [city.id]);
+  }, [city.id, cityMapGeometries]);
 
   // Render optimized pedestrian route (OSRM street-snapped or 2-opt fallback)
   useEffect(() => {
